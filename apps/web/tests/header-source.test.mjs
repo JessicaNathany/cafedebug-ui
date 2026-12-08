@@ -47,7 +47,7 @@ test("site navigation preserves allowed links and inert placeholders", () => {
 
   assert.match(itemsSource, /\{ label: "Início", href: "\/" \}/);
   assert.match(itemsSource, /\{ label: "Episódios", href: "\/episodes" \}/);
-  assert.match(itemsSource, /\{ label: "Time", disabled: true \}/);
+  assert.match(itemsSource, /\{ label: "Time", href: "\/team" \}/);
   assert.match(itemsSource, /\{ label: "Sobre", href: "\/about" \}/);
   for (const removedLabel of ["Notícias", "Eventos", "Vagas"]) {
     assert.doesNotMatch(itemsSource, new RegExp(`label: "${removedLabel}"`));

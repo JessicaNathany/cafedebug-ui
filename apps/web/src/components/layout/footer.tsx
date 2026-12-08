@@ -19,7 +19,7 @@ const footerColumns = [
   {
     title: "Comunidade",
     links: [
-      { label: "Time" },
+      { label: "Time", href: "/team" },
       { label: "Discord" },
       { label: "Sobre", href: "/about" },
       { label: "Contato", href: "/contact" }

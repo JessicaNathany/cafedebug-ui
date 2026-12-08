@@ -142,11 +142,7 @@ export function BannerCarousel({ banners, featuredEpisode }: BannerCarouselProps
               <span aria-hidden className="absolute inset-0 bg-[image:var(--home-beta-banner-overlay)]" />
 
               <div className="absolute inset-x-6 bottom-6 grid gap-3 text-white sm:inset-x-8 sm:bottom-8 sm:gap-4 lg:inset-x-9 lg:bottom-9">
-                <div className="inline-flex h-[30px] w-fit items-center gap-2 rounded-pill bg-white/15 px-3.5 font-primary text-[11px] font-semibold tracking-[1px] sm:text-xs">
-                  <span aria-hidden className="size-[7px] rounded-pill bg-primary" />
-                  <span>{banner.eyebrow}</span>
-                </div>
-                <div className="grid gap-3 sm:flex sm:flex-wrap">
+                <div className="grid gap-3 sm:flex sm:flex-wrap sm:justify-end">
                   <CarouselCta cta={banner.primaryCta} episode={featuredEpisode} icon={PrimaryIcon} primary />
                   <CarouselCta cta={banner.secondaryCta} episode={featuredEpisode} primary={false} />
                 </div>
@@ -175,7 +171,7 @@ export function BannerCarousel({ banners, featuredEpisode }: BannerCarouselProps
               type="button"
             >
               <span aria-hidden className={cn("h-[3px] w-full", index === activeIndex ? "bg-primary" : "bg-border")} />
-              <span className="sr-only sm:not-sr-only sm:truncate sm:font-primary sm:text-[11px] sm:font-semibold sm:leading-[15px] sm:text-muted-foreground group-aria-selected:text-foreground">{banner.tabLabel}</span>
+              <span className="sr-only">{banner.tabLabel}</span>
             </button>
           ))}
         </div>
