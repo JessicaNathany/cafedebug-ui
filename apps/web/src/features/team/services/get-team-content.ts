@@ -127,12 +127,6 @@ export async function getTeamContent(): Promise<TeamContent> {
         title: "Team members",
         description: "Pessoas que trabalham diretamente no projeto.",
         members: teamMembers
-      },
-      {
-        id: "github-contributors",
-        title: "GitHub contributors",
-        description: "Mock inicial até conectarmos com backend/API do GitHub.",
-        members: mockGitHubContributors
       }
     ]
   };

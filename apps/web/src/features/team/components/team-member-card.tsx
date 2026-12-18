@@ -1,4 +1,5 @@
 import { Globe } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
 import type { TeamMember, TeamSocialPlatform } from "../types";
@@ -33,11 +34,24 @@ function getInitials(name: string): string {
 }
 
 export function TeamMemberCard({ member }: { member: TeamMember }) {
+  const avatarUrl = member.avatarUrl?.trim();
+
   return (
     <article className="flex min-h-[364px] flex-col rounded-m border border-border bg-card p-7 text-card-foreground shadow-pencil-subtle">
-      <div className="mx-auto inline-flex size-23 items-center justify-center rounded-full bg-secondary font-primary text-2xl font-semibold text-foreground">
-        {getInitials(member.name)}
-      </div>
+      {avatarUrl ? (
+        <Image
+          alt={`Foto de ${member.name}`}
+          className="mx-auto size-23 rounded-full object-cover"
+          height={92}
+          sizes="92px"
+          src={avatarUrl}
+          width={92}
+        />
+      ) : (
+        <div className="mx-auto inline-flex size-23 items-center justify-center rounded-full bg-secondary font-primary text-2xl font-semibold text-foreground">
+          {getInitials(member.name)}
+        </div>
+      )}
       <div className="mt-5 grid gap-2 text-center">
         <h3 className="font-secondary text-xl font-bold leading-[1.2] text-foreground">{member.name}</h3>
         <p className="font-primary text-xs font-semibold tracking-[1.5px] text-primary">{member.role.toUpperCase()}</p>
