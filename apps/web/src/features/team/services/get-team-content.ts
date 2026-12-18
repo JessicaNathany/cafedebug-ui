@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { env } from "@/lib/env";
 
-import { mockGitHubContributors, teamHeroContent } from "../mock/team-content.mock";
+import { teamHeroContent } from "../mock/team-content.mock";
 import type { TeamContent, TeamMember, TeamSocialLink } from "../types";
 
 const apiTeamMemberSchema = z.object({

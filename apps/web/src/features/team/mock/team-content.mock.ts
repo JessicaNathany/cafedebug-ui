@@ -1,4 +1,4 @@
-import type { TeamContent, TeamMember } from "../types";
+import type { TeamContent } from "../types";
 
 export const teamHeroContent = {
   eyebrow: "// Debuggers",
