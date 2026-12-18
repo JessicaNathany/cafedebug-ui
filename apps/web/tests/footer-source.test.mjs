@@ -42,12 +42,13 @@ test("site footer preserves Pencil content, typography, a live episodes link, an
     assert.match(source, new RegExp(`title: "${heading}"`));
   }
 
-  for (const placeholder of ["Notícias", "Eventos", "Vagas", "Time", "Discord", "Publicidade", "Newsletter", "Imprensa", "RSS Feed"]) {
+  for (const placeholder of ["Notícias", "Eventos", "Vagas", "Discord", "Publicidade", "Newsletter", "Imprensa", "RSS Feed"]) {
     assert.match(source, new RegExp(`"${placeholder}"`));
   }
 
   assert.match(source, /aria-disabled="true"/);
   assert.match(source, /\{ label: "Episódios", href: "\/episodes" \}/);
+  assert.match(source, /\{ label: "Time", href: "\/team" \}/);
   assert.match(source, /\{ label: "Sobre", href: "\/about" \}/);
   assert.match(source, /<Link[^>]+href=\{item\.href\}/);
 });
