@@ -59,10 +59,15 @@ export function useMediaSession(audioRef: React.RefObject<HTMLAudioElement | nul
     }
 
     const mediaSession = navigator.mediaSession as MediaSessionWithPositionState;
+    const duration = track?.durationSeconds;
+    if (!duration) {
+      mediaSession.setPositionState?.();
+      return;
+    }
     mediaSession.setPositionState?.({
-      duration: audio.duration || track?.durationSeconds || 0,
+      duration,
       playbackRate: audio.playbackRate || 1,
-      position: audio.currentTime || 0
+      position: Math.min(audio.currentTime || 0, duration)
     });
   }, [audioRef, isPlaying, track?.durationSeconds]);
 }

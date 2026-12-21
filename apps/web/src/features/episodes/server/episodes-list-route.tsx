@@ -11,7 +11,7 @@ import { getEpisodeList } from "./get-episode-list";
 
 function hasTransientQuery(searchParams: EpisodeListSearchParams) {
   const parsed = parseEpisodeListQuery(searchParams);
-  return parsed.status === "valid" && (parsed.query.q !== undefined || parsed.query.category !== undefined || parsed.query.sort !== undefined);
+  return parsed.status === "valid" && (parsed.query.q !== undefined || parsed.query.category !== undefined || parsed.query.sort !== undefined || parsed.query.guestId !== undefined);
 }
 
 export async function getEpisodesListMetadata(searchParams: EpisodeListSearchParams): Promise<Metadata> {
@@ -51,14 +51,14 @@ export async function EpisodesListRoute({ searchParams }: { searchParams: Episod
     notFound();
   }
 
-  const jsonLd = result.page === 1 && result.activeQuery.q === undefined && result.activeQuery.category === undefined && result.activeQuery.sort === undefined
+  const jsonLd = result.page === 1 && result.activeQuery.q === undefined && result.activeQuery.category === undefined && result.activeQuery.sort === undefined && result.activeQuery.guestId === undefined
     ? episodeCollectionJsonLd(result.items, env.NEXT_PUBLIC_SITE_URL)
     : null;
 
   return (
     <>
       <EpisodesListPage result={result} />
-      {jsonLd ? <script dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} type="application/ld+json" /> : null}
+      {jsonLd ? <script dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} type="application/ld+json" /> : null}
     </>
   );
 }

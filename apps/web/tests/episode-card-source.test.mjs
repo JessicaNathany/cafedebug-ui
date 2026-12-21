@@ -23,9 +23,10 @@ test("G06 episode card preserves the FGSFI anatomy with token-backed theme behav
   assert.match(source, /Headphones aria-hidden size=\{12\}/);
   assert.match(source, /p-5/);
   assert.match(source, /gap-2\.5/);
-  assert.match(source, /size-7 rounded-pill object-cover/);
-  assert.match(source, /alt=\{episode\.guestName\}/);
-  assert.match(source, /guestAvatarUrl/);
+  assert.match(source, /EpisodeGuestLinks guests=\{episode\.guests\}/);
+  const guests = readSource("src/features/episodes/components/episode-guest-links.tsx");
+  assert.match(guests, /size-7 rounded-pill object-cover/);
+  assert.match(guests, /guest\.profilePhotoUrl/);
   assert.match(source, /Reproduzir episódio \$\{episode\.number\}/);
   assert.doesNotMatch(source, /#[0-9a-fA-F]{3,8}/, "episode-card source should keep colors token-backed");
 });
@@ -67,13 +68,13 @@ test("G06 fixtures retain inspected Pencil copy and local visual assets", () => 
   const source = readSource("src/features/episodes/mock/episodes.mock.ts");
 
   assert.match(source, /durationLabel: "52 min"/);
-  assert.match(source, /guestName: "Marcos Vinícius"/);
+  assert.match(source, /name: "Marcos Vinícius"/);
   assert.match(source, /Negociação salarial: como pedir o aumento que você merece/);
   assert.match(source, /durationLabel: "1h 04min"/);
-  assert.match(source, /guestName: "Letícia Souza"/);
+  assert.match(source, /name: "Letícia Souza"/);
   assert.match(source, /Microsserviços valem a pena\? Lições de quem migrou/);
   assert.match(source, /durationLabel: "47 min"/);
-  assert.match(source, /guestName: "Rafael Lima"/);
+  assert.match(source, /name: "Rafael Lima"/);
   assert.match(source, /Programando com IA: o novo fluxo de trabalho do dev/);
 
   for (const asset of [

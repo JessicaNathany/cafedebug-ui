@@ -51,6 +51,17 @@ export function getEpisodeCategoryLabel(category: EpisodeCategoryKey): string {
   return episodeCategories.find((item) => item.key === category)?.label ?? category;
 }
 
+export type EpisodeGuest = {
+  id: number;
+  name: string;
+  profilePhotoUrl: string | null;
+  jobTitle?: string | null | undefined;
+  company?: string | null | undefined;
+  linkedInUrl?: string | null | undefined;
+  gitHubUrl?: string | null | undefined;
+  shortDescription?: string | null | undefined;
+};
+
 export type Episode = {
   slug: string;
   number: number;
@@ -60,14 +71,12 @@ export type Episode = {
   summary: string;
   publishedAt: string;
   dateLabel: string;
-  durationMinutes: number;
-  durationLabel: string;
+  durationMinutes: number | null;
+  durationLabel: string | null;
   plays: string;
-  audioUrl: string;
+  audioUrl: string | null;
   artworkUrl: string;
-  guestName: string;
-  guestAvatarUrl: string;
-  guestRole: string;
+  guests: EpisodeGuest[];
   showNotesHtml: string;
 };
 
@@ -76,11 +85,6 @@ export type EpisodeChapter = {
   startSeconds: number;
   timestamp: string;
   title: string;
-};
-
-export type EpisodeGuestSocial = {
-  href: string;
-  label: string;
 };
 
 export type EpisodeResourceIcon = "book-open" | "file-text" | "github" | "link" | "play-circle";
@@ -103,8 +107,6 @@ export type EpisodeComment = {
 export type EpisodeDetailContent = {
   chapters: readonly EpisodeChapter[];
   comments: readonly EpisodeComment[];
-  guestBio: string;
-  guestSocials: readonly EpisodeGuestSocial[];
   resources: readonly EpisodeResource[];
 };
 
@@ -115,6 +117,7 @@ export type EpisodeDetail = {
 
 export type EpisodeListActiveQuery = {
   q?: string;
+  guestId?: number;
   category?: EpisodeCategoryKey;
   sort?: EpisodeSort;
 };

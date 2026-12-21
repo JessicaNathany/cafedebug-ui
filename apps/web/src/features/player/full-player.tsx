@@ -13,9 +13,10 @@ type FullPlayerProps = {
   track: Track;
 };
 
-export function FullPlayer({ track }: FullPlayerProps) {
+export function FullPlayer({ track: episodeTrack }: FullPlayerProps) {
   const { isMuted, isPlaying, load, pause, play, position, rate, setRate, toggleMuted, track: activeTrack } = usePlayer();
-  const isCurrentTrack = activeTrack?.id === track.id;
+  const isCurrentTrack = activeTrack?.id === episodeTrack.id && activeTrack.src === episodeTrack.src;
+  const track = isCurrentTrack ? activeTrack : episodeTrack;
 
   const ensureTrackLoaded = () => {
     if (!isCurrentTrack) {

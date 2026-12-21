@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { buildEpisodesUrl } from "../episode-list-query";
 import { EpisodeCard } from "./episode-card";
 import { EpisodeBreadcrumb } from "./episode-breadcrumb";
 import { EpisodeCategoryFilters } from "./episode-category-filters";
@@ -6,6 +8,12 @@ import { EpisodeSearchForm } from "./episode-search-form";
 import { EpisodeSortSelector } from "./episode-sort-selector";
 import { EpisodesEmptyState } from "./episodes-empty-state";
 import type { EpisodeListResult } from "../types";
+
+function withoutGuest(query: EpisodeListResult["activeQuery"]) {
+  const next = { ...query };
+  delete next.guestId;
+  return next;
+}
 
 export function EpisodesListPage({ result }: { result: EpisodeListResult }) {
   const { activeQuery, items, page, totalItems, totalPages } = result;
@@ -28,6 +36,11 @@ export function EpisodesListPage({ result }: { result: EpisodeListResult }) {
             </div>
             <EpisodeSortSelector activeQuery={activeQuery} />
           </div>
+          {activeQuery.guestId ? (
+            <Link className="w-fit text-primary underline" href={buildEpisodesUrl(withoutGuest(activeQuery))}>
+              Limpar filtro de convidado
+            </Link>
+          ) : null}
           <EpisodeCategoryFilters activeQuery={activeQuery} />
         </section>
         <section aria-labelledby="episodes-results-title" className="grid gap-10">

@@ -11,6 +11,8 @@ type PlayerProgressProps = {
 };
 
 export function PlayerProgress({ className, onPositionChange, position, track }: PlayerProgressProps) {
+  if (track.durationSeconds === null) return <span aria-hidden className="flex-1" />;
+
   const currentPosition = clampPosition(position, track);
   const accessibleLabel = `Progresso de ${track.title}: ${formatDuration(currentPosition)} de ${formatDuration(track.durationSeconds)}`;
 

@@ -15,6 +15,7 @@ const inactiveFilterLabelClass =
 
 export function EpisodeCategoryFilters({ activeQuery }: { activeQuery: EpisodeListActiveQuery }) {
   const retainedQuery = {
+    ...(activeQuery.guestId === undefined ? {} : { guestId: activeQuery.guestId }),
     ...(activeQuery.q === undefined ? {} : { q: activeQuery.q }),
     ...(activeQuery.sort === undefined ? {} : { sort: activeQuery.sort })
   };

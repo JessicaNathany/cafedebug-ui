@@ -7,6 +7,7 @@ import type { EpisodeListActiveQuery } from "../types";
 export function EpisodeSearchForm({ activeQuery }: { activeQuery: EpisodeListActiveQuery }) {
   return (
     <form action="/episodes" aria-label="Buscar episódios" className="flex w-full min-w-0 flex-col gap-3 sm:flex-row" method="get" role="search">
+      {activeQuery.guestId ? <input name="guestId" type="hidden" value={activeQuery.guestId} /> : null}
       {activeQuery.category ? <input name="categoria" type="hidden" value={activeQuery.category} /> : null}
       {activeQuery.sort ? <input name="ordenar" type="hidden" value={activeQuery.sort} /> : null}
       <label className="sr-only" htmlFor="episode-search">
