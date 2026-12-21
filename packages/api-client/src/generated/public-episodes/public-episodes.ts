@@ -8,84 +8,27 @@
 import type {
   GetApiV1PublicEpisodesParams,
   ProblemDetails,
-  Result
+  PublicEpisodeDetailResponse,
+  PublicEpisodeListResponse,
+  ValidationErrorResponse
 } from '../models';
 
 import { customFetch } from '../../core/fetcher';
 
-export type getApiV1PublicEpisodesIdResponse200 = {
-  data: Result
-  status: 200
-}
-
-export type getApiV1PublicEpisodesIdResponse404 = {
-  data: ProblemDetails
-  status: 404
-}
-
-export type getApiV1PublicEpisodesIdResponseSuccess = (getApiV1PublicEpisodesIdResponse200) & {
-  headers: Headers;
-};
-export type getApiV1PublicEpisodesIdResponseError = (getApiV1PublicEpisodesIdResponse404) & {
-  headers: Headers;
-};
-
-export type getApiV1PublicEpisodesIdResponse = (getApiV1PublicEpisodesIdResponseSuccess | getApiV1PublicEpisodesIdResponseError)
-
-export const getGetApiV1PublicEpisodesIdUrl = (id: number,) => {
-
-
-
-
-  return `/api/v1/public/episodes/${id}`
-}
-
-export const getApiV1PublicEpisodesId = async (id: number, options?: RequestInit): Promise<getApiV1PublicEpisodesIdResponse> => {
-
-  return customFetch<getApiV1PublicEpisodesIdResponse>(getGetApiV1PublicEpisodesIdUrl(id),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
 export type getApiV1PublicEpisodesResponse200 = {
-  data: Result
+  data: PublicEpisodeListResponse
   status: 200
 }
 
 export type getApiV1PublicEpisodesResponse400 = {
-  data: ProblemDetails
+  data: ValidationErrorResponse
   status: 400
-}
-
-export type getApiV1PublicEpisodesResponse401 = {
-  data: ProblemDetails
-  status: 401
-}
-
-export type getApiV1PublicEpisodesResponse403 = {
-  data: ProblemDetails
-  status: 403
-}
-
-export type getApiV1PublicEpisodesResponse404 = {
-  data: ProblemDetails
-  status: 404
-}
-
-export type getApiV1PublicEpisodesResponse500 = {
-  data: ProblemDetails
-  status: 500
 }
 
 export type getApiV1PublicEpisodesResponseSuccess = (getApiV1PublicEpisodesResponse200) & {
   headers: Headers;
 };
-export type getApiV1PublicEpisodesResponseError = (getApiV1PublicEpisodesResponse400 | getApiV1PublicEpisodesResponse401 | getApiV1PublicEpisodesResponse403 | getApiV1PublicEpisodesResponse404 | getApiV1PublicEpisodesResponse500) & {
+export type getApiV1PublicEpisodesResponseError = (getApiV1PublicEpisodesResponse400) & {
   headers: Headers;
 };
 
@@ -109,6 +52,50 @@ export const getGetApiV1PublicEpisodesUrl = (params?: GetApiV1PublicEpisodesPara
 export const getApiV1PublicEpisodes = async (params?: GetApiV1PublicEpisodesParams, options?: RequestInit): Promise<getApiV1PublicEpisodesResponse> => {
 
   return customFetch<getApiV1PublicEpisodesResponse>(getGetApiV1PublicEpisodesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export type getApiV1PublicEpisodesIdentifierResponse200 = {
+  data: PublicEpisodeDetailResponse
+  status: 200
+}
+
+export type getApiV1PublicEpisodesIdentifierResponse301 = {
+  data: void
+  status: 301
+}
+
+export type getApiV1PublicEpisodesIdentifierResponse404 = {
+  data: ProblemDetails
+  status: 404
+}
+
+export type getApiV1PublicEpisodesIdentifierResponseSuccess = (getApiV1PublicEpisodesIdentifierResponse200) & {
+  headers: Headers;
+};
+export type getApiV1PublicEpisodesIdentifierResponseError = (getApiV1PublicEpisodesIdentifierResponse301 | getApiV1PublicEpisodesIdentifierResponse404) & {
+  headers: Headers;
+};
+
+export type getApiV1PublicEpisodesIdentifierResponse = (getApiV1PublicEpisodesIdentifierResponseSuccess | getApiV1PublicEpisodesIdentifierResponseError)
+
+export const getGetApiV1PublicEpisodesIdentifierUrl = (identifier: string,) => {
+
+
+
+
+  return `/api/v1/public/episodes/${identifier}`
+}
+
+export const getApiV1PublicEpisodesIdentifier = async (identifier: string, options?: RequestInit): Promise<getApiV1PublicEpisodesIdentifierResponse> => {
+
+  return customFetch<getApiV1PublicEpisodesIdentifierResponse>(getGetApiV1PublicEpisodesIdentifierUrl(identifier),
   {
     ...options,
     method: 'GET'

@@ -7,6 +7,7 @@
  */
 
 export type GetApiV1AdminEpisodesParams = {
+guestId?: number;
 search?: string;
 page?: number;
 pageSize?: number;
