@@ -10,7 +10,7 @@
 
 ## Objective
 
-Criar a página **Time** no website público para listar quem trabalha no projeto e, em uma seção separada, os contribuidores do GitHub (mockados nesta fase).
+Criar a página **Time** no website público para listar quem trabalha no projeto.
 
 ## Scope
 
@@ -18,9 +18,6 @@ Criar a página **Time** no website público para listar quem trabalha no projet
 - Implementar página em `apps/web/src/app/(beta)/team/page.tsx` como rota fina.
 - Implementar UI em `apps/web/src/features/team/*`.
 - Carregar a seção `Team members` a partir do backend em `GET /api/v1/public/team-members`.
-- Exibir duas seções:
-  1. `Team members` (membros do projeto).
-  2. `GitHub contributors` (mock local, sem integração real).
 - Suportar temas claro/escuro com tokens existentes.
 
 ## Non-goals
@@ -43,14 +40,13 @@ Criar a página **Time** no website público para listar quem trabalha no projet
    - bio curta,
    - links sociais acessíveis.
 4. Dados de `Team members` devem vir do endpoint backend e ser mapeados para o formato visual da feature.
-5. Seção `GitHub contributors` permanece fixture local tipada nesta fase.
 5. Sitemap deve incluir `/team`.
 
 ## Acceptance criteria
 
 - AC-01: `Time` do menu superior navega para `/team`.
 - AC-02: Rota `/team` é fina e delega para feature.
-- AC-03: Página renderiza duas seções separadas (membros do projeto via backend e contribuidores GitHub mock).
+- AC-03: Página renderiza o conteúdo atual da tela de `/team`, com seção `Team members` vinda do backend.
 - AC-04: Sem cores hardcoded; apenas tokens/classes semânticas.
 - AC-05: Serviço consome o endpoint público (`/api/v1/public/team-members`) e trata erro de backend explicitamente.
 - AC-06: Lint, typecheck e testes do app web passam.

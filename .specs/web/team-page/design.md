@@ -41,5 +41,4 @@
 ## Integration seam
 
 - Seção `Team members` usa `GET /api/v1/public/team-members` via camada de serviço (`features/team/services`).
-- Seção `GitHub contributors` permanece fixture local.
-- A futura integração real de contributors deve trocar apenas a leitura de dados em serviço, sem mover responsabilidade para `app/`.
+- A rota entrega apenas o conteúdo atual de `Team members` exibido na tela `/team`.

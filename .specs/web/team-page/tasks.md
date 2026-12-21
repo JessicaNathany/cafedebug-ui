@@ -10,16 +10,14 @@
 ## Phase 2 — Feature implementation
 
 - [x] Criar `features/team` com `components`, `server`, `services`, `types`, `mock` e `metadata`.
-- [x] Implementar layout da página com duas seções:
-  - `Team members` (backend),
-  - `GitHub contributors` (mock).
+- [x] Implementar layout da página com a seção:
+  - `Team members` (backend).
 - [x] Implementar card de perfil com foco em paridade de tema claro/escuro usando tokens.
 
 ## Phase 3 — Data integration
 
 - [x] Integrar `GET /api/v1/public/team-members` no serviço da feature.
 - [x] Mapear payload backend (`name`, `bio`, `podcastRole`, `jobTitle`, `gitHubUrl`, `linkedInUrl`, `profilePhotoUrl`, `isActive`) para o modelo de apresentação.
-- [x] Manter contributors GitHub como fixture local até integração dedicada.
 
 ## Phase 4 — Validation
 

@@ -6,15 +6,14 @@ import test from "node:test";
 const root = process.cwd();
 const readSource = (file) => readFileSync(join(root, file), "utf8");
 
-test("Team fixtures preserve the split between team members and GitHub contributors", () => {
+test("Team fixtures preserve current hero content for Team screen", () => {
   const fixtureSource = readSource("src/features/team/mock/team-content.mock.ts");
 
-  assert.match(fixtureSource, /eyebrow: "\/\/ COMUNIDADE"/);
-  assert.match(fixtureSource, /export const mockGitHubContributors = \[/);
-  assert.equal((fixtureSource.match(/platform: "github"/g) ?? []).length, 3);
+  assert.match(fixtureSource, /eyebrow: "\/\/ Debuggers"/);
+  assert.doesNotMatch(fixtureSource, /mockGitHubContributors/);
 });
 
-test("Team service integrates backend team-members endpoint and keeps contributors mocked", () => {
+test("Team service integrates backend team-members endpoint for current Team screen", () => {
   const serviceSource = readSource("src/features/team/services/get-team-content.ts");
   const routeSource = readSource("src/features/team/server/team-route.tsx");
 
@@ -24,8 +23,8 @@ test("Team service integrates backend team-members endpoint and keeps contributo
   assert.match(serviceSource, /if \(!response\.ok\)/);
   assert.match(serviceSource, /extractTeamMembers\(await response\.json\(\)\)/);
   assert.match(serviceSource, /id: "team-members"/);
-  assert.match(serviceSource, /id: "github-contributors"/);
-  assert.match(serviceSource, /mockGitHubContributors/);
+  assert.doesNotMatch(serviceSource, /id: "github-contributors"/);
+  assert.doesNotMatch(serviceSource, /mockGitHubContributors/);
   assert.match(routeSource, /getTeamContent/);
 });
 
