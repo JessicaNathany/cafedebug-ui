@@ -55,8 +55,27 @@ docker run \
   --detach \
   --rm \
   --name "$container_name" \
+  --env WEB_API_BASE_URL=http://127.0.0.1:5105 \
   --publish "127.0.0.1:${host_port}:3000" \
   "$image_tag" >/dev/null
+
+# The sitemap reads the catalog. Serve a single episode inside the disposable container.
+docker exec --detach "$container_name" node -e '
+  const episode = {
+    slug: "smoke-test", number: 1, title: "Smoke test", shortDescription: "Local fixture",
+    publishedAt: "2026-01-01", audioUrl: null, durationSeconds: null,
+    imageUrl: "https://web-ci.example.invalid/cover.jpg",
+    category: { key: "backend", name: "Backend" }, guests: []
+  };
+  require("node:http").createServer((request, response) => {
+    if (request.url.split("?")[0] !== "/api/v1/public/episodes") {
+      response.writeHead(404).end();
+      return;
+    }
+    response.setHeader("Content-Type", "application/json");
+    response.end(JSON.stringify({ items: [episode], page: 1, pageSize: 50, pageCount: 1, totalCount: 1 }));
+  }).listen(5105, "127.0.0.1");
+'
 
 request '/api/health' 'health'
 grep -Fq '"status":"ok"' "$response_body"
@@ -65,6 +84,7 @@ assert_no_store "$response_headers"
 request '/sitemap.xml' 'sitemap'
 grep -Fq "<loc>${public_url}</loc>" "$response_body"
 grep -Fq "<loc>${public_url}/episodes</loc>" "$response_body"
+grep -Fq "<loc>${public_url}/episodes/smoke-test</loc>" "$response_body"
 grep -Fq "<loc>${public_url}/about</loc>" "$response_body"
 
 request '/robots.txt' 'robots'
