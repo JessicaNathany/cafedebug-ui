@@ -32,3 +32,9 @@
 - [x] Add lifecycle status parsing and badge coverage tests
 - [x] Update editor spec/design/tasks and shared badge documentation
 - [x] Run admin and api-client validation commands
+
+## Playback metadata on existing episodes
+
+- [x] Test blank, partial and invalid playback fields across editor modes.
+- [x] Align form requirements and validation with the mode and omit blank playback fields from updates.
+- [x] Verify local saves in both themes at desktop and phone widths and rerun regression checks.

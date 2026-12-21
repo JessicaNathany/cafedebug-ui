@@ -39,6 +39,8 @@ export function EpisodesListPage() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const selectedGuestId = Number(searchParams.get("guestId"));
+  const guestId = Number.isSafeInteger(selectedGuestId) && selectedGuestId > 0 ? selectedGuestId : undefined;
 
   const [page, setPage] = useState<number>(episodesListDefaultParams.page);
   const [pageSize] = useState<number>(episodesListDefaultParams.pageSize);
@@ -58,11 +60,12 @@ export function EpisodesListPage() {
     }
 
     const params = new URLSearchParams();
+    if (guestId !== undefined) params.set("guestId", String(guestId));
     if (debouncedSearch) params.set("search", debouncedSearch);
     const query = params.toString();
     router.replace(`${pathname}${query ? `?${query}` : ""}`, { scroll: false });
     setPage(1);
-  }, [debouncedSearch, router, pathname]);
+  }, [debouncedSearch, guestId, router, pathname]);
 
   const queryParams = useMemo<EpisodesQueryParams>(
     () => ({
@@ -70,9 +73,10 @@ export function EpisodesListPage() {
       pageSize,
       sortBy,
       descending,
+      ...(guestId === undefined ? {} : { guestId }),
       ...(debouncedSearch ? { search: debouncedSearch } : {})
     }),
-    [page, pageSize, sortBy, descending, debouncedSearch]
+    [page, pageSize, sortBy, descending, debouncedSearch, guestId]
   );
 
   const episodesQuery = useEpisodesList(queryParams);
@@ -142,6 +146,10 @@ export function EpisodesListPage() {
         </Link>
       </header>
 
+      <div className="flex flex-wrap items-center gap-3">
+        <Link className="text-primary underline" href="/episodes/guests">Manage guests</Link>
+        {guestId ? <Link className="text-primary underline" href="/episodes">Clear guest filter (#{guestId})</Link> : null}
+      </div>
       <EpisodesSearchBar onChange={setSearchInput} value={searchInput} />
 
       {episodesQuery.isLoading ? (

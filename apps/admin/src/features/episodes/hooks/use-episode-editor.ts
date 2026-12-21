@@ -5,6 +5,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 
+import { useQueryClient } from "@tanstack/react-query";
+import { episodesQueryKeys, removeEpisode } from "../services/episodes.service";
 import { appRoutes } from "@/lib/routes";
 import { logger, observabilityEvents } from "@/lib/observability";
 import {
@@ -20,7 +22,11 @@ import { episodeEditorDefaultValues } from "../defaults";
 import { useCreateEpisode } from "./use-create-episode";
 import { useEpisodeById } from "./use-episode-by-id";
 import { useUpdateEpisode } from "./use-update-episode";
-import { episodeEditorSchema, type EpisodeEditorSchemaValues } from "../schemas/episode.schema";
+import {
+  episodeEditorSchema,
+  episodeUpdateSchema,
+  type EpisodeEditorSchemaValues
+} from "../schemas/episode.schema";
 import { toEpisodeEditorDefaults, toEpisodeRequestPayload } from "../transformers";
 import type {
   AdminRouteError,
@@ -142,6 +148,8 @@ const toIsoDateTimeValue = (value: string): string => {
 
 export function useEpisodeEditor({ mode, id }: UseEpisodeEditorOptions) {
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const [isDeleting, setIsDeleting] = useState(false);
   const episodeId = parseEpisodeId(id);
   const [submitError, setSubmitError] = useState<AdminRouteError | null>(null);
   const [activeAction, setActiveAction] = useState<EpisodeMutationAction | null>(null);
@@ -160,12 +168,12 @@ export function useEpisodeEditor({ mode, id }: UseEpisodeEditorOptions) {
   const updateEpisodeMutation = useUpdateEpisode();
 
   const form = useForm<EpisodeEditorSchemaValues>({
-    resolver: zodResolver(episodeEditorSchema),
+    resolver: zodResolver(mode === "edit" ? episodeUpdateSchema : episodeEditorSchema),
     defaultValues: episodeEditorDefaultValues
   });
 
   useEffect(() => {
-    if (!episodeQuery.data) {
+    if (!episodeQuery.data || form.formState.isDirty) {
       return;
     }
 
@@ -389,7 +397,8 @@ export function useEpisodeEditor({ mode, id }: UseEpisodeEditorOptions) {
       if (mode === "new") {
         createEpisodeMutation.mutate(payload, {
           onError: (error) => handleMutationError(action, error),
-          onSuccess: async () => {
+          onSuccess: async (saved) => {
+            form.setValue("version", saved.version ?? null);
             form.setValue("imageUrl", resolvedImageUrl, { shouldDirty: false });
             await handleMutationSuccess(action);
           }
@@ -397,17 +406,17 @@ export function useEpisodeEditor({ mode, id }: UseEpisodeEditorOptions) {
         return;
       }
 
-      if (!episodeId) {
+      if (!episodeId || !values.version) {
         handleMutationError(action, {
           status: 400,
           title: "Bad Request",
-          detail: "Invalid episode id."
+          detail: "Reload the episode to get its current version."
         } satisfies AdminRouteError);
         return;
       }
 
       updateEpisodeMutation.mutate(
-        { id: episodeId, payload },
+        { id: episodeId, payload: { ...payload, version: values.version } },
         {
           onError: (error) => handleMutationError(action, error),
           onSuccess: async () => {
@@ -433,6 +442,7 @@ export function useEpisodeEditor({ mode, id }: UseEpisodeEditorOptions) {
     isInvalidEpisodeId: mode === "edit" && !episodeId,
     isLoading: mode === "edit" && episodeQuery.isLoading,
     isSubmitting:
+      isDeleting ||
       createEpisodeMutation.isPending ||
       updateEpisodeMutation.isPending ||
       isUploadingImage,
@@ -440,6 +450,32 @@ export function useEpisodeEditor({ mode, id }: UseEpisodeEditorOptions) {
     loadError,
     mode,
     retryLoad: () => episodeQuery.refetch(),
+    removeEpisode: async () => {
+      const version = form.getValues("version");
+      if (!episodeId || !version || !window.confirm("Permanently delete this episode?")) return;
+      setIsDeleting(true);
+      setSubmitError(null);
+      try {
+        await removeEpisode(episodeId, version);
+        await queryClient.invalidateQueries({ queryKey: episodesQueryKeys.all });
+        setHasPendingNavigation(true);
+        router.replace(appRoutes.episodes);
+      } catch (error) {
+        setSubmitError(normalizeError(error));
+      } finally {
+        setIsDeleting(false);
+      }
+    },
+    reloadEpisode: async () => {
+      if (!window.confirm("Reload the latest episode and discard unsaved changes?")) return;
+      const latest = await episodeQuery.refetch();
+      if (latest.isSuccess && latest.data) {
+        form.reset({ ...toEpisodeEditorDefaults(latest.data), publishedAt: formatDateInputValue(latest.data.publishedAt) });
+        setPendingImageFile(null);
+        setImagePreviewUrl(null);
+        setSubmitError(null);
+      }
+    },
     status,
     submitAction,
     submitError

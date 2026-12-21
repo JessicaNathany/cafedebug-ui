@@ -124,6 +124,9 @@ export function EpisodeEditorPage({ mode, id }: EpisodeEditorPageProps) {
   return (
     <EpisodeEditorForm
       activeAction={editor.activeAction}
+      initialGuests={editor.episode?.guests ?? []}
+      onReload={editor.reloadEpisode}
+      onDelete={mode === "edit" ? editor.removeEpisode : undefined}
       currentStatus={editor.status}
       fileSelectionError={editor.fileSelectionError}
       form={editor.form}

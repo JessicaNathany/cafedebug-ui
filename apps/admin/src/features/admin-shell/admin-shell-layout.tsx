@@ -31,7 +31,7 @@ export function AdminShellLayout({ children, currentTheme }: AdminShellLayoutPro
     : "mx-auto flex w-full max-w-[1024px] flex-col gap-8 px-6 py-8 lg:px-8 lg:py-10";
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen flex-col md:flex-row">
         <AdminShellSidebar pathname={pathname} currentTheme={currentTheme} />
 
         <main className="min-w-0 flex-1 overflow-y-auto">

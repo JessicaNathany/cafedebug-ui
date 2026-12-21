@@ -60,6 +60,7 @@ export async function episodesDetailHandler(
         status: backendResult.error.status,
         title: backendResult.error.title,
         detail: backendResult.error.detail,
+        context: backendResult.error,
         ...(backendResult.traceId ? { traceId: backendResult.traceId } : {}),
         setCookieHeaders: backendResult.setCookieHeaders
       });
@@ -71,7 +72,7 @@ export async function episodesDetailHandler(
         data: backendResult.data,
         ...(backendResult.traceId ? { traceId: backendResult.traceId } : {})
       },
-      { status: backendResult.status }
+      { status: backendResult.status, headers: { "Cache-Control": "no-store" } }
     );
 
     appendSetCookieHeaders(response, backendResult.setCookieHeaders);

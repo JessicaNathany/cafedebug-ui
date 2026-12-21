@@ -1,17 +1,17 @@
 "use client";
 
+import type { UpdateEpisodeRequest } from "@cafedebug/api-client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { updateEpisode, episodesQueryKeys } from "../services/episodes.service";
 import type {
   AdminRouteError,
-  EpisodeRequestPayload,
   EpisodesMutationResult
 } from "../types/episode.types";
 
 type UpdateEpisodeInput = {
   id: number;
-  payload: EpisodeRequestPayload;
+  payload: UpdateEpisodeRequest;
 };
 
 export const useUpdateEpisode = () => {

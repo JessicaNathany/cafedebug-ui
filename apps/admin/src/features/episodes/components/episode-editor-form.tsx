@@ -1,5 +1,7 @@
 "use client";
 
+import type { GuestSummary } from "@cafedebug/api-client";
+import { EpisodeGuestPicker } from "./episode-guest-picker";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent, KeyboardEvent } from "react";
 import { Controller } from "react-hook-form";
@@ -14,6 +16,9 @@ import { EpisodeShowNotesField } from "./episode-show-notes-field";
 import { EpisodeTitleInput } from "./episode-title-input";
 
 type EpisodeEditorFormProps = {
+  initialGuests: GuestSummary[];
+  onReload: () => void;
+  onDelete?: (() => void) | undefined;
   activeAction: EpisodeMutationAction | null;
   currentStatus: EpisodeDisplayStatus;
   fileSelectionError: string | null;
@@ -47,6 +52,9 @@ const iconInputClassName =
 const metadataSectionClassName = "space-y-5";
 
 export function EpisodeEditorForm({
+  initialGuests,
+  onReload,
+  onDelete,
   activeAction,
   currentStatus,
   fileSelectionError,
@@ -147,6 +155,12 @@ export function EpisodeEditorForm({
           <div className="flex flex-col gap-1">
             <p className="text-sm font-semibold text-danger">{submitError.title}</p>
             <p className="text-sm text-on-surface-variant">{submitError.detail}</p>
+            {Object.entries(submitError.fieldErrors ?? {}).map(([key, messages]) => (
+              <p className="text-sm" key={key}>{key} · {messages.join(" ")}</p>
+            ))}
+            {submitError.code === "Episode.VersionConflict" ? (
+              <button className="text-sm font-semibold underline" onClick={onReload} type="button">Reload episode</button>
+            ) : null}
             {submitError.traceId ? (
               <p className="text-xs text-on-surface-variant">Trace ID: {submitError.traceId}</p>
             ) : null}
@@ -155,7 +169,6 @@ export function EpisodeEditorForm({
       ) : null}
 
       <form className="flex flex-1 flex-col" noValidate>
-        <input type="hidden" {...register("imageUrl")} />
 
         <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col md:flex-row">
           <section className="w-full px-6 pb-32 pt-8 md:w-[60%] md:p-8 lg:w-[68%] lg:p-12">
@@ -195,6 +208,12 @@ export function EpisodeEditorForm({
 
           <aside className="w-full border-t border-outline-variant/60 bg-surface-container-lowest px-6 pb-10 pt-8 shadow-[-4px_0_24px_-12px_rgba(0,0,0,0.05)] md:w-[40%] md:border-l md:border-t-0 md:p-8 lg:w-[32%] lg:p-10">
             <div className="flex flex-col gap-6">
+              <EpisodeGuestPicker initialGuests={initialGuests} ids={watch("guestIds")}
+                onChange={(ids) => setValue("guestIds", ids, { shouldDirty: true })}
+                disabled={isSubmitting} />
+              {onDelete ? (
+                <button className="rounded-lg border border-danger px-3 py-2 text-sm text-danger" disabled={isSubmitting} onClick={onDelete} type="button">Delete episode</button>
+              ) : null}
               <section className={metadataSectionClassName}>
                 <div className="flex flex-col gap-3">
                   <p className={labelClassName}>Cover Artwork</p>
@@ -250,6 +269,10 @@ export function EpisodeEditorForm({
                   </div>
                 </div>
 
+                <label className="flex flex-col gap-2">
+                  <span className={labelClassName}>Cover image URL</span>
+                  <input className={inputClassName} type="url" {...register("imageUrl")} />
+                </label>
                 {errors.imageUrl?.message ? (
                   <p className="text-xs text-danger">{errors.imageUrl.message}</p>
                 ) : null}
@@ -257,7 +280,7 @@ export function EpisodeEditorForm({
 
               <section className={metadataSectionClassName}>
                 <label className="flex flex-col gap-2">
-                  <span className={labelClassName}>Audio URL</span>
+                  <span className={labelClassName}>Episode Link</span>
                   <span className="relative block">
                     <span
                       aria-hidden="true"
@@ -275,6 +298,59 @@ export function EpisodeEditorForm({
                   </span>
                   {errors.url?.message ? (
                     <p className="text-xs text-danger">{errors.url.message}</p>
+                  ) : null}
+                </label>
+
+                <label className="flex flex-col gap-2">
+                  <span className={labelClassName}>Direct Audio URL</span>
+                  <input
+                    aria-describedby={mode === "edit" ? "playback-hint" : undefined}
+                    aria-invalid={errors.audioUrl ? true : undefined}
+                    className={inputClassName}
+                    type="url"
+                    required={mode === "new"}
+                    {...register("audioUrl")}
+                  />
+                  {errors.audioUrl?.message ? (
+                    <p className="text-xs text-danger">{errors.audioUrl.message}</p>
+                  ) : null}
+                </label>
+
+                <label className="flex flex-col gap-2">
+                  <span className={labelClassName}>Duration (seconds)</span>
+                  <input
+                    aria-describedby={mode === "edit" ? "playback-hint" : undefined}
+                    aria-invalid={errors.durationSeconds ? true : undefined}
+                    className={inputClassName}
+                    inputMode="numeric"
+                    min={1}
+                    step={1}
+                    type="number"
+                    required={mode === "new"}
+                    {...register("durationSeconds")}
+                  />
+                  {errors.durationSeconds?.message ? (
+                    <p className="text-xs text-danger">{errors.durationSeconds.message}</p>
+                  ) : null}
+                </label>
+
+                {mode === "edit" ? (
+                  <p className="text-xs text-on-surface-variant" id="playback-hint">
+                    Leave the audio URL or duration blank to keep its current value.
+                  </p>
+                ) : null}
+
+                <label className="flex flex-col gap-2">
+                  <span className={labelClassName}>Public Slug</span>
+                  <input
+                    aria-invalid={errors.slug ? true : undefined}
+                    className={inputClassName}
+                    maxLength={150}
+                    placeholder="Generated when creating the episode"
+                    {...register("slug")}
+                  />
+                  {errors.slug?.message ? (
+                    <p className="text-xs text-danger">{errors.slug.message}</p>
                   ) : null}
                 </label>
 
@@ -328,7 +404,7 @@ export function EpisodeEditorForm({
                 </label>
 
                 <label className="flex flex-col gap-2">
-                  <span className={labelClassName}>Publish Date</span>
+                  <span className={labelClassName}>Publish Date (UTC)</span>
                   <span className="relative block">
                     <span
                       aria-hidden="true"

@@ -11,6 +11,7 @@
 - `EpisodeEditorPage` remains the feature composition boundary.
 - `useEpisodeEditor` owns data loading, mutation orchestration, dirty navigation guard, upload state, and lifecycle status exposure.
 - `EpisodeEditorForm` owns the split-pane presentation and footer actions.
+- Below the medium breakpoint, the admin shell stacks its full-width sidebar above the editor so the playback inputs remain accessible.
 
 ## Top Bar
 
@@ -30,6 +31,7 @@
 
 ## Data Rules
 
+- Select playback validation by editor mode. Only new episodes require both inputs. Edit requests omit each blank field so the API preserves stored playback metadata.
 - `EpisodeMutationAction` expands to `save-draft | archive | publish`.
 - `toEpisodeRequestPayload` maps actions as follows:
   - `save-draft` -> `status: "draft"`
