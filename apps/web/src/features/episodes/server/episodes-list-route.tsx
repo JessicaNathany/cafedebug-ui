@@ -8,6 +8,7 @@ import { buildEpisodesUrl, parseEpisodeListQuery } from "../episode-list-query";
 import { episodeCollectionJsonLd } from "../structured-data";
 import type { EpisodeListSearchParams } from "../episode-list-query";
 import { getEpisodeList } from "./get-episode-list";
+import { listEpisodeCategories } from "./list-episode-categories";
 
 function hasTransientQuery(searchParams: EpisodeListSearchParams) {
   const parsed = parseEpisodeListQuery(searchParams);
@@ -46,6 +47,11 @@ export async function EpisodesListRoute({ searchParams }: { searchParams: Episod
     redirect(buildEpisodesUrl(parsed.query));
   }
 
+  const categories = await listEpisodeCategories();
+  if (parsed.query.category !== undefined && !categories.some(({ key }) => key === parsed.query.category)) {
+    notFound();
+  }
+
   const result = await getEpisodeList(parsed.query);
   if (result.totalItems > 0 && result.page > result.totalPages) {
     notFound();
@@ -57,7 +63,7 @@ export async function EpisodesListRoute({ searchParams }: { searchParams: Episod
 
   return (
     <>
-      <EpisodesListPage result={result} />
+      <EpisodesListPage categories={categories} result={result} />
       {jsonLd ? <script dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} type="application/ld+json" /> : null}
     </>
   );

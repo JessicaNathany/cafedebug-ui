@@ -7,7 +7,7 @@ import { EpisodePagination } from "./episode-pagination";
 import { EpisodeSearchForm } from "./episode-search-form";
 import { EpisodeSortSelector } from "./episode-sort-selector";
 import { EpisodesEmptyState } from "./episodes-empty-state";
-import type { EpisodeListResult } from "../types";
+import type { EpisodeCategory, EpisodeListResult } from "../types";
 
 function withoutGuest(query: EpisodeListResult["activeQuery"]) {
   const next = { ...query };
@@ -15,7 +15,7 @@ function withoutGuest(query: EpisodeListResult["activeQuery"]) {
   return next;
 }
 
-export function EpisodesListPage({ result }: { result: EpisodeListResult }) {
+export function EpisodesListPage({ categories, result }: { categories: readonly EpisodeCategory[]; result: EpisodeListResult }) {
   const { activeQuery, items, page, totalItems, totalPages } = result;
 
   return (
@@ -41,7 +41,7 @@ export function EpisodesListPage({ result }: { result: EpisodeListResult }) {
               Limpar filtro de convidado
             </Link>
           ) : null}
-          <EpisodeCategoryFilters activeQuery={activeQuery} />
+          <EpisodeCategoryFilters activeQuery={activeQuery} categories={categories} />
         </section>
         <section aria-labelledby="episodes-results-title" className="grid gap-10">
           <div className="sr-only">

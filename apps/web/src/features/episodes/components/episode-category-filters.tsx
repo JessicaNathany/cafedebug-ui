@@ -1,8 +1,7 @@
 import Link from "next/link";
 
 import { buildEpisodesUrl } from "../episode-list-query";
-import { episodeCategories } from "../types";
-import type { EpisodeListActiveQuery } from "../types";
+import type { EpisodeCategory, EpisodeListActiveQuery } from "../types";
 
 const filterLinkClass =
   "inline-flex h-10 items-center rounded-pill focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
@@ -13,7 +12,7 @@ const activeFilterLabelClass =
 const inactiveFilterLabelClass =
   "inline-flex h-8 items-center rounded-pill px-3 font-secondary text-sm font-medium leading-5 text-muted-foreground hover:text-foreground";
 
-export function EpisodeCategoryFilters({ activeQuery }: { activeQuery: EpisodeListActiveQuery }) {
+export function EpisodeCategoryFilters({ activeQuery, categories }: { activeQuery: EpisodeListActiveQuery; categories: readonly EpisodeCategory[] }) {
   const retainedQuery = {
     ...(activeQuery.guestId === undefined ? {} : { guestId: activeQuery.guestId }),
     ...(activeQuery.q === undefined ? {} : { q: activeQuery.q }),
@@ -33,7 +32,7 @@ export function EpisodeCategoryFilters({ activeQuery }: { activeQuery: EpisodeLi
             <span className={activeQuery.category === undefined ? activeFilterLabelClass : inactiveFilterLabelClass}>Todos</span>
           </Link>
         </li>
-        {episodeCategories.map((category) => {
+        {categories.map((category) => {
           const selected = activeQuery.category === category.key;
           return (
             <li key={category.key}>

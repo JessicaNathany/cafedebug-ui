@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-import { episodeCategoryKeys, episodeSortKeys } from "./types";
+import { episodeSortKeys } from "./types";
 
-export const episodeCategoryKeySchema = z.enum(episodeCategoryKeys);
+export const episodeCategoryKeySchema = z.string().min(1).max(50).regex(/^[a-z0-9-]+$/);
 export const episodeSortSchema = z.enum(episodeSortKeys);
 
 const httpUrl = z.url({ protocol: /^https?$/ });

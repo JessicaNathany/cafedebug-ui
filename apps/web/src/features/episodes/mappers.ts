@@ -6,7 +6,7 @@ export function episodeToTrack(episode: Episode): Track | null {
   if (!episode.audioUrl) return null;
 
   return {
-    id: `${episode.number}`,
+    id: episode.slug,
     slug: episode.slug,
     title: episode.title,
     artist: episode.guests.map((guest) => guest.name).join(", ") || "CaféDebug",

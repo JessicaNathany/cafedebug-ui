@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 import { env } from "../../../lib/env";
-import { episodeGuestSchema } from "../schemas";
-import { isEpisodeCategoryKey, type Episode, type EpisodeListQuery } from "../types";
+import { episodeCategoryKeySchema, episodeGuestSchema } from "../schemas";
+import type { Episode, EpisodeListQuery } from "../types";
 
 const episodeItemSchema = z.object({
   slug: z.string().min(1),
@@ -13,7 +13,7 @@ const episodeItemSchema = z.object({
   durationSeconds: z.number().int().positive().nullish(),
   audioUrl: z.url({ protocol: /^https?$/ }).nullish(),
   imageUrl: z.url({ protocol: /^https?$/ }),
-  category: z.object({ key: z.string(), name: z.string() }),
+  category: z.object({ key: episodeCategoryKeySchema, name: z.string() }),
   guests: z.array(episodeGuestSchema)
 });
 const episodeDetailSchema = episodeItemSchema.extend({ description: z.string() });
@@ -42,7 +42,7 @@ function mapEpisode(episode: z.infer<typeof episodeItemSchema>, showNotesHtml = 
     audioUrl: episode.audioUrl ?? null,
     artworkUrl: episode.imageUrl,
     category: episode.category.name,
-    categoryKey: isEpisodeCategoryKey(episode.category.key) ? episode.category.key : "comunidade",
+    categoryKey: episode.category.key,
     plays: "N/A",
     guests: episode.guests,
     showNotesHtml
@@ -61,12 +61,15 @@ export function buildPublicEpisodesRequest(baseUrl: string, query: EpisodeListQu
   return url;
 }
 
-async function read(url: URL) {
-  return fetch(url, { headers: { Accept: "application/json" }, cache: "no-store" });
+async function read(url: URL, revalidate?: number) {
+  return fetch(url, {
+    headers: { Accept: "application/json" },
+    ...(revalidate === undefined ? { cache: "no-store" } : { next: { revalidate } })
+  });
 }
 
-export async function readPublicEpisodes(query: EpisodeListQuery, pageSize: number) {
-  const response = await read(buildPublicEpisodesRequest(env.WEB_API_BASE_URL, query, pageSize));
+export async function readPublicEpisodes(query: EpisodeListQuery, pageSize: number, revalidate?: number) {
+  const response = await read(buildPublicEpisodesRequest(env.WEB_API_BASE_URL, query, pageSize), revalidate);
   if (!response.ok) throw new Error(`Could not load episodes (${response.status}).`);
   const page = pageSchema.parse(await response.json());
   return { ...page, items: page.items.map((episode) => mapEpisode(episode)) };

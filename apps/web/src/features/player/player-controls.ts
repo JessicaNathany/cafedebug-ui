@@ -2,6 +2,10 @@ import type { Track } from "./types";
 
 export const playbackRates = [1, 1.25, 1.5] as const;
 
+export function isSameTrack(active: Track | null, requested: Track): boolean {
+  return active?.id === requested.id && active.src === requested.src;
+}
+
 export function formatDuration(seconds: number | null) {
   if (seconds === null) return "–:––";
   const normalizedSeconds = Math.max(0, Math.floor(seconds));

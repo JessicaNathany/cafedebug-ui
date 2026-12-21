@@ -120,7 +120,7 @@ uma URL é gerada. Os valores devem ser codificados por `URLSearchParams`, nunca
 | Parâmetro | Valores válidos | Regra de normalização |
 | --- | --- | --- |
 | `q` | texto de 1–100 caracteres após trim | colapsar espaços internos; valor vazio é removido |
-| `categoria` | `carreira`, `backend`, `frontend`, `ia-dados`, `devops`, `mobile`, `comunidade` | minúsculo; `Todos` não é serializado |
+| `categoria` | chave de categoria de um episódio publicado | minúsculo. A opção `Todos` fica fora da URL |
 | `ordenar` | `recentes`, `antigos` | minúsculo; `recentes` é default e não é serializado |
 | `pagina` | inteiro decimal positivo | `1` não é serializado; valores maiores usam a página solicitada |
 
@@ -294,6 +294,8 @@ decisões não bloqueantes para a futura integração de dados reais.
 ## Public v1 guest contract
 
 The production routes for the homepage, episode catalog and detail read the public v1 episode API. The catalog passes guest identity and text filters together with category, sorting and pagination. Guest links point to the filtered episode catalog using the stable `guestId` query parameter. A host-only episode has no guest section. A panel displays every credit in editorial order. Detail shows each available profile field and social link.
+
+The category chips use the exact keys and labels from the unfiltered published catalog. A category remains selectable when combined filters return zero episodes. Playback uses the canonical episode slug as its identity because multiple episodes can share a display number.
 
 The runtime adapter reads the API on each server render so a separate application cache does not extend the publication deadline. It uses the returned slug, audio URL, duration and page counts. Show notes from the API are sanitized before rendering. The listing and detail fixtures remain available for tests. The API does not supply comments, chapters or resources, so those sections are omitted for live episodes.
 

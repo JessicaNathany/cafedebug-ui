@@ -1,7 +1,6 @@
-import { episodeListQuerySchema } from "./schemas";
-import { isEpisodeCategoryKey, isEpisodeSort } from "./types";
+import { episodeCategoryKeySchema, episodeListQuerySchema } from "./schemas";
+import { isEpisodeSort } from "./types";
 import type {
-  EpisodeCategoryKey,
   EpisodeListActiveQuery,
   EpisodeListQuery,
   EpisodeListUrlInput,
@@ -49,7 +48,7 @@ export function normalizeEpisodeSearchQuery(value: string): string | undefined {
   return normalized.length > 0 && normalized.length <= 100 ? normalized : undefined;
 }
 
-function toEpisodeListQuery(value: { q?: string | undefined; category?: EpisodeCategoryKey | undefined; sort?: EpisodeSort | undefined; guestId?: number | undefined; page: number }): EpisodeListQuery {
+function toEpisodeListQuery(value: { q?: string | undefined; category?: string | undefined; sort?: EpisodeSort | undefined; guestId?: number | undefined; page: number }): EpisodeListQuery {
   const query: EpisodeListQuery = { page: value.page };
   if (value.guestId !== undefined) query.guestId = value.guestId;
 
@@ -99,7 +98,7 @@ export function parseEpisodeListQuery(searchParams: EpisodeListSearchParams): Ep
     const normalizedCategory = rawCategory.value.trim().toLocaleLowerCase("pt-BR");
     if (normalizedCategory.length === 0) {
       requiresRedirect = true;
-    } else if (!isEpisodeCategoryKey(normalizedCategory)) {
+    } else if (!episodeCategoryKeySchema.safeParse(normalizedCategory).success) {
       return { status: "not-found", reason: "unknown-category" };
     } else {
       activeQuery.category = normalizedCategory;
@@ -166,7 +165,7 @@ export function buildEpisodesUrl(query: EpisodeListUrlInput = {}): string {
   }
 
   if (parsedQuery.category !== undefined) {
-    searchParams.set("categoria", parsedQuery.category as EpisodeCategoryKey);
+    searchParams.set("categoria", parsedQuery.category);
   }
 
   if (parsedQuery.sort !== undefined) {

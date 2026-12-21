@@ -3,8 +3,9 @@ import test from "node:test";
 
 import { episodeToTrack } from "../src/features/episodes/mappers.ts";
 import { readPublicEpisode, readPublicEpisodes } from "../src/features/episodes/server/public-episode-api.ts";
+import { listEpisodeCategories } from "../src/features/episodes/server/list-episode-categories.ts";
 import { podcastEpisodeJsonLd } from "../src/features/episodes/structured-data.ts";
-import { clampPosition, formatDuration } from "../src/features/player/player-controls.ts";
+import { clampPosition, formatDuration, isSameTrack } from "../src/features/player/player-controls.ts";
 
 const audioUrl = "https://media.example.test/episode.mp3";
 const item = {
@@ -47,6 +48,38 @@ test("detail remains readable when the API omits both playback fields", async (t
   assert.equal(detail.audioUrl, null);
   assert.equal(detail.durationMinutes, null);
   assert.equal(episodeToTrack(detail), null);
+});
+
+test("duplicate episode numbers map to distinct tracks even when the media URL matches", async (t) => {
+  const items = [{ ...item, audioUrl }, { ...item, slug: "another-episode", audioUrl }];
+  t.mock.method(globalThis, "fetch", async () => Response.json({ items, page: 1, pageCount: 1, totalCount: 2 }));
+  const { items: [first, second] } = await readPublicEpisodes({ page: 1 }, 2);
+  const firstTrack = episodeToTrack(first);
+  const secondTrack = episodeToTrack(second);
+  assert.equal(firstTrack.id, first.slug);
+  assert.equal(secondTrack.id, second.slug);
+  assert.equal(isSameTrack(firstTrack, secondTrack), false);
+  assert.equal(isSameTrack(firstTrack, { ...firstTrack, durationSeconds: 121 }), true);
+  assert.equal(isSameTrack(firstTrack, { ...firstTrack, src: "https://media.example.test/replacement.mp3" }), false);
+});
+
+test("filter options use exact keys from every unfiltered catalog page", async (t) => {
+  const cloud = { ...item, category: { key: "computacao-em-nuvem-2", name: "Computação em Nuvem" } };
+  const fetchMock = t.mock.method(globalThis, "fetch", async (url) => {
+    const page = Number(url.searchParams.get("page"));
+    const category = url.searchParams.get("category");
+    const items = category ? [cloud] : page === 1 ? [item] : [item, cloud];
+    return Response.json({ items, page, pageCount: category ? 1 : 2, totalCount: category ? 1 : 3 });
+  });
+  assert.deepEqual(await listEpisodeCategories(), [
+    { key: "backend", label: "Backend" },
+    { key: "computacao-em-nuvem-2", label: "Computação em Nuvem" }
+  ]);
+  const list = await readPublicEpisodes({ page: 1, category: "computacao-em-nuvem-2", guestId: 42 }, 6);
+  assert.equal(list.items[0].categoryKey, "computacao-em-nuvem-2");
+  assert.deepEqual(fetchMock.mock.calls.map(({ arguments: [url] }) => [
+    url.searchParams.get("page"), url.searchParams.get("category"), url.searchParams.get("guestId")
+  ]), [["1", null, null], ["2", null, null], ["1", "computacao-em-nuvem-2", "42"]]);
 });
 
 test("invalid supplied metadata still fails validation", async (t) => {

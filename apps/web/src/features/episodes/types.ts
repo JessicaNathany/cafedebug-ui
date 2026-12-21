@@ -8,8 +8,6 @@ export const episodeCategoryKeys = [
   "comunidade"
 ] as const;
 
-export type EpisodeCategoryKey = (typeof episodeCategoryKeys)[number];
-
 export const episodeSortKeys = ["recentes", "antigos"] as const;
 
 export type EpisodeSort = (typeof episodeSortKeys)[number];
@@ -25,7 +23,7 @@ export const episodeSortOptions = [
 ] as const satisfies readonly EpisodeSortOption[];
 
 export type EpisodeCategory = {
-  key: EpisodeCategoryKey;
+  key: string;
   label: string;
 };
 
@@ -39,15 +37,11 @@ export const episodeCategories: readonly EpisodeCategory[] = [
   { key: "comunidade", label: "Comunidade" }
 ];
 
-export function isEpisodeCategoryKey(value: string): value is EpisodeCategoryKey {
-  return (episodeCategoryKeys as readonly string[]).includes(value);
-}
-
 export function isEpisodeSort(value: string): value is EpisodeSort {
   return (episodeSortKeys as readonly string[]).includes(value);
 }
 
-export function getEpisodeCategoryLabel(category: EpisodeCategoryKey): string {
+export function getEpisodeCategoryLabel(category: string): string {
   return episodeCategories.find((item) => item.key === category)?.label ?? category;
 }
 
@@ -66,7 +60,7 @@ export type Episode = {
   slug: string;
   number: number;
   category: string;
-  categoryKey: EpisodeCategoryKey;
+  categoryKey: string;
   title: string;
   summary: string;
   publishedAt: string;
@@ -118,7 +112,7 @@ export type EpisodeDetail = {
 export type EpisodeListActiveQuery = {
   q?: string;
   guestId?: number;
-  category?: EpisodeCategoryKey;
+  category?: string;
   sort?: EpisodeSort;
 };
 
