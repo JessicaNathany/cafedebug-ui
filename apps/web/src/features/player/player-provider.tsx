@@ -8,7 +8,7 @@ import { usePlayer } from "./store";
 
 export function PlayerProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement>(null);
-  const { isMuted, isPlaying, pause, position, rate, setPosition, track } = usePlayer();
+  const { isMuted, isPlaying, pause, position, rate, setMediaDuration, setPosition, track } = usePlayer();
 
   useMediaSession(audioRef);
 
@@ -50,18 +50,18 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio || !track || track.durationSeconds !== null) return;
+    if (!audio || !track) return;
 
+    const normalizedSrc = new URL(track.src, window.location.origin).href;
     const readDuration = () => {
-      if (audio.currentSrc !== new URL(track.src, window.location.origin).href || usePlayer.getState().track !== track) return;
-      if (Number.isFinite(audio.duration) && audio.duration > 0) {
-        usePlayer.setState({ track: { ...track, durationSeconds: audio.duration } });
+      if (audio.currentSrc === normalizedSrc) {
+        setMediaDuration(track.src, audio.duration);
       }
     };
     readDuration();
     audio.addEventListener("durationchange", readDuration);
     return () => audio.removeEventListener("durationchange", readDuration);
-  }, [track]);
+  }, [setMediaDuration, track]);
 
   useEffect(() => {
     const audio = audioRef.current;
