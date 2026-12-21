@@ -6,6 +6,7 @@ import { fetchProtectedAdminRoute } from "@/lib/api/protected-route-fetch.js";
 
 import type {
   AdminRouteError,
+  EpisodeRecord,
   EpisodeRequestPayload,
   EpisodesMutationResult,
   EpisodesQueryParams
@@ -142,7 +143,7 @@ export const updateEpisode = async ({
 }: {
   id: number;
   payload: UpdateEpisodeRequest;
-}): Promise<EpisodesMutationResult> => {
+}): Promise<EpisodeRecord> => {
   const response = await fetchEpisodeApi<unknown>(`/api/admin/episodes/${id}`, {
     method: "PUT",
     body: JSON.stringify(payload)
@@ -152,7 +153,16 @@ export const updateEpisode = async ({
     throw response.error;
   }
 
-  return parseEpisodeMutationResult(response.data);
+  const saved = parseEpisodeRecord(response.data);
+  if (!saved || saved.id !== id || saved.version === null || saved.version < 1) {
+    throw {
+      status: 502,
+      title: "Episode confirmation unavailable",
+      detail: "Reload the episode to confirm the save and get its current version."
+    } satisfies AdminRouteError;
+  }
+
+  return saved;
 };
 
 export async function removeEpisode(id: number, version: number) {

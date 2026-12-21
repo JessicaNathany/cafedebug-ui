@@ -78,7 +78,7 @@ export const episodeListActiveQuerySchema = z.object({
 });
 
 export const episodeListQuerySchema = episodeListActiveQuerySchema.extend({
-  page: z.number().int().positive()
+  page: z.number().int().positive().max(2147483647)
 });
 
 export const episodeListResultSchema = z.object({

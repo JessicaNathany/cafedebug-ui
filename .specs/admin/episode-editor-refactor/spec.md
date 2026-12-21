@@ -71,7 +71,7 @@ type EpisodeDisplayStatus = EpisodeStatus | "unknown";
 
 ## Post-submit behavior
 
-- Successful edit-mode mutations stay on the editor page and refresh the visible status badge.
+- Successful edit-mode mutations stay on the editor page and use the saved episode response to refresh the form, status badge and version for the next edit.
 - Successful create-mode mutations keep the existing redirect behavior.
 
 ## Acceptance Criteria

@@ -371,5 +371,3 @@ export const patchApiV1AdminGuestsIdStatus = async (id: number,
       guestStatusRequest,)
   }
 );}
-
-

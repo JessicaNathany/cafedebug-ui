@@ -127,10 +127,11 @@ export function parseEpisodeListQuery(searchParams: EpisodeListSearchParams): Ep
     } else if (!/^\d+$/.test(normalizedPage)) {
       return { status: "not-found", reason: "invalid-page" };
     } else {
-      page = Number(normalizedPage);
-      if (!Number.isSafeInteger(page) || page < 1) {
+      const parsedPage = episodeListQuerySchema.shape.page.safeParse(Number(normalizedPage));
+      if (!parsedPage.success) {
         return { status: "not-found", reason: "invalid-page" };
       }
+      page = parsedPage.data;
 
       requiresRedirect ||= normalizedPage !== rawPage.value || String(page) !== normalizedPage || page === 1;
     }

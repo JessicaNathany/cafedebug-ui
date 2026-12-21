@@ -269,7 +269,7 @@ export function useEpisodeEditor({ mode, id }: UseEpisodeEditorOptions) {
     router.push(appRoutes.episodes);
   };
 
-  const handleMutationSuccess = async (action: EpisodeMutationAction) => {
+  const handleMutationSuccess = (action: EpisodeMutationAction) => {
     setSubmitError(null);
     setActiveAction(null);
     setPendingImageFile(null);
@@ -302,7 +302,6 @@ export function useEpisodeEditor({ mode, id }: UseEpisodeEditorOptions) {
       return;
     }
 
-    form.reset(form.getValues());
     router.refresh();
   };
 
@@ -397,11 +396,7 @@ export function useEpisodeEditor({ mode, id }: UseEpisodeEditorOptions) {
       if (mode === "new") {
         createEpisodeMutation.mutate(payload, {
           onError: (error) => handleMutationError(action, error),
-          onSuccess: async (saved) => {
-            form.setValue("version", saved.version ?? null);
-            form.setValue("imageUrl", resolvedImageUrl, { shouldDirty: false });
-            await handleMutationSuccess(action);
-          }
+          onSuccess: () => handleMutationSuccess(action)
         });
         return;
       }
@@ -419,9 +414,9 @@ export function useEpisodeEditor({ mode, id }: UseEpisodeEditorOptions) {
         { id: episodeId, payload: { ...payload, version: values.version } },
         {
           onError: (error) => handleMutationError(action, error),
-          onSuccess: async () => {
-            form.setValue("imageUrl", resolvedImageUrl, { shouldDirty: false });
-            await handleMutationSuccess(action);
+          onSuccess: (saved) => {
+            form.reset({ ...toEpisodeEditorDefaults(saved), publishedAt: formatDateInputValue(saved.publishedAt) });
+            handleMutationSuccess(action);
           }
         }
       );

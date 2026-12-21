@@ -19,3 +19,13 @@ test("guest cards can consume a credited person with no photo, retaining stable 
     id: 42, name: "Ana", profilePhotoUrl: null
   });
 });
+
+test("rejects a catalog page number outside the backend integer range", () => {
+  assert.deepEqual(parseEpisodeListQuery({ pagina: "2147483647" }), {
+    status: "valid", query: { page: 2147483647 }, requiresRedirect: false
+  });
+  assert.deepEqual(parseEpisodeListQuery({ pagina: "2147483648" }), {
+    status: "not-found", reason: "invalid-page"
+  });
+  assert.throws(() => buildEpisodesUrl({ page: 2147483648 }));
+});
