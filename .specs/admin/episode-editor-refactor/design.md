@@ -23,9 +23,11 @@
 
 ## Episode Guests
 
-Both editor modes use the same guest picker in the metadata sidebar. The
-[Episode Editor screens in Stitch](https://stitch.withgoogle.com/projects/1651449068364997707)
-guide the sidebar typography, rounded controls, and surfaces in light and dark.
+Both editor modes place the guest picker below Cover Artwork and above the
+episode link and playback fields in the metadata sidebar. The
+[Episode Editor and Episode Guests screens in Stitch](https://stitch.withgoogle.com/projects/16235209680877649170)
+define the closed search field, the open results panel, and the light and dark
+sidebar treatment.
 The picker uses admin theme tokens for its ordered guest rows, directory results,
 and empty, loading, error, focus, and disabled states.
 
@@ -36,8 +38,11 @@ sidebar narrows. After moving a guest, focus stays in that guest’s row. After
 removal, focus moves to the next row, the previous row, or the search field if
 the list is now empty.
 
-Guest search and pagination still use the active directory. Editors assign
-active guests and can move or remove any assigned guest, including retired
+The search field opens the active directory panel on focus or via its chevron.
+The panel shows initials, the guest name, ID and company, the Add action, and
+pagination. Escape and the chevron close the panel. Changing or clearing the
+search resets pagination. A guest already on the episode has a disabled Add
+action. An editor can move or remove any assigned guest, including retired
 credits. The episode form saves the ordered guest IDs and sends an empty array
 when all guests are removed.
 

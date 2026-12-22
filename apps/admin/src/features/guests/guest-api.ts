@@ -17,7 +17,10 @@ export const guestProfileSchema = z.object({
 export type GuestProfile = z.infer<typeof guestProfileSchema>;
 
 const pageSchema = z.object({
-  items: z.array(guestProfileSchema), page: z.number(), pageCount: z.number()
+  items: z.array(guestProfileSchema),
+  page: z.number(),
+  pageCount: z.number(),
+  totalCount: z.number().int().nonnegative().optional()
 });
 const base = "/api/admin/guests";
 

@@ -206,9 +206,6 @@ export function EpisodeEditorForm({
 
           <aside className="w-full border-t border-outline-variant/60 bg-surface-container-lowest px-6 pb-10 pt-8 shadow-[-4px_0_24px_-12px_rgba(0,0,0,0.05)] md:w-[40%] md:border-l md:border-t-0 md:p-8 lg:w-[32%] lg:p-10">
             <div className="flex flex-col gap-6">
-              <EpisodeGuestPicker initialGuests={initialGuests} ids={watch("guestIds")}
-                onChange={(ids) => setValue("guestIds", ids, { shouldDirty: true })}
-                disabled={isSubmitting} />
               <section className={metadataSectionClassName}>
                 <div className="flex flex-col gap-3">
                   <p className={labelClassName}>Cover Artwork</p>
@@ -272,6 +269,13 @@ export function EpisodeEditorForm({
                   <p className="text-xs text-danger">{errors.imageUrl.message}</p>
                 ) : null}
               </section>
+
+              <EpisodeGuestPicker
+                disabled={isSubmitting}
+                ids={watch("guestIds")}
+                initialGuests={initialGuests}
+                onChange={(ids) => setValue("guestIds", ids, { shouldDirty: true })}
+              />
 
               <section className={metadataSectionClassName}>
                 <label className="flex flex-col gap-2">

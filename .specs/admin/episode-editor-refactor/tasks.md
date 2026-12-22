@@ -51,3 +51,10 @@
 - [x] Match the selected row layout in the supplied reference with initials, a Retired badge, and move and remove icon buttons.
 - [x] Check both themes on create and edit routes at desktop, tablet, and phone widths. Verify focus, long names, and disabled move controls at the ends of the list.
 - [x] Save and reopen reordered and empty guest lists with a local fixture API. Run the admin build, tests, lint, and typecheck.
+
+## Guest search and icons
+
+- [x] Apply the Stitch field, result rows, and icon sizes to the shared picker in both themes.
+- [x] Verify collapse, clear, result counts, pagination, duplicate prevention, and keyboard focus with fixtures at desktop and narrow widths.
+- [x] Verify adding a guest from search and saving the reordered list with a local fixture API.
+- [x] Run the admin build, tests, lint, and typecheck.
