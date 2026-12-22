@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import type { GuestSummary } from "@cafedebug/api-client";
@@ -9,7 +9,23 @@ import { findGuests } from "@/features/guests/guest-api";
 const focusClass = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring";
 const buttonClass =
   `min-h-9 rounded-full border border-outline-variant bg-surface-container-lowest px-3 py-1.5 text-xs font-semibold text-on-surface transition-colors enabled:hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-50 ${focusClass}`;
+const guestActionClass =
+  `inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-on-surface-variant transition-colors enabled:hover:bg-surface-container enabled:hover:text-on-surface disabled:opacity-40 ${focusClass}`;
 const messageClass = "rounded-xl bg-surface-neutral-soft px-4 py-3 text-sm";
+
+type GuestActionFocus = {
+  index: number;
+  action: "up" | "down" | "remove";
+};
+
+function guestInitials(name: string) {
+  const initials = name.split(/\s+/u).flatMap((word) => {
+    const initial = word.match(/[\p{L}\p{N}]\p{M}*/u)?.[0];
+    return initial ? [initial] : [];
+  });
+  const lastInitial = initials.length > 1 ? initials.at(-1) : "";
+  return (initials[0] ? initials[0] + lastInitial : "?").toUpperCase();
+}
 
 export function EpisodeGuestPicker({ initialGuests, ids, onChange, disabled }: {
   initialGuests: GuestSummary[];
@@ -20,8 +36,23 @@ export function EpisodeGuestPicker({ initialGuests, ids, onChange, disabled }: {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [added, setAdded] = useState<GuestSummary[]>([]);
+  const selectedGuestsRef = useRef<HTMLOListElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const pendingFocus = useRef<GuestActionFocus | null>(null);
   const results = useQuery({ queryKey: ["guests", search, "active", page], queryFn: () => findGuests(search, "active", page) });
   const guests = new Map([...added, ...initialGuests].map((guest) => [guest.id, guest]));
+
+  useLayoutEffect(() => {
+    const target = pendingFocus.current;
+    if (!target) return;
+    pendingFocus.current = null;
+    const row = selectedGuestsRef.current?.children.item(target.index);
+    const action = row?.querySelector<HTMLButtonElement>(
+      `button[data-guest-action="${target.action}"]:enabled`
+    );
+    const fallback = row?.querySelector<HTMLButtonElement>("button:enabled");
+    (action ?? fallback ?? searchInputRef.current)?.focus();
+  }, [ids]);
 
   function move(index: number, direction: number) {
     const panel = [...ids];
@@ -29,7 +60,13 @@ export function EpisodeGuestPicker({ initialGuests, ids, onChange, disabled }: {
     const [guestId] = panel.splice(index, 1);
     if (guestId === undefined) return;
     panel.splice(destination, 0, guestId);
+    pendingFocus.current = { index: destination, action: direction < 0 ? "up" : "down" };
     onChange(panel);
+  }
+
+  function remove(id: number, index: number) {
+    pendingFocus.current = { index: Math.min(index, ids.length - 2), action: "remove" };
+    onChange(ids.filter((guestId) => guestId !== id));
   }
 
   return (
@@ -50,44 +87,74 @@ export function EpisodeGuestPicker({ initialGuests, ids, onChange, disabled }: {
         {ids.length === 0 ? (
           <p className={`${messageClass} text-on-surface-variant`}>No guests assigned.</p>
         ) : (
-          <ol aria-label="Guest order" className="grid min-w-0 gap-2">
+          <ol aria-label="Guest order" className="grid min-w-0 gap-1.5" ref={selectedGuestsRef}>
             {ids.map((id, index) => {
               const guest = guests.get(id);
-              const name = guest?.name ?? `Guest #${id}`;
+              const name = guest?.name?.trim() || `Guest #${id}`;
+              const initialsColor = guest?.isRetired
+                ? "bg-surface-container-high text-on-surface"
+                : "bg-primary-container text-on-primary-container";
               return (
-                <li className="grid min-w-0 gap-2 rounded-xl bg-surface-neutral-soft px-4 py-3" key={id}>
-                  <span className="break-words text-sm font-semibold text-on-surface">
-                    {name}
-                    {guest?.isRetired ? (
-                      <span className="font-normal text-on-surface-variant"> (retired)</span>
-                    ) : null}
-                  </span>
-                  <div className="flex flex-wrap gap-2">
+                <li
+                  className="flex min-w-0 flex-wrap items-center gap-1 rounded-xl border border-outline-variant/70 bg-surface-neutral-soft px-2 py-1"
+                  key={id}
+                >
+                  <div className="flex min-w-0 flex-[1_1_7rem] items-center gap-2">
+                    <span
+                      aria-hidden="true"
+                      className={`grid size-7 shrink-0 place-items-center rounded-full text-[10px] font-semibold ${initialsColor}`}
+                    >
+                      {guestInitials(guest?.name ?? "")}
+                    </span>
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
+                      <span className="min-w-0 max-w-full break-words text-sm font-medium text-on-surface">
+                        {name}
+                      </span>
+                      {guest?.isRetired ? (
+                        <span className="rounded-full bg-surface-container-high px-1 text-[10px] font-medium leading-4 text-on-surface">
+                          Retired
+                        </span>
+                      ) : null}
+                    </div>
+                  </div>
+                  <div className="ml-auto flex max-w-full flex-wrap items-center justify-end">
                     <button
                       aria-label={`Move ${name} up`}
-                      className={buttonClass}
+                      className={guestActionClass}
+                      data-guest-action="up"
                       disabled={index === 0}
                       onClick={() => move(index, -1)}
+                      title="Move up"
                       type="button"
                     >
-                      Up
+                      <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
+                        keyboard_arrow_up
+                      </span>
                     </button>
                     <button
                       aria-label={`Move ${name} down`}
-                      className={buttonClass}
+                      className={guestActionClass}
+                      data-guest-action="down"
                       disabled={index === ids.length - 1}
                       onClick={() => move(index, 1)}
+                      title="Move down"
                       type="button"
                     >
-                      Down
+                      <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
+                        keyboard_arrow_down
+                      </span>
                     </button>
                     <button
                       aria-label={`Remove ${name}`}
-                      className={buttonClass}
-                      onClick={() => onChange(ids.filter((guestId) => guestId !== id))}
+                      className={guestActionClass}
+                      data-guest-action="remove"
+                      onClick={() => remove(id, index)}
+                      title="Remove guest"
                       type="button"
                     >
-                      Remove
+                      <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
+                        close
+                      </span>
                     </button>
                   </div>
                 </li>
@@ -112,6 +179,7 @@ export function EpisodeGuestPicker({ initialGuests, ids, onChange, disabled }: {
                   setSearch(event.target.value);
                   setPage(1);
                 }}
+                ref={searchInputRef}
                 type="search"
                 value={search}
               />

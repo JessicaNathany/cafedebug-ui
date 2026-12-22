@@ -45,3 +45,9 @@
 - [x] Check the create and edit layouts in both themes at desktop and phone widths. Verify keyboard focus, search states, pagination, and duplicate prevention.
 - [x] Verify closing and reopening an edited episode preserves guest order, and removing all guests saves an empty array. Use a local fixture API for the writes.
 - [x] Run the admin build, tests, lint, and typecheck.
+
+## Compact selected guest rows
+
+- [x] Match the selected row layout in the supplied reference with initials, a Retired badge, and move and remove icon buttons.
+- [x] Check both themes on create and edit routes at desktop, tablet, and phone widths. Verify focus, long names, and disabled move controls at the ends of the list.
+- [x] Save and reopen reordered and empty guest lists with a local fixture API. Run the admin build, tests, lint, and typecheck.

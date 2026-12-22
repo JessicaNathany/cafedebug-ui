@@ -29,6 +29,13 @@ guide the sidebar typography, rounded controls, and surfaces in light and dark.
 The picker uses admin theme tokens for its ordered guest rows, directory results,
 and empty, loading, error, focus, and disabled states.
 
+Each selected guest row uses initials from the profile name, a name label, a
+Retired badge when applicable, and three labeled icon buttons. The row places
+the actions beside the name when there is room and wraps them below it as the
+sidebar narrows. After moving a guest, focus stays in that guest’s row. After
+removal, focus moves to the next row, the previous row, or the search field if
+the list is now empty.
+
 Guest search and pagination still use the active directory. Editors assign
 active guests and can move or remove any assigned guest, including retired
 credits. The episode form saves the ordered guest IDs and sends an empty array
