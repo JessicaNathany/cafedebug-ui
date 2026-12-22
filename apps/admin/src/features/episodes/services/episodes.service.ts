@@ -164,8 +164,3 @@ export const updateEpisode = async ({
 
   return saved;
 };
-
-export async function removeEpisode(id: number, version: number) {
-  const response = await fetchEpisodeApi<unknown>(`/api/admin/episodes/${id}?version=${version}`, { method: "DELETE" });
-  if (!response.ok) throw response.error;
-}

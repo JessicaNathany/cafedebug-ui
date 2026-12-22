@@ -20,7 +20,7 @@ Refactor the editor so both `/episodes/new` and `/episodes/[id]/edit` keep the c
 - Keep route files thin and orchestration inside `features/episodes`.
 - Show the top-bar badge immediately as `Draft` on `/episodes/new`.
 - Show backend-returned `status` on edit mode, with `Unknown` fallback for unsupported values.
-- Add edit-only `Archive` action.
+- Offer `Archive` in edit mode. The editor has no permanent delete action.
 - Preserve existing validation, loading, error, and image upload flows.
 - Keep title, show notes, metadata, and tag editing behavior intact.
 - Require a direct HTTP(S) audio URL and positive whole-second duration for new episodes, including drafts.
@@ -29,12 +29,13 @@ Refactor the editor so both `/episodes/new` and `/episodes/[id]/edit` keep the c
 - Allow an optional canonical slug. An empty slug on create lets the API generate it. An empty slug on edit preserves the saved slug.
 - Display publish dates as UTC, matching the catalog API.
 - Assign profiles from the active guest catalog. The ordered picker sends `guestIds`, and clearing the list sends an empty array. An existing retired credit remains visible and can be reordered or removed.
-- Keep the episode version with the loaded form. Send it on PUT and DELETE. If the API reports a conflict, preserve the unsaved form until the editor chooses to reload.
+- Keep the episode version with the loaded form and send it on PUT. If the API reports a conflict, preserve the unsaved form until the editor chooses to reload.
 - Open Guest profiles from Episodes to search active or retired profiles, review possible duplicates, correct shared fields, and retire or reactivate guests. The credited episodes link filters the admin catalog by guest ID.
 
 ## Non-Goals
 
 - Backend API redesign beyond the approved OpenAPI contract.
+- Changes to the server DELETE endpoint, which still requires an episode version.
 - New status helper copy or restore-specific UI.
 - Status filters or workflow dashboards.
 
@@ -83,3 +84,4 @@ type EpisodeDisplayStatus = EpisodeStatus | "unknown";
 5. Edit success stays on the editor page and reflects the refreshed lifecycle state.
 6. Unsupported response statuses render `Unknown` visibly instead of failing silently.
 7. Save Draft, Archive and Publish accept existing episodes with either or both playback fields missing. Both modes reject invalid supplied values.
+8. Create and edit modes have no `Delete episode` action, regardless of episode status.

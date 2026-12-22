@@ -18,7 +18,6 @@ import { EpisodeTitleInput } from "./episode-title-input";
 type EpisodeEditorFormProps = {
   initialGuests: GuestSummary[];
   onReload: () => void;
-  onDelete?: (() => void) | undefined;
   activeAction: EpisodeMutationAction | null;
   currentStatus: EpisodeDisplayStatus;
   fileSelectionError: string | null;
@@ -54,7 +53,6 @@ const metadataSectionClassName = "space-y-5";
 export function EpisodeEditorForm({
   initialGuests,
   onReload,
-  onDelete,
   activeAction,
   currentStatus,
   fileSelectionError,
@@ -211,9 +209,6 @@ export function EpisodeEditorForm({
               <EpisodeGuestPicker initialGuests={initialGuests} ids={watch("guestIds")}
                 onChange={(ids) => setValue("guestIds", ids, { shouldDirty: true })}
                 disabled={isSubmitting} />
-              {onDelete ? (
-                <button className="rounded-lg border border-danger px-3 py-2 text-sm text-danger" disabled={isSubmitting} onClick={onDelete} type="button">Delete episode</button>
-              ) : null}
               <section className={metadataSectionClassName}>
                 <div className="flex flex-col gap-3">
                   <p className={labelClassName}>Cover Artwork</p>

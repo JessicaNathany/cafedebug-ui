@@ -5,8 +5,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 
-import { useQueryClient } from "@tanstack/react-query";
-import { episodesQueryKeys, removeEpisode } from "../services/episodes.service";
 import { appRoutes } from "@/lib/routes";
 import { logger, observabilityEvents } from "@/lib/observability";
 import {
@@ -148,8 +146,6 @@ const toIsoDateTimeValue = (value: string): string => {
 
 export function useEpisodeEditor({ mode, id }: UseEpisodeEditorOptions) {
   const router = useRouter();
-  const queryClient = useQueryClient();
-  const [isDeleting, setIsDeleting] = useState(false);
   const episodeId = parseEpisodeId(id);
   const [submitError, setSubmitError] = useState<AdminRouteError | null>(null);
   const [activeAction, setActiveAction] = useState<EpisodeMutationAction | null>(null);
@@ -437,7 +433,6 @@ export function useEpisodeEditor({ mode, id }: UseEpisodeEditorOptions) {
     isInvalidEpisodeId: mode === "edit" && !episodeId,
     isLoading: mode === "edit" && episodeQuery.isLoading,
     isSubmitting:
-      isDeleting ||
       createEpisodeMutation.isPending ||
       updateEpisodeMutation.isPending ||
       isUploadingImage,
@@ -445,22 +440,6 @@ export function useEpisodeEditor({ mode, id }: UseEpisodeEditorOptions) {
     loadError,
     mode,
     retryLoad: () => episodeQuery.refetch(),
-    removeEpisode: async () => {
-      const version = form.getValues("version");
-      if (!episodeId || !version || !window.confirm("Permanently delete this episode?")) return;
-      setIsDeleting(true);
-      setSubmitError(null);
-      try {
-        await removeEpisode(episodeId, version);
-        await queryClient.invalidateQueries({ queryKey: episodesQueryKeys.all });
-        setHasPendingNavigation(true);
-        router.replace(appRoutes.episodes);
-      } catch (error) {
-        setSubmitError(normalizeError(error));
-      } finally {
-        setIsDeleting(false);
-      }
-    },
     reloadEpisode: async () => {
       if (!window.confirm("Reload the latest episode and discard unsaved changes?")) return;
       const latest = await episodeQuery.refetch();
