@@ -21,6 +21,19 @@
 - New mode resolves the badge to `draft` immediately.
 - Edit mode resolves the badge from the parsed episode `status`, with `unknown` fallback.
 
+## Episode Guests
+
+Both editor modes use the same guest picker in the metadata sidebar. The
+[Episode Editor screens in Stitch](https://stitch.withgoogle.com/projects/1651449068364997707)
+guide the sidebar typography, rounded controls, and surfaces in light and dark.
+The picker uses admin theme tokens for its ordered guest rows, directory results,
+and empty, loading, error, focus, and disabled states.
+
+Guest search and pagination still use the active directory. Editors assign
+active guests and can move or remove any assigned guest, including retired
+credits. The episode form saves the ordered guest IDs and sends an empty array
+when all guests are removed.
+
 ## Footer Actions
 
 - `Cancel` remains the navigation escape hatch.

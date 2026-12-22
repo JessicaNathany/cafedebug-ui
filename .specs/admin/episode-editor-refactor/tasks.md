@@ -38,3 +38,10 @@
 - [x] Test blank, partial and invalid playback fields across editor modes.
 - [x] Align form requirements and validation with the mode and omit blank playback fields from updates.
 - [x] Verify local saves in both themes at desktop and phone widths and rerun regression checks.
+
+## Guest picker styling
+
+- [x] Apply Episode Editor typography, rounded controls, and theme surfaces to the shared picker.
+- [x] Check the create and edit layouts in both themes at desktop and phone widths. Verify keyboard focus, search states, pagination, and duplicate prevention.
+- [x] Verify closing and reopening an edited episode preserves guest order, and removing all guests saves an empty array. Use a local fixture API for the writes.
+- [x] Run the admin build, tests, lint, and typecheck.

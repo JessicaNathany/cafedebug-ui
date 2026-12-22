@@ -6,7 +6,10 @@ import { useQuery } from "@tanstack/react-query";
 import type { GuestSummary } from "@cafedebug/api-client";
 import { findGuests } from "@/features/guests/guest-api";
 
-const buttonClass = "rounded-lg border border-outline-variant px-2 py-1 text-sm disabled:opacity-50";
+const focusClass = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring";
+const buttonClass =
+  `min-h-9 rounded-full border border-outline-variant bg-surface-container-lowest px-3 py-1.5 text-xs font-semibold text-on-surface transition-colors enabled:hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-50 ${focusClass}`;
+const messageClass = "rounded-xl bg-surface-neutral-soft px-4 py-3 text-sm";
 
 export function EpisodeGuestPicker({ initialGuests, ids, onChange, disabled }: {
   initialGuests: GuestSummary[];
@@ -30,44 +33,136 @@ export function EpisodeGuestPicker({ initialGuests, ids, onChange, disabled }: {
   }
 
   return (
-    <fieldset className="grid gap-3 rounded-xl border border-outline-variant p-4" disabled={disabled}>
-      <legend className="px-2 text-sm font-semibold">Episode guests</legend>
-      <Link className="w-fit text-primary underline" href="/episodes/guests" target="_blank" rel="noopener">Manage guest profiles</Link>
-      {ids.length === 0 ? <p className="text-sm">No guests assigned.</p> : null}
-      <ol aria-label="Guest order" className="grid gap-2">
-        {ids.map((id, index) => {
-          const guest = guests.get(id);
-          const name = guest?.name ?? `Guest #${id}`;
-          return (
-            <li className="grid gap-1 rounded-lg bg-surface-container-low p-2" key={id}>
-              <span>{name}{guest?.isRetired ? " (retired)" : ""}</span>
-              <div className="flex flex-wrap gap-1">
-                <button aria-label={`Move ${name} up`} className={buttonClass} disabled={index === 0} onClick={() => move(index, -1)} type="button">Up</button>
-                <button aria-label={`Move ${name} down`} className={buttonClass} disabled={index === ids.length - 1} onClick={() => move(index, 1)} type="button">Down</button>
-                <button aria-label={`Remove ${name}`} className={buttonClass} onClick={() => onChange(ids.filter((guestId) => guestId !== id))} type="button">Remove</button>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-      <label>Find active guests<input className="block w-full rounded-lg border border-outline-variant bg-surface px-3 py-2" type="search" value={search}
-        onChange={(event) => { setSearch(event.target.value); setPage(1); }} /></label>
-      {results.isPending ? <p role="status">Loading guests…</p> : null}
-      {results.isError ? <p role="alert">Unable to load guests.</p> : null}
-      {results.data?.items.length === 0 ? <p className="text-sm">No active guests found.</p> : null}
-      <ul aria-label="Active guest results" className="grid gap-1">
-        {results.data?.items.map((guest) => (
-          <li key={guest.id}>
-            <button type="button" className={buttonClass} disabled={ids.includes(guest.id)} onClick={() => {
-              setAdded((previous) => [...previous.filter((item) => item.id !== guest.id), guest]);
-              onChange([...ids, guest.id]);
-            }}>Add {guest.name} (#{guest.id}){guest.company ? ` · ${guest.company}` : ""}</button>
-          </li>
-        ))}
-      </ul>
-      <div className="flex gap-2">
-        <button className={buttonClass} disabled={page <= 1} onClick={() => setPage(page - 1)} type="button">Previous guests</button>
-        <button className={buttonClass} disabled={page >= (results.data?.pageCount ?? 0)} onClick={() => setPage(page + 1)} type="button">Next guests</button>
+    <fieldset className="min-w-0 border-b border-outline-variant/60 pb-6" disabled={disabled}>
+      <legend className="font-display text-base font-semibold tracking-tight text-on-surface">
+        Episode guests
+      </legend>
+      <div className="grid min-w-0 gap-4 pt-2">
+        <Link
+          className={`w-fit rounded-sm text-sm font-medium text-on-surface-variant underline underline-offset-4 transition-colors hover:text-primary-strong ${focusClass}`}
+          href="/episodes/guests"
+          rel="noopener"
+          target="_blank"
+        >
+          Manage guest profiles
+        </Link>
+
+        {ids.length === 0 ? (
+          <p className={`${messageClass} text-on-surface-variant`}>No guests assigned.</p>
+        ) : (
+          <ol aria-label="Guest order" className="grid min-w-0 gap-2">
+            {ids.map((id, index) => {
+              const guest = guests.get(id);
+              const name = guest?.name ?? `Guest #${id}`;
+              return (
+                <li className="grid min-w-0 gap-2 rounded-xl bg-surface-neutral-soft px-4 py-3" key={id}>
+                  <span className="break-words text-sm font-semibold text-on-surface">
+                    {name}
+                    {guest?.isRetired ? (
+                      <span className="font-normal text-on-surface-variant"> (retired)</span>
+                    ) : null}
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      aria-label={`Move ${name} up`}
+                      className={buttonClass}
+                      disabled={index === 0}
+                      onClick={() => move(index, -1)}
+                      type="button"
+                    >
+                      Up
+                    </button>
+                    <button
+                      aria-label={`Move ${name} down`}
+                      className={buttonClass}
+                      disabled={index === ids.length - 1}
+                      onClick={() => move(index, 1)}
+                      type="button"
+                    >
+                      Down
+                    </button>
+                    <button
+                      aria-label={`Remove ${name}`}
+                      className={buttonClass}
+                      onClick={() => onChange(ids.filter((guestId) => guestId !== id))}
+                      type="button"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+
+        <div className="grid min-w-0 gap-2">
+          <label className="grid min-w-0 gap-2">
+            <span className="text-sm font-semibold tracking-tight text-on-surface">Find active guests</span>
+            <span className="relative block">
+              <span
+                aria-hidden="true"
+                className="material-symbols-outlined pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[18px] text-on-surface-variant"
+              >
+                search
+              </span>
+              <input
+                className="w-full rounded-xl border border-outline-variant bg-surface-neutral-soft py-2.5 pl-10 pr-4 text-sm text-on-surface outline-none transition focus:border-primary focus:ring-2 focus:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50"
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setPage(1);
+                }}
+                type="search"
+                value={search}
+              />
+            </span>
+          </label>
+          {results.isPending ? (
+            <p className={`${messageClass} text-on-surface-variant`} role="status">Loading guests…</p>
+          ) : null}
+          {results.isError ? (
+            <p className={`${messageClass} text-danger`} role="alert">Unable to load guests.</p>
+          ) : null}
+          {results.data?.items.length === 0 ? (
+            <p className={`${messageClass} text-on-surface-variant`}>No active guests found.</p>
+          ) : null}
+          {results.data?.items.length ? (
+            <ul aria-label="Active guest results" className="grid min-w-0 gap-2">
+              {results.data.items.map((guest) => {
+                const details = `#${guest.id}${guest.company ? ` · ${guest.company}` : ""}`;
+                return (
+                  <li className="min-w-0" key={guest.id}>
+                    <button
+                      aria-label={`Add ${guest.name} (${details})`}
+                      className={`flex w-full items-center justify-between gap-3 rounded-xl border border-outline-variant px-4 py-2.5 text-left transition-colors enabled:hover:bg-surface-neutral-soft disabled:cursor-not-allowed disabled:opacity-50 ${focusClass}`}
+                      disabled={ids.includes(guest.id)}
+                      onClick={() => {
+                        setAdded((previous) => [...previous.filter((item) => item.id !== guest.id), guest]);
+                        onChange([...ids, guest.id]);
+                      }}
+                      type="button"
+                    >
+                      <span className="min-w-0 break-words">
+                        <span className="block text-sm font-semibold text-on-surface">{guest.name}</span>
+                        <span className="block text-xs text-on-surface-variant">{details}</span>
+                      </span>
+                      <span className="shrink-0 text-xs font-semibold text-primary-strong">Add</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <button className={buttonClass} disabled={page <= 1} onClick={() => setPage(page - 1)} type="button">
+            Previous guests
+          </button>
+          <button className={buttonClass} disabled={page >= (results.data?.pageCount ?? 0)} onClick={() => setPage(page + 1)} type="button">
+            Next guests
+          </button>
+        </div>
       </div>
     </fieldset>
   );

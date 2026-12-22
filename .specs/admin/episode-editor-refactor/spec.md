@@ -29,6 +29,7 @@ Refactor the editor so both `/episodes/new` and `/episodes/[id]/edit` keep the c
 - Allow an optional canonical slug. An empty slug on create lets the API generate it. An empty slug on edit preserves the saved slug.
 - Display publish dates as UTC, matching the catalog API.
 - Assign profiles from the active guest catalog. The ordered picker sends `guestIds`, and clearing the list sends an empty array. An existing retired credit remains visible and can be reordered or removed.
+- Style the guest picker to fit the Episode Editor sidebar in both themes while preserving the guest controls and save behavior.
 - Keep the episode version with the loaded form and send it on PUT. If the API reports a conflict, preserve the unsaved form until the editor chooses to reload.
 - Open Guest profiles from Episodes to search active or retired profiles, review possible duplicates, correct shared fields, and retire or reactivate guests. The credited episodes link filters the admin catalog by guest ID.
 
