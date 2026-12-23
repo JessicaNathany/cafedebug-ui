@@ -7,7 +7,8 @@
 | **Spec path** | `.specs/admin/episodes-list-refactor/` |
 | **Affected app** | `apps/admin` |
 | **API endpoint** | `GET /api/v1/admin/episodes` |
-| **Source of truth** | `.specs/admin/stitch/cafedebug-admin/code/themes/*/episode-list.html` |
+| **Source of truth** | [Admin Episodes List implementation](../../../apps/admin/src/features/episodes/episodes-list-page.tsx) |
+| **Visual reference** | [Admin Pencil file](../../../cafedebug-admin.pen) |
 | **Design system** | `.specs/admin/DESIGN_SYSTEM.md` |
 
 ---
@@ -16,7 +17,7 @@
 
 The admin episodes list previously modeled episode state as `active: boolean`, which no longer matches the OpenAPI contract. The frontend must now consume `status` as the source of truth and present the episode lifecycle with four canonical states: `draft`, `scheduled`, `published`, and `archived`.
 
-This spec updates the list behavior so the UI remains Stitch-aligned while reflecting the new contract accurately, including a safe `Unknown` fallback badge for unsupported API values.
+The list shows an `Unknown` badge for missing or unsupported values. The [Pencil frames](design.md#6-pencil-reference) show all five badge treatments in both themes. Guest management and credited episode search have a separate delivery scope.
 
 ---
 
@@ -28,8 +29,9 @@ This spec updates the list behavior so the UI remains Stitch-aligned while refle
 |---|---|
 | Status contract | Read `status` from the API response instead of `active` |
 | Status badges | Render `Draft`, `Scheduled`, `Published`, `Archived`, and `Unknown` fallback badges |
-| Shared tokens | Consume shared lifecycle badge tokens from `packages/design-tokens` |
+| Shared tokens | Consume lifecycle badge tokens from `packages/admin-design-tokens` |
 | Date column | Continue showing only `publishedAt`, with `—` when absent |
+| Column order | Show Number, Title, Status, and Publish Date. Render episode numbers without a `#` prefix. |
 | Table behavior | Preserve current search, pagination, sort, row navigation, loading, empty, and error flows |
 
 ### Out of scope
@@ -69,16 +71,16 @@ Component: `EpisodeStatusBadge`
 
 | State | Label | Surface token | Text token | Border |
 |---|---|---|---|---|
-| `draft` | `Draft` | `status-draft-surface` | `status-draft-on` | none |
-| `scheduled` | `Scheduled` | `status-scheduled-surface` | `status-scheduled-on` | none |
+| `draft` | `Draft` | `status-draft-surface` | `status-draft-on` | `status-draft-border` |
+| `scheduled` | `Scheduled` | `status-scheduled-surface` | `status-scheduled-on` | `status-scheduled-border` |
 | `published` | `Published` | `status-published-surface` | `status-published-on` | none |
 | `archived` | `Archived` | `status-archived-surface` | `status-archived-on` | `status-archived-border` |
 | `unknown` | `Unknown` | `status-unknown-surface` | `status-unknown-on` | `status-unknown-border` |
 
 Shared badge contract:
 
-- Geometry: full pill (`rounded-full`)
-- Typography: `Space Grotesk`, `11px`, `600`
+- Use `rounded-md` corners (6 px), `px-4` horizontal padding, and `py-2` vertical padding.
+- Use Space Grotesk at 14 px, weight 600, with a 14 px line height.
 - Labels remain title-case
 - Badges must always include visible text labels
 
