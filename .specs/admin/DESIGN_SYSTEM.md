@@ -1,7 +1,8 @@
 # Café Debug Admin Unified Design System
 
 **Status:** Canonical specification  
-**Scope:** `apps/admin`, `packages/ui`, `packages/design-tokens`  
+**Scope:** `apps/admin` and [admin design tokens](../../packages/admin-design-tokens/styles.css)
+
 **Supersedes for system decisions:** `.specs/admin/Design.md`, `.specs/admin/stitch/Stitch-DESIGN.md`
 **Stitch Project Reference:** `projects/1651449068364997707` (CafeDebug - Admin)
 
@@ -27,6 +28,8 @@ Use the referenced Stitch project as the live visual companion to this specifica
 3. If Stitch and this document differ, treat this document as the canonical implementation baseline and log any needed update before changing UI behavior.
 4. When design changes are approved, update both the Stitch project and this file in the same delivery cycle to keep parity.
 5. During review, validate three things explicitly: token usage, theme parity (light/dark), and component contract compliance.
+
+For episode status badges, use the [badge configuration](../../apps/admin/src/features/episodes/components/episode-status-badge.config.ts) and the admin tokens. The [Pencil document](../../cafedebug-admin.pen) contains light and dark references. The [frame index](episodes-list-refactor/design.md#6-pencil-reference) distinguishes the implemented badges from the guest management preview.
 
 ### 1.2 Ownership and update policy
 
@@ -90,7 +93,7 @@ The admin should feel premium and editorial, but never ambiguous or difficult to
 - **Semantic tokens:** role-based values (`--color-*`, `--space-*`, `--radius-*`).
 - **Component tokens (optional):** stable abstractions when repeated by multiple components.
 
-Use semantic tokens in app code. Foundation tokens stay internal to `packages/design-tokens`.
+Use semantic tokens in app code. Foundation tokens stay internal to `packages/admin-design-tokens`.
 
 ## 4.2 Color system
 
@@ -326,24 +329,24 @@ Use shadows for floating layers only. Prefer tonal layering for base composition
 | `success` | color-mix(success, surface) | `--color-success` | `--radius-full` | Published/success |
 | `neutral` | `--color-surface-container-high` | `--color-on-surface` | `--radius-full` | Default status |
 
-### Lifecycle badge contract
+### Episode lifecycle badge contract
 
-Shared lifecycle badges for admin content use these semantic tokens:
+Episode lifecycle badges use these semantic tokens:
 
 | State | Surface token | Text token | Border token | Notes |
 | --- | --- | --- | --- | --- |
-| `draft` | `--color-status-draft-surface` | `--color-status-draft-on` | none | Active editing state |
-| `scheduled` | `--color-status-scheduled-surface` | `--color-status-scheduled-on` | none | Future publish date |
+| `draft` | `--color-status-draft-surface` | `--color-status-draft-on` | `--color-status-draft-border` | Active editing state |
+| `scheduled` | `--color-status-scheduled-surface` | `--color-status-scheduled-on` | `--color-status-scheduled-border` | Future publish date |
 | `published` | `--color-status-published-surface` | `--color-status-published-on` | none | Live content |
 | `archived` | `--color-status-archived-surface` | `--color-status-archived-on` | `--color-status-archived-border` | Retired content |
 | `unknown` | `--color-status-unknown-surface` | `--color-status-unknown-on` | `--color-status-unknown-border` | Unsupported API fallback |
 
 Lifecycle badge rules:
 
-- Geometry: full pill (`--radius-full`)
-- Typography: `Space Grotesk`, `11px`, `600`
+- Use `rounded-md` corners (6 px), `px-4` horizontal padding, and `py-2` vertical padding.
+- Use Space Grotesk at 14 px, weight 600, with a 14 px line height.
 - Labels stay title-case
-- Light theme `published` uses a neutral gray chip with dark text (`--color-status-published-surface: #f3f4f6`, `--color-status-published-on: #1a1a1a`) to match Stitch episodes-list references.
+- Light theme `published` uses a neutral gray chip with dark text (`--color-status-published-surface: #f3f4f6`, `--color-status-published-on: #1a1a1a`).
 - `unknown` is intentionally neutral and outlined to expose contract drift without appearing destructive
 - Badges must always include text labels; color alone is never sufficient.
 
@@ -356,7 +359,7 @@ Lifecycle badge rules:
 import type { Config } from "tailwindcss";
 
 const config: Config = {
-  content: ["./src/**/*.{ts,tsx}", "../../packages/ui/src/**/*.{ts,tsx}"],
+  content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
@@ -464,9 +467,9 @@ export default config;
 
 ## 9) Implementation Checklist
 
-1. Create/update token files in `packages/design-tokens` using this namespace.
+1. Update `packages/admin-design-tokens` using this namespace.
 2. Map Tailwind theme extension to semantic CSS variables only.
-3. Refactor shared primitives in `packages/ui` to component contracts above.
+3. Align reusable components in `apps/admin` with the contracts above.
 4. Replace app-level hardcoded color/spacing/font usages in `apps/admin`.
 5. Validate dark/light theme parity and focus/contrast requirements.
 
