@@ -1,4 +1,4 @@
-import type { EpisodeRequest, GetApiV1AdminEpisodesParams } from "../../generated/models";
+import type { EpisodeRequest, UpdateEpisodeRequest, GetApiV1AdminEpisodesParams } from "../../generated/models";
 import {
   getApiV1AdminEpisodes,
   getApiV1AdminEpisodesId,
@@ -17,9 +17,9 @@ export const createEpisodesResource = () => ({
   create: (body: EpisodeRequest, options?: RequestInit) =>
     postApiV1AdminEpisodes(body, options),
 
-  update: (id: number, body: EpisodeRequest, options?: RequestInit) =>
+  update: (id: number, body: UpdateEpisodeRequest, options?: RequestInit) =>
     putApiV1AdminEpisodesId(id, body, options),
 
-  remove: (id: number, options?: RequestInit) =>
-    deleteApiV1AdminEpisodesId(id, options)
+  remove: (id: number, version: number, options?: RequestInit) =>
+    deleteApiV1AdminEpisodesId(id, { version }, options)
 });

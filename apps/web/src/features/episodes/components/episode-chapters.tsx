@@ -3,6 +3,7 @@
 import { Pause, Play } from "lucide-react";
 
 import { usePlayer } from "@/features/player/store";
+import { isSameTrack } from "@/features/player/player-controls";
 import type { Track } from "@/features/player/types";
 
 import type { EpisodeChapter } from "../types";
@@ -14,7 +15,7 @@ type EpisodeChaptersProps = {
 
 export function EpisodeChapters({ chapters, track }: EpisodeChaptersProps) {
   const { isPlaying, position, track: activeTrack } = usePlayer();
-  const isCurrentTrack = activeTrack?.id === track.id;
+  const isCurrentTrack = isSameTrack(activeTrack, track);
   const activeChapter = chapters.reduce<EpisodeChapter | undefined>((current, chapter) => {
     if (!isCurrentTrack || chapter.startSeconds > position) {
       return current;
@@ -26,7 +27,7 @@ export function EpisodeChapters({ chapters, track }: EpisodeChaptersProps) {
   const seekToChapter = (chapter: EpisodeChapter) => {
     const player = usePlayer.getState();
 
-    if (player.track?.id !== track.id) {
+    if (!isSameTrack(player.track, track)) {
       player.load(track);
     }
 
@@ -41,7 +42,7 @@ export function EpisodeChapters({ chapters, track }: EpisodeChaptersProps) {
       </h2>
       <ol className="grid min-w-0 grid-cols-1 gap-0.5">
         {chapters.map((chapter) => {
-          const isActive = chapter.id === activeChapter?.id;
+          const isActive = isCurrentTrack && chapter.id === activeChapter?.id;
 
           return (
             <li className="min-w-0" key={chapter.id}>

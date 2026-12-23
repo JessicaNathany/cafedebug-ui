@@ -37,3 +37,11 @@
 
 - [x] Update list spec/design/tasks for the status lifecycle model
 - [x] Align badge token documentation in `.specs/admin/DESIGN_SYSTEM.md`
+
+## Credited episode search
+
+- [x] Show the credited guest in search and add a keyboard-accessible clear button.
+- [x] Verify the editor link, direct URLs, clearing, keyword search, pagination and empty results.
+- [x] Align the guest reference and the two episode list frames with the search field.
+
+See the [validation record](../guest-management/workflow-state.md#credited-episode-search) and [search regression tests](../../../apps/admin/tests/episodes-search.test.mjs).

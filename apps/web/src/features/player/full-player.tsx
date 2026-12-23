@@ -4,7 +4,7 @@ import { FastForward, Gauge, List, Pause, Play, Rewind, SkipBack, SkipForward, V
 
 import { Button } from "@/components/ui/button";
 
-import { clampPosition, formatDuration, getNextPlaybackRate } from "./player-controls";
+import { clampPosition, formatDuration, getNextPlaybackRate, isSameTrack } from "./player-controls";
 import { PlayerProgress } from "./player-progress";
 import { usePlayer } from "./store";
 import type { Track } from "./types";
@@ -13,9 +13,10 @@ type FullPlayerProps = {
   track: Track;
 };
 
-export function FullPlayer({ track }: FullPlayerProps) {
+export function FullPlayer({ track: episodeTrack }: FullPlayerProps) {
   const { isMuted, isPlaying, load, pause, play, position, rate, setRate, toggleMuted, track: activeTrack } = usePlayer();
-  const isCurrentTrack = activeTrack?.id === track.id;
+  const isCurrentTrack = activeTrack !== null && isSameTrack(activeTrack, episodeTrack);
+  const track = isCurrentTrack ? activeTrack : episodeTrack;
 
   const ensureTrackLoaded = () => {
     if (!isCurrentTrack) {
@@ -35,9 +36,10 @@ export function FullPlayer({ track }: FullPlayerProps) {
 
   const seekBy = (amount: number) => {
     const player = usePlayer.getState();
-    const startingPosition = player.track?.id === track.id ? player.position : 0;
+    const isLoaded = isSameTrack(player.track, track);
+    const startingPosition = isLoaded ? player.position : 0;
 
-    if (player.track?.id !== track.id) {
+    if (!isLoaded) {
       player.load(track);
     }
 
@@ -52,7 +54,7 @@ export function FullPlayer({ track }: FullPlayerProps) {
   const seekTo = (nextPosition: number) => {
     const player = usePlayer.getState();
 
-    if (player.track?.id !== track.id) {
+    if (!isSameTrack(player.track, track)) {
       player.load(track);
     }
 

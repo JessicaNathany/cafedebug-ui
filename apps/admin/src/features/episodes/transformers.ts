@@ -78,9 +78,14 @@ export const toEpisodeEditorDefaults = (
   if (!episode) {
     return {
       title: "",
+      guestIds: [],
+      version: null,
       shortDescription: "",
       description: "",
       url: "",
+      audioUrl: "",
+      durationSeconds: "",
+      slug: "",
       imageUrl: "",
       tags: "",
       publishedAt: "",
@@ -91,9 +96,14 @@ export const toEpisodeEditorDefaults = (
 
   return {
     title: episode.title,
+    guestIds: episode.guests.flatMap((guest) => guest.id === undefined ? [] : [guest.id]),
+    version: episode.version,
     shortDescription: episode.shortDescription,
     description: episode.description,
     url: episode.url,
+    audioUrl: episode.audioUrl,
+    durationSeconds: episode.durationSeconds === null ? "" : String(episode.durationSeconds),
+    slug: episode.slug,
     imageUrl: episode.imageUrl,
     tags: episode.tags.join(", "),
     publishedAt: episode.publishedAt,
@@ -134,8 +144,24 @@ export const toEpisodeRequestPayload = ({
   const tags = toTagsList(values.tags);
 
   const payload: EpisodeRequest = {
-    title
+    title,
+    guestIds: values.guestIds
   };
+
+  const audioUrl = maybeString(values.audioUrl);
+  if (audioUrl) {
+    payload.audioUrl = audioUrl;
+  }
+
+  const durationSeconds = parseOptionalInteger(values.durationSeconds);
+  if (durationSeconds !== undefined) {
+    payload.durationSeconds = durationSeconds;
+  }
+
+  const slug = maybeString(values.slug);
+  if (slug) {
+    payload.slug = slug;
+  }
 
   const status = toStatusForAction(action);
   payload.status = status;

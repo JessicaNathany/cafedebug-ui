@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 
+import { clampPosition } from "./player-controls";
 import { usePlayer } from "./store";
 
 type MediaSessionWithPositionState = MediaSession & {
@@ -30,7 +31,7 @@ export function useMediaSession(audioRef: React.RefObject<HTMLAudioElement | nul
         return;
       }
 
-      const next = Math.max(0, audio.currentTime - 15);
+      const next = clampPosition(audio.currentTime - 15, track);
       setPosition(next);
       audio.currentTime = next;
     });
@@ -40,7 +41,7 @@ export function useMediaSession(audioRef: React.RefObject<HTMLAudioElement | nul
         return;
       }
 
-      const next = Math.min(audio.duration || 0, audio.currentTime + 30);
+      const next = clampPosition(audio.currentTime + 30, track);
       setPosition(next);
       audio.currentTime = next;
     });
@@ -59,10 +60,15 @@ export function useMediaSession(audioRef: React.RefObject<HTMLAudioElement | nul
     }
 
     const mediaSession = navigator.mediaSession as MediaSessionWithPositionState;
+    const duration = track?.durationSeconds;
+    if (!duration) {
+      mediaSession.setPositionState?.();
+      return;
+    }
     mediaSession.setPositionState?.({
-      duration: audio.duration || track?.durationSeconds || 0,
+      duration,
       playbackRate: audio.playbackRate || 1,
-      position: audio.currentTime || 0
+      position: Math.min(audio.currentTime || 0, duration)
     });
   }, [audioRef, isPlaying, track?.durationSeconds]);
 }

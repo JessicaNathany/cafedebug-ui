@@ -1,9 +1,12 @@
 "use client";
 
+import { normalizeApiError, type UpdateEpisodeRequest } from "@cafedebug/api-client";
+
 import { fetchProtectedAdminRoute } from "@/lib/api/protected-route-fetch.js";
 
 import type {
   AdminRouteError,
+  EpisodeRecord,
   EpisodeRequestPayload,
   EpisodesMutationResult,
   EpisodesQueryParams
@@ -33,42 +36,6 @@ const parseJson = async <TData>(response: Response): Promise<TData | undefined> 
   }
 };
 
-const toRouteError = (
-  payload: unknown,
-  fallbackStatus: number
-): AdminRouteError => {
-  if (
-    typeof payload === "object" &&
-    payload !== null &&
-    "error" in payload &&
-    typeof (payload as { error?: unknown }).error === "object"
-  ) {
-    const error = (payload as { error: Record<string, unknown> }).error;
-
-    return {
-      status:
-        typeof error.status === "number" ? error.status : fallbackStatus,
-      title:
-        typeof error.title === "string" && error.title.trim().length > 0
-          ? error.title
-          : "Request Failed",
-      detail:
-        typeof error.detail === "string" && error.detail.trim().length > 0
-          ? error.detail
-          : "Request failed.",
-      ...(typeof error.traceId === "string" && error.traceId.trim().length > 0
-        ? { traceId: error.traceId }
-        : {})
-    };
-  }
-
-  return {
-    status: fallbackStatus,
-    title: "Request Failed",
-    detail: "Unable to complete the request."
-  };
-};
-
 const fetchEpisodeApi = async <TData>(
   input: string | URL,
   init?: RequestInit
@@ -86,7 +53,7 @@ const fetchEpisodeApi = async <TData>(
   if (!response.ok) {
     return {
       ok: false,
-      error: toRouteError(payload, response.status)
+      error: normalizeApiError(payload, response.status)
     };
   }
 
@@ -110,6 +77,7 @@ const toSearchParams = (params: EpisodesQueryParams): URLSearchParams => {
   queryParams.set("pageSize", String(params.pageSize));
   queryParams.set("sortBy", params.sortBy);
   queryParams.set("descending", String(params.descending));
+  if (params.guestId !== undefined) queryParams.set("guestId", String(params.guestId));
   if (params.search) queryParams.set("search", params.search);
 
   return queryParams;
@@ -174,8 +142,8 @@ export const updateEpisode = async ({
   payload
 }: {
   id: number;
-  payload: EpisodeRequestPayload;
-}): Promise<EpisodesMutationResult> => {
+  payload: UpdateEpisodeRequest;
+}): Promise<EpisodeRecord> => {
   const response = await fetchEpisodeApi<unknown>(`/api/admin/episodes/${id}`, {
     method: "PUT",
     body: JSON.stringify(payload)
@@ -185,5 +153,14 @@ export const updateEpisode = async ({
     throw response.error;
   }
 
-  return parseEpisodeMutationResult(response.data);
+  const saved = parseEpisodeRecord(response.data);
+  if (!saved || saved.id !== id || saved.version === null || saved.version < 1) {
+    throw {
+      status: 502,
+      title: "Episode confirmation unavailable",
+      detail: "Reload the episode to confirm the save and get its current version."
+    } satisfies AdminRouteError;
+  }
+
+  return saved;
 };

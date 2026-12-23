@@ -33,6 +33,7 @@ export async function episodesListHandler(request: Request) {
   const pageSize = parseInteger(requestUrl.searchParams.get("pageSize"), 5);
   const sortBy = requestUrl.searchParams.get("sortBy")?.trim() || "number";
   const descending = parseBoolean(requestUrl.searchParams.get("descending"), true);
+  const guestId = requestUrl.searchParams.has("guestId") ? Number(requestUrl.searchParams.get("guestId")) : undefined;
   const search = requestUrl.searchParams.get("search")?.trim() || undefined;
   const cookieHeader = request.headers.get("cookie") ?? "";
 
@@ -44,7 +45,7 @@ export async function episodesListHandler(request: Request) {
   try {
     const backendResult = await listEpisodesFromBackend({
       cookieHeader,
-      query: { page, pageSize, sortBy, descending, ...(search ? { search } : {}) }
+      query: { page, pageSize, sortBy, descending, ...(guestId === undefined ? {} : { guestId }), ...(search ? { search } : {}) }
     });
 
     if ("error" in backendResult) {
@@ -60,6 +61,7 @@ export async function episodesListHandler(request: Request) {
         status: backendResult.error.status,
         title: backendResult.error.title,
         detail: backendResult.error.detail,
+        context: backendResult.error,
         ...(backendResult.traceId ? { traceId: backendResult.traceId } : {}),
         setCookieHeaders: backendResult.setCookieHeaders
       });
@@ -71,7 +73,7 @@ export async function episodesListHandler(request: Request) {
         data: backendResult.data,
         ...(backendResult.traceId ? { traceId: backendResult.traceId } : {})
       },
-      { status: backendResult.status }
+      { status: backendResult.status, headers: { "Cache-Control": "no-store" } }
     );
 
     appendSetCookieHeaders(response, backendResult.setCookieHeaders);

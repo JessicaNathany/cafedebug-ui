@@ -34,6 +34,12 @@ export const ADMIN_SHELL_NAV_ITEMS = Object.freeze([
     disabled: false
   }),
   Object.freeze({
+    href: appRoutes.guests,
+    label: "Guests",
+    icon: "record_voice_over",
+    disabled: false
+  }),
+  Object.freeze({
     href: appRoutes.banners,
     label: "Banners",
     icon: "campaign",
@@ -63,6 +69,11 @@ export const ADMIN_SHELL_NAV_ITEMS = Object.freeze([
 export const DISABLED_NAV_ENTRY_LABEL = "Disabled in V1 navigation";
 
 const ADMIN_SHELL_ROUTE_CONTEXTS = Object.freeze([
+  Object.freeze({
+    href: appRoutes.guests,
+    title: "Manage Guests",
+    description: "Create, edit, and organize guest profiles across episodes."
+  }),
   Object.freeze({
     href: appRoutes.episodes,
     title: "Episodes",

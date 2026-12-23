@@ -90,8 +90,10 @@ Shared badge contract:
 
 ### 4.4 Existing table behavior
 
-- Search, pagination, sort, loading, error, empty state, and row navigation behavior remain unchanged.
-- The list must not introduce status-specific filters or new query parameters in this change.
+- Place search directly below the header. **View credited episodes** fills the search box with the guest's name while the API filters by guest ID. Keep the filter visible and clearable even when the name is unavailable.
+- On direct links containing both `guestId` and a nonblank `search` value, show the guest as a prefix. Editing the keyword keeps the guest filter.
+- Clearing the box with ×, Escape, deleting its contents or **Clear search** removes both guest and keyword filters and returns to page one. Editing the displayed guest name starts a regular keyword search.
+- Preserve pagination, sort, loading, error and row navigation behavior. Show the filtered empty state when no episodes match.
 
 ---
 

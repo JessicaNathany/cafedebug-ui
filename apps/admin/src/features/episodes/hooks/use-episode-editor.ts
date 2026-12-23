@@ -20,7 +20,11 @@ import { episodeEditorDefaultValues } from "../defaults";
 import { useCreateEpisode } from "./use-create-episode";
 import { useEpisodeById } from "./use-episode-by-id";
 import { useUpdateEpisode } from "./use-update-episode";
-import { episodeEditorSchema, type EpisodeEditorSchemaValues } from "../schemas/episode.schema";
+import {
+  episodeEditorSchema,
+  episodeUpdateSchema,
+  type EpisodeEditorSchemaValues
+} from "../schemas/episode.schema";
 import { toEpisodeEditorDefaults, toEpisodeRequestPayload } from "../transformers";
 import type {
   AdminRouteError,
@@ -160,12 +164,12 @@ export function useEpisodeEditor({ mode, id }: UseEpisodeEditorOptions) {
   const updateEpisodeMutation = useUpdateEpisode();
 
   const form = useForm<EpisodeEditorSchemaValues>({
-    resolver: zodResolver(episodeEditorSchema),
+    resolver: zodResolver(mode === "edit" ? episodeUpdateSchema : episodeEditorSchema),
     defaultValues: episodeEditorDefaultValues
   });
 
   useEffect(() => {
-    if (!episodeQuery.data) {
+    if (!episodeQuery.data || form.formState.isDirty) {
       return;
     }
 
@@ -261,7 +265,7 @@ export function useEpisodeEditor({ mode, id }: UseEpisodeEditorOptions) {
     router.push(appRoutes.episodes);
   };
 
-  const handleMutationSuccess = async (action: EpisodeMutationAction) => {
+  const handleMutationSuccess = (action: EpisodeMutationAction) => {
     setSubmitError(null);
     setActiveAction(null);
     setPendingImageFile(null);
@@ -294,7 +298,6 @@ export function useEpisodeEditor({ mode, id }: UseEpisodeEditorOptions) {
       return;
     }
 
-    form.reset(form.getValues());
     router.refresh();
   };
 
@@ -389,30 +392,27 @@ export function useEpisodeEditor({ mode, id }: UseEpisodeEditorOptions) {
       if (mode === "new") {
         createEpisodeMutation.mutate(payload, {
           onError: (error) => handleMutationError(action, error),
-          onSuccess: async () => {
-            form.setValue("imageUrl", resolvedImageUrl, { shouldDirty: false });
-            await handleMutationSuccess(action);
-          }
+          onSuccess: () => handleMutationSuccess(action)
         });
         return;
       }
 
-      if (!episodeId) {
+      if (!episodeId || !values.version) {
         handleMutationError(action, {
           status: 400,
           title: "Bad Request",
-          detail: "Invalid episode id."
+          detail: "Reload the episode to get its current version."
         } satisfies AdminRouteError);
         return;
       }
 
       updateEpisodeMutation.mutate(
-        { id: episodeId, payload },
+        { id: episodeId, payload: { ...payload, version: values.version } },
         {
           onError: (error) => handleMutationError(action, error),
-          onSuccess: async () => {
-            form.setValue("imageUrl", resolvedImageUrl, { shouldDirty: false });
-            await handleMutationSuccess(action);
+          onSuccess: (saved) => {
+            form.reset({ ...toEpisodeEditorDefaults(saved), publishedAt: formatDateInputValue(saved.publishedAt) });
+            handleMutationSuccess(action);
           }
         }
       );
@@ -440,6 +440,16 @@ export function useEpisodeEditor({ mode, id }: UseEpisodeEditorOptions) {
     loadError,
     mode,
     retryLoad: () => episodeQuery.refetch(),
+    reloadEpisode: async () => {
+      if (!window.confirm("Reload the latest episode and discard unsaved changes?")) return;
+      const latest = await episodeQuery.refetch();
+      if (latest.isSuccess && latest.data) {
+        form.reset({ ...toEpisodeEditorDefaults(latest.data), publishedAt: formatDateInputValue(latest.data.publishedAt) });
+        setPendingImageFile(null);
+        setImagePreviewUrl(null);
+        setSubmitError(null);
+      }
+    },
     status,
     submitAction,
     submitError

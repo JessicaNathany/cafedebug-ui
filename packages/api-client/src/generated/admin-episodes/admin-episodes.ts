@@ -6,17 +6,32 @@
  * OpenAPI spec version: v1
  */
 import type {
+  DeleteApiV1AdminEpisodesIdParams,
   EpisodeRequest,
+  EpisodeResponse,
+  EpisodeResponsePagedResult,
   GetApiV1AdminEpisodesParams,
   ProblemDetails,
-  Result
+  UpdateEpisodeRequest,
+  ValidationErrorResponse,
+  VersionConflictDetails
 } from '../models';
 
 import { customFetch } from '../../core/fetcher';
 
 export type getApiV1AdminEpisodesIdResponse200 = {
-  data: Result
+  data: EpisodeResponse
   status: 200
+}
+
+export type getApiV1AdminEpisodesIdResponse401 = {
+  data: ProblemDetails
+  status: 401
+}
+
+export type getApiV1AdminEpisodesIdResponse403 = {
+  data: ProblemDetails
+  status: 403
 }
 
 export type getApiV1AdminEpisodesIdResponse404 = {
@@ -27,7 +42,7 @@ export type getApiV1AdminEpisodesIdResponse404 = {
 export type getApiV1AdminEpisodesIdResponseSuccess = (getApiV1AdminEpisodesIdResponse200) & {
   headers: Headers;
 };
-export type getApiV1AdminEpisodesIdResponseError = (getApiV1AdminEpisodesIdResponse404) & {
+export type getApiV1AdminEpisodesIdResponseError = (getApiV1AdminEpisodesIdResponse401 | getApiV1AdminEpisodesIdResponse403 | getApiV1AdminEpisodesIdResponse404) & {
   headers: Headers;
 };
 
@@ -54,12 +69,12 @@ export const getApiV1AdminEpisodesId = async (id: number, options?: RequestInit)
 
 
 export type putApiV1AdminEpisodesIdResponse200 = {
-  data: Result
+  data: EpisodeResponse
   status: 200
 }
 
 export type putApiV1AdminEpisodesIdResponse400 = {
-  data: ProblemDetails
+  data: ValidationErrorResponse
   status: 400
 }
 
@@ -78,6 +93,11 @@ export type putApiV1AdminEpisodesIdResponse404 = {
   status: 404
 }
 
+export type putApiV1AdminEpisodesIdResponse409 = {
+  data: VersionConflictDetails
+  status: 409
+}
+
 export type putApiV1AdminEpisodesIdResponse500 = {
   data: ProblemDetails
   status: 500
@@ -86,7 +106,7 @@ export type putApiV1AdminEpisodesIdResponse500 = {
 export type putApiV1AdminEpisodesIdResponseSuccess = (putApiV1AdminEpisodesIdResponse200) & {
   headers: Headers;
 };
-export type putApiV1AdminEpisodesIdResponseError = (putApiV1AdminEpisodesIdResponse400 | putApiV1AdminEpisodesIdResponse401 | putApiV1AdminEpisodesIdResponse403 | putApiV1AdminEpisodesIdResponse404 | putApiV1AdminEpisodesIdResponse500) & {
+export type putApiV1AdminEpisodesIdResponseError = (putApiV1AdminEpisodesIdResponse400 | putApiV1AdminEpisodesIdResponse401 | putApiV1AdminEpisodesIdResponse403 | putApiV1AdminEpisodesIdResponse404 | putApiV1AdminEpisodesIdResponse409 | putApiV1AdminEpisodesIdResponse500) & {
   headers: Headers;
 };
 
@@ -101,7 +121,7 @@ export const getPutApiV1AdminEpisodesIdUrl = (id: number,) => {
 }
 
 export const putApiV1AdminEpisodesId = async (id: number,
-    episodeRequest: EpisodeRequest, options?: RequestInit): Promise<putApiV1AdminEpisodesIdResponse> => {
+    updateEpisodeRequest: UpdateEpisodeRequest, options?: RequestInit): Promise<putApiV1AdminEpisodesIdResponse> => {
 
   return customFetch<putApiV1AdminEpisodesIdResponse>(getPutApiV1AdminEpisodesIdUrl(id),
   {
@@ -109,18 +129,18 @@ export const putApiV1AdminEpisodesId = async (id: number,
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
     body: JSON.stringify(
-      episodeRequest,)
+      updateEpisodeRequest,)
   }
 );}
 
 
-export type deleteApiV1AdminEpisodesIdResponse200 = {
-  data: Result
-  status: 200
+export type deleteApiV1AdminEpisodesIdResponse204 = {
+  data: void
+  status: 204
 }
 
 export type deleteApiV1AdminEpisodesIdResponse400 = {
-  data: ProblemDetails
+  data: ValidationErrorResponse
   status: 400
 }
 
@@ -139,31 +159,45 @@ export type deleteApiV1AdminEpisodesIdResponse404 = {
   status: 404
 }
 
+export type deleteApiV1AdminEpisodesIdResponse409 = {
+  data: VersionConflictDetails
+  status: 409
+}
+
 export type deleteApiV1AdminEpisodesIdResponse500 = {
   data: ProblemDetails
   status: 500
 }
 
-export type deleteApiV1AdminEpisodesIdResponseSuccess = (deleteApiV1AdminEpisodesIdResponse200) & {
+export type deleteApiV1AdminEpisodesIdResponseSuccess = (deleteApiV1AdminEpisodesIdResponse204) & {
   headers: Headers;
 };
-export type deleteApiV1AdminEpisodesIdResponseError = (deleteApiV1AdminEpisodesIdResponse400 | deleteApiV1AdminEpisodesIdResponse401 | deleteApiV1AdminEpisodesIdResponse403 | deleteApiV1AdminEpisodesIdResponse404 | deleteApiV1AdminEpisodesIdResponse500) & {
+export type deleteApiV1AdminEpisodesIdResponseError = (deleteApiV1AdminEpisodesIdResponse400 | deleteApiV1AdminEpisodesIdResponse401 | deleteApiV1AdminEpisodesIdResponse403 | deleteApiV1AdminEpisodesIdResponse404 | deleteApiV1AdminEpisodesIdResponse409 | deleteApiV1AdminEpisodesIdResponse500) & {
   headers: Headers;
 };
 
 export type deleteApiV1AdminEpisodesIdResponse = (deleteApiV1AdminEpisodesIdResponseSuccess | deleteApiV1AdminEpisodesIdResponseError)
 
-export const getDeleteApiV1AdminEpisodesIdUrl = (id: number,) => {
+export const getDeleteApiV1AdminEpisodesIdUrl = (id: number,
+    params: DeleteApiV1AdminEpisodesIdParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/admin/episodes/${id}`
+  return stringifiedParams.length > 0 ? `/api/v1/admin/episodes/${id}?${stringifiedParams}` : `/api/v1/admin/episodes/${id}`
 }
 
-export const deleteApiV1AdminEpisodesId = async (id: number, options?: RequestInit): Promise<deleteApiV1AdminEpisodesIdResponse> => {
+export const deleteApiV1AdminEpisodesId = async (id: number,
+    params: DeleteApiV1AdminEpisodesIdParams, options?: RequestInit): Promise<deleteApiV1AdminEpisodesIdResponse> => {
 
-  return customFetch<deleteApiV1AdminEpisodesIdResponse>(getDeleteApiV1AdminEpisodesIdUrl(id),
+  return customFetch<deleteApiV1AdminEpisodesIdResponse>(getDeleteApiV1AdminEpisodesIdUrl(id,params),
   {
     ...options,
     method: 'DELETE'
@@ -174,7 +208,7 @@ export const deleteApiV1AdminEpisodesId = async (id: number, options?: RequestIn
 
 
 export type postApiV1AdminEpisodesResponse201 = {
-  data: Result
+  data: EpisodeResponse
   status: 201
 }
 
@@ -183,10 +217,20 @@ export type postApiV1AdminEpisodesResponse400 = {
   status: 400
 }
 
+export type postApiV1AdminEpisodesResponse401 = {
+  data: ProblemDetails
+  status: 401
+}
+
+export type postApiV1AdminEpisodesResponse403 = {
+  data: ProblemDetails
+  status: 403
+}
+
 export type postApiV1AdminEpisodesResponseSuccess = (postApiV1AdminEpisodesResponse201) & {
   headers: Headers;
 };
-export type postApiV1AdminEpisodesResponseError = (postApiV1AdminEpisodesResponse400) & {
+export type postApiV1AdminEpisodesResponseError = (postApiV1AdminEpisodesResponse400 | postApiV1AdminEpisodesResponse401 | postApiV1AdminEpisodesResponse403) & {
   headers: Headers;
 };
 
@@ -214,12 +258,12 @@ export const postApiV1AdminEpisodes = async (episodeRequest: EpisodeRequest, opt
 
 
 export type getApiV1AdminEpisodesResponse200 = {
-  data: Result
+  data: EpisodeResponsePagedResult
   status: 200
 }
 
 export type getApiV1AdminEpisodesResponse400 = {
-  data: ProblemDetails
+  data: ValidationErrorResponse
   status: 400
 }
 

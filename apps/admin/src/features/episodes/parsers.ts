@@ -100,7 +100,7 @@ const readEpisodeRecord = (
     toTrimmedString(source.shortDescription) ??
     toTrimmedString(source.summary) ??
     "";
-  const url = toTrimmedString(source.url) ?? toTrimmedString(source.audioUrl) ?? "";
+  const url = toTrimmedString(source.url) ?? "";
   const imageUrl =
     toTrimmedString(source.imageUrl) ?? toTrimmedString(source.coverUrl) ?? "";
   const publishedAt =
@@ -112,10 +112,18 @@ const readEpisodeRecord = (
 
   return {
     id,
+    version: toInteger(source.version) ?? null,
+    guests: Array.isArray(source.guests)
+      ? source.guests.filter((guest) => isRecord(guest) && typeof guest.name === "string" &&
+          typeof guest.id === "number" && Number.isSafeInteger(guest.id) && guest.id > 0)
+      : [],
     title,
     description,
     shortDescription,
     url,
+    audioUrl: toTrimmedString(source.audioUrl) ?? "",
+    durationSeconds: toInteger(source.durationSeconds) ?? null,
+    slug: toTrimmedString(source.slug) ?? "",
     imageUrl,
     tags: toStringList(source.tags),
     publishedAt,
@@ -212,6 +220,7 @@ export const parseEpisodeMutationResult = (
   source: unknown
 ): {
   id?: number;
+  version?: number;
 } => {
   const payload = resolveResultPayload(source);
 
@@ -224,5 +233,6 @@ export const parseEpisodeMutationResult = (
     toInteger(payload.episodeId) ??
     toInteger(payload.value && isRecord(payload.value) ? payload.value.id : undefined);
 
-  return typeof id === "number" ? { id } : {};
+  const version = toInteger(payload.version);
+  return typeof id === "number" ? { id, ...(version === undefined ? {} : { version }) } : {};
 };

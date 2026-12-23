@@ -24,4 +24,13 @@ export interface EpisodeRequest {
   status?: string | null;
   number?: number;
   categoryId?: number;
+  /** @nullable */
+  slug?: string | null;
+  /** @nullable */
+  audioUrl?: string | null;
+  /** @nullable */
+  durationSeconds?: number | null;
+  /** @nullable */
+  guestIds?: number[] | null;
+  [key: string]: unknown;
 }

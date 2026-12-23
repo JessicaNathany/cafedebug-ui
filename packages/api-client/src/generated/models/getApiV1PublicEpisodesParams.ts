@@ -8,6 +8,8 @@
 
 export type GetApiV1PublicEpisodesParams = {
 search?: string;
+category?: string;
+guestId?: number;
 page?: number;
 pageSize?: number;
 sortBy?: string;
