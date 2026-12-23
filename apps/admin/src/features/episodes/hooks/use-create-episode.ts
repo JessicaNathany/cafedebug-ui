@@ -17,6 +17,7 @@ export const useCreateEpisode = () => {
       mutationFn: createEpisode,
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: episodesQueryKeys.all });
+        queryClient.invalidateQueries({ queryKey: ["guest-appearances"] });
       }
     }
   );

@@ -33,7 +33,7 @@ Refactor the editor so both `/episodes/new` and `/episodes/[id]/edit` keep the c
 - Show selected guests in compact rows with initials, names, a visible Retired badge when applicable, and keyboard-accessible move and remove actions.
 - Open active guest search on demand. Match the Stitch field and results panel with clear and collapse controls, a match count, separate Add buttons, and icon pagination.
 - Keep the episode version with the loaded form and send it on PUT. If the API reports a conflict, preserve the unsaved form until the editor chooses to reload.
-- Open Guest profiles from Episodes to search active or retired profiles, review possible duplicates, correct shared fields, and retire or reactivate guests. The credited episodes link filters the admin catalog by guest ID.
+- Choose **Manage guest profiles** in the episode editor to open [Guests](../guest-management/spec.md) in a new tab. The sidebar also opens Guests. Admins can search active or retired profiles, review possible duplicates, correct shared fields and retire or reactivate guests. **View credited episodes** filters the admin catalog by guest ID.
 
 ## Non-Goals
 

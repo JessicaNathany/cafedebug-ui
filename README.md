@@ -171,6 +171,7 @@ O suporte white-label deve ser baseado em configuração, não ramificação:
 
 - login/autenticação
 - CRUD de episódio
+- [gerenciamento de convidados e participações em episódios](docs/admin-guest-management.md)
 - CRUD de banner
 - gerenciamento de membros da equipe/conteúdo
 - upload de imagem/mídia

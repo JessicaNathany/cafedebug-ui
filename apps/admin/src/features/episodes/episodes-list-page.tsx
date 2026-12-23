@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useMemo, useRef, useEffect, useState } from "react";
 
 import { appRoutes } from "@/lib/routes";
@@ -36,36 +35,17 @@ const getErrorDetail = (error: unknown): AdminRouteError => {
 };
 
 export function EpisodesListPage() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const selectedGuestId = Number(searchParams.get("guestId"));
-  const guestId = Number.isSafeInteger(selectedGuestId) && selectedGuestId > 0 ? selectedGuestId : undefined;
-
+  const { guestId, search, searchInput, guestPrefix, setSearchInput } = useDebouncedSearch();
   const [page, setPage] = useState<number>(episodesListDefaultParams.page);
+  const [filters, setFilters] = useState({ guestId, search });
+  if (filters.guestId !== guestId || filters.search !== search) {
+    setFilters({ guestId, search });
+    setPage(1);
+  }
   const [pageSize] = useState<number>(episodesListDefaultParams.pageSize);
   const [sortBy] = useState<string>(episodesListDefaultParams.sortBy);
   const [descending] = useState<boolean>(episodesListDefaultParams.descending);
   const previousErrorKeyRef = useRef<string | null>(null);
-  const isMountedRef = useRef(false);
-
-  const { searchInput, setSearchInput, debouncedSearch } = useDebouncedSearch(
-    searchParams.get("search") ?? ""
-  );
-
-  useEffect(() => {
-    if (!isMountedRef.current) {
-      isMountedRef.current = true;
-      return;
-    }
-
-    const params = new URLSearchParams();
-    if (guestId !== undefined) params.set("guestId", String(guestId));
-    if (debouncedSearch) params.set("search", debouncedSearch);
-    const query = params.toString();
-    router.replace(`${pathname}${query ? `?${query}` : ""}`, { scroll: false });
-    setPage(1);
-  }, [debouncedSearch, guestId, router, pathname]);
 
   const queryParams = useMemo<EpisodesQueryParams>(
     () => ({
@@ -74,9 +54,9 @@ export function EpisodesListPage() {
       sortBy,
       descending,
       ...(guestId === undefined ? {} : { guestId }),
-      ...(debouncedSearch ? { search: debouncedSearch } : {})
+      ...(search ? { search } : {})
     }),
-    [page, pageSize, sortBy, descending, debouncedSearch, guestId]
+    [page, pageSize, sortBy, descending, search, guestId]
   );
 
   const episodesQuery = useEpisodesList(queryParams);
@@ -146,11 +126,7 @@ export function EpisodesListPage() {
         </Link>
       </header>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <Link className="text-primary underline" href="/episodes/guests">Manage guests</Link>
-        {guestId ? <Link className="text-primary underline" href="/episodes">Clear guest filter (#{guestId})</Link> : null}
-      </div>
-      <EpisodesSearchBar onChange={setSearchInput} value={searchInput} />
+      <EpisodesSearchBar guestPrefix={guestPrefix} onChange={setSearchInput} value={searchInput} />
 
       {episodesQuery.isLoading ? (
         <div className="overflow-hidden rounded-lg border border-outline-variant/60 bg-surface-container-lowest shadow-ambient">
@@ -165,7 +141,7 @@ export function EpisodesListPage() {
       {showEmpty ? (
         <EpisodesEmptyState
           onClearSearch={() => setSearchInput("")}
-          searchTerm={debouncedSearch}
+          filtered={Boolean(search || guestId)}
         />
       ) : null}
 

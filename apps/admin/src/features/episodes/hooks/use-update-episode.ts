@@ -25,6 +25,7 @@ export const useUpdateEpisode = () => {
         await queryClient.cancelQueries({ queryKey, exact: true });
         queryClient.setQueryData(queryKey, saved);
         queryClient.invalidateQueries({ queryKey: episodesQueryKeys.all });
+        queryClient.invalidateQueries({ queryKey: ["guest-appearances"] });
       }
     }
   );

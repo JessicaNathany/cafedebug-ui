@@ -2,6 +2,7 @@
 
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { appRoutes } from "@/lib/routes";
 import type { GuestSummary } from "@cafedebug/api-client";
 import { EpisodeGuestAvatar } from "./episode-guest-avatar";
 import { EpisodeGuestIcon } from "./episode-guest-icon";
@@ -63,7 +64,7 @@ export function EpisodeGuestPicker({ initialGuests, ids, onChange, disabled }: {
           <h2 className="font-display text-sm font-semibold" id={headingId}>Episode guests</h2>
           <Link
             className={`rounded-sm text-xs font-medium text-[color:var(--color-guest-picker-accent-text)] underline underline-offset-4 transition-opacity hover:opacity-80 ${focusClass}`}
-            href="/episodes/guests"
+            href={appRoutes.guests}
             rel="noopener"
             target="_blank"
           >

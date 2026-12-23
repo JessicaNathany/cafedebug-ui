@@ -61,5 +61,7 @@ Unsupported or missing `status` values map to `unknown` in the parser so the lis
 ## 5. UX Boundaries
 
 - Preserve existing search, pagination, and sort behavior.
+- Resolve the search field's guest name through the shared guest detail cache. Show `Guest #<id>` during a lookup or on failure. Use only `guestId` for exact credit matches, including when paging. For links with both filters, show the guest alongside the keyword inside the field.
+- Treat whitespace-only keywords as absent. Replacing the guest name switches to keyword search after 300 ms. Navigating to another filter discards pending input from the previous URL. Clearing cancels pending input, removes both filters from the URL and query, and restores page one. Keep keyboard focus in the field after using its clear button.
 - Preserve row click navigation to `/episodes/[id]/edit`.
 - Do not add status-specific filter controls in this change.

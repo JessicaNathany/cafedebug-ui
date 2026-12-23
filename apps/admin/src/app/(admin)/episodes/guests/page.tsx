@@ -1,5 +1,5 @@
-import { GuestManager } from "@/features/guests/guest-manager";
+import { redirect } from "next/navigation";
 
-export default function GuestsPage() {
-  return <GuestManager />;
+export default function LegacyGuestsPage() {
+  redirect("/guests");
 }

@@ -188,6 +188,7 @@ export const config = {
   matcher: [
     "/dashboard/:path*",
     "/episodes/:path*",
+    "/guests/:path*",
     "/banners/:path*",
     "/users/:path*",
     "/team-members/:path*",

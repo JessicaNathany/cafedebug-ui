@@ -1,7 +1,7 @@
 export const AUTH_ROUTE_RULES = Object.freeze({
   login: "/login",
   postLogin: "/users",
-  protectedPrefixes: ["/dashboard", "/episodes", "/banners", "/team-members", "/users", "/settings"]
+  protectedPrefixes: ["/dashboard", "/episodes", "/guests", "/banners", "/team-members", "/users", "/settings"]
 });
 
 const normalizePathname = (pathname) => {

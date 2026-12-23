@@ -3,16 +3,16 @@ import Link from "next/link";
 import { appRoutes } from "@/lib/routes";
 
 type EpisodesEmptyStateProps = {
-  searchTerm: string;
+  filtered: boolean;
   onClearSearch: () => void;
 };
 
-export function EpisodesEmptyState({ searchTerm, onClearSearch }: EpisodesEmptyStateProps) {
-  const title = searchTerm
+export function EpisodesEmptyState({ filtered, onClearSearch }: EpisodesEmptyStateProps) {
+  const title = filtered
     ? "No episodes match your search"
     : "No episodes available yet";
 
-  const description = searchTerm
+  const description = filtered
     ? "Try a different keyword or clear the search input."
     : "Create your first episode to populate this table.";
 
@@ -22,14 +22,7 @@ export function EpisodesEmptyState({ searchTerm, onClearSearch }: EpisodesEmptyS
       <p className="text-sm text-on-surface-variant">{description}</p>
 
       <div className="flex flex-wrap gap-3">
-        <Link
-          className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary"
-          href={appRoutes.newEpisode}
-        >
-          Create first episode
-        </Link>
-
-        {searchTerm ? (
+        {filtered ? (
           <button
             className="inline-flex h-10 items-center rounded-lg bg-surface-container-high px-4 text-sm font-semibold text-on-surface"
             onClick={onClearSearch}
@@ -37,7 +30,14 @@ export function EpisodesEmptyState({ searchTerm, onClearSearch }: EpisodesEmptyS
           >
             Clear search
           </button>
-        ) : null}
+        ) : (
+          <Link
+            className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary"
+            href={appRoutes.newEpisode}
+          >
+            Create first episode
+          </Link>
+        )}
       </div>
     </div>
   );
