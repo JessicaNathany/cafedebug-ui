@@ -4,6 +4,7 @@ import { CalendarDays, Timer } from "lucide-react";
 import { env } from "@/lib/env";
 
 import { PlayButton } from "./play-button";
+import { EpisodeGuestAvatar } from "./episode-guest-avatar";
 import { EpisodeGuestLinks } from "./episode-guest-links";
 import { EpisodeHeroActions } from "./episode-hero-actions";
 import type { PublicEpisodeDetail } from "../types";
@@ -36,8 +37,8 @@ export function EpisodeHero({ episode }: EpisodeHeroProps) {
           {episode.durationSeconds ? <span className="inline-flex items-center gap-2"><Timer aria-hidden size={16} />{Math.ceil(episode.durationSeconds / 60)} min</span> : null}
         </div>
 
-        {guestNames ? <div className="mt-5 flex items-center gap-3">
-          {featuredGuest?.profilePhotoUrl ? <Image alt="" className="size-12 shrink-0 rounded-pill object-cover" height={48} sizes="48px" src={featuredGuest.profilePhotoUrl} width={48} /> : null}
+        {featuredGuest ? <div className="mt-5 flex items-center gap-3">
+          <EpisodeGuestAvatar guest={featuredGuest} size={48} />
           <div className="min-w-0 font-secondary">
             <p className="truncate text-[15px] font-semibold text-foreground" title={guestNames}>
               <EpisodeGuestLinks guests={episode.guests} />

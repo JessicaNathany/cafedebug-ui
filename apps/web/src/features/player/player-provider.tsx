@@ -96,7 +96,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   return (
     <>
       {children}
-      <audio aria-hidden className="hidden" preload="metadata" ref={audioRef} />
+      <audio aria-hidden className="hidden" preload="none" ref={audioRef} />
     </>
   );
 }

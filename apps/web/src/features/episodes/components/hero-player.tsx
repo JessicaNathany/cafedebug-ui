@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 
 import { episodeToTrack, toEpisodeSummary } from "../mappers";
 import type { Episode, EpisodeSummary } from "../types";
+import { EpisodeGuestAvatar } from "./episode-guest-avatar";
 import { FeaturedPlayback } from "./featured-playback";
 
 type HeroPlayerProps = {
@@ -49,8 +50,8 @@ export function HeroPlayer({ episode: entry }: HeroPlayerProps) {
         </div>
         <h2 className="text-[21px] font-semibold leading-[1.3] text-foreground">{episode.title}</h2>
 
-        {guestNames ? <div className="flex items-center gap-2.5">
-          {featuredGuest?.profilePhotoUrl ? <Image alt="" className="size-8 shrink-0 rounded-pill object-cover" height={32} src={featuredGuest.profilePhotoUrl} width={32} /> : null}
+        {featuredGuest ? <div className="flex items-center gap-2.5">
+          <EpisodeGuestAvatar guest={featuredGuest} size={32} />
           <div className="grid min-w-0 gap-px">
             <p className="truncate text-sm font-medium text-foreground" title={guestNames}>com {guestNames}</p>
             {guestRole ? <p className="text-xs text-muted-foreground">{guestRole}</p> : null}

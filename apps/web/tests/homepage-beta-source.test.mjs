@@ -42,7 +42,7 @@ test("beta recent episodes preserve exact desktop geometry and responsive tracks
   assert.match(cardSource, /h-103/);
   assert.match(source, /<EpisodeCard episode=\{episode\} key=\{episode\.slug\} \/>/);
   assert.match(cardSource, /alt=\{`Capa do episódio \$\{episode\.number\}: \$\{episode\.title\}`\}/);
-  assert.match(cardSource, /guestPhoto \? <Image alt=""/);
+  assert.match(cardSource, /<EpisodeGuestAvatar guest=\{primaryGuest\} size=\{28\} \/>/);
 });
 
 test("homepage episodes source uses backend endpoint without mock fallback", () => {

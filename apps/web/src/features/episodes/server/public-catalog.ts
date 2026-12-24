@@ -39,7 +39,7 @@ type ReadResult<T> = {
   itemCount?: number;
 };
 
-async function readCatalog<T>(
+export async function readCatalog<T>(
   context: CatalogContext,
   request: (options: RequestInit) => Promise<WireResponse>,
   interpret: (response: WireResponse, droppedFields: DroppedOptionalFields) => ReadResult<T>,
@@ -47,7 +47,8 @@ async function readCatalog<T>(
 ): Promise<T> {
   if (context.signal?.aborted) throw new CatalogReadError("cancelled");
 
-  const deadline = AbortSignal.timeout(context.operation === "related" ? 2_000 : 5_000);
+  const optional = context.operation === "related" || context.operation === "omny";
+  const deadline = AbortSignal.timeout(optional ? 2_000 : 5_000);
   const signal = context.signal ? AbortSignal.any([context.signal, deadline]) : deadline;
   const options: RequestInit = {
     signal,

@@ -132,3 +132,49 @@ All 12 browser measurements matched the prior baseline across light and dark the
 `pnpm run ci:validation` passed both builds, lint and type checks, 99 web tests and 75 admin tests. Admin lint retained its existing warnings. `pnpm docker:web:smoke` passed on a local source snapshot without secrets.
 
 This evidence closes the local playback subtask only. The integrated UI candidate, repeat checks on an authorized restore, cutover authorization, and deployed backend and web/admin smoke checks remain open. Backend PR #90 remains draft and unmerged. The production migration and Railway deployment remain on hold.
+
+## T15 integrated candidate rehearsal
+
+On 2026-12-24 UTC the local branch `codex/episode-catalog-t15-candidate` pinned UI `de46bcf437661fcc94ac6cf88d8eec4cca99d338` on upstream `ea47b34125d5c0c1d5066207b5b58524b96e1461`. The candidate preserves the version-aware admin and generated API contracts, as well as the shipped public guest links and category keys. Backend PR #90 head `c46f0bace2168351093feed4f704c2ff005bd60e` supplied real API responses. Devstack `126dc697af7c95bf34f2967942e904f50b11fce1` supplied the guarded migration.
+
+- **Restore.** A disposable MySQL 8.0.46 instance received a catalog-only dump of the converted development snapshot. It had 209 published episodes and 32 categories. The source and restored dump matched SHA-256 `23e3ef1fe05949e73c2e97391fb7bb677c755c82b5dfc3641c62be140aac23da`. Guarded schema verification passed before test overrides. The API reported healthy readiness, and an existing numeric ID returned a 301 to a relative canonical slug.
+- **Migration rehearsal.** An independent schema restored the already-expanded legacy development catalog with 209 episodes and no populated singular guest credits. It passed guarded backfill twice, nullable playback, versions, guest tables, import twice, cutover and verification. Stable episode and category data matched before and after the phases. Both source snapshots matched post-rehearsal readbacks. Local `defer` and `cutover` elapsed times were 7.49 s and 2.05 s, including transport.
+- **Candidate gates.** `pnpm run ci:validation` passed both builds, lint and type checks, 104 web tests and 129 admin tests. Admin lint retained six warnings. Railway configuration checks, six IaC tests, the production web image smoke with a fixture API and the production admin image build passed.
+
+Chromium ran the optimized list and detail pages against the restored .NET API. Test media associations existed only in the disposable database. The two playable cases used the existing local AAC file with byte-range responses. The file decoded to 4,331.776 s in Chromium. This exercised real playback without contacting the production media origin.
+
+| API media fields | Verified behavior |
+| --- | --- |
+| URL and duration | Play worked. Seek controls and Media Session used the exact API duration of 4,331 s. Keyboard seeking reached both one second and the API endpoint. |
+| URL only | Play worked. The switch cleared the previous duration and seek state. The player enabled seeking when the browser reported 4,331.776 s and reached that endpoint. |
+| Duration only | The duration remained visible and Play was absent. The active track kept playing through navigation. |
+| Neither | The episode omitted its duration and playback controls. The active track kept playing through navigation. |
+
+Structured data matched the independent API fields in all four cases. The browser checks also passed the shipped guest filtering and category links and all 12 list and detail layout measurements with zero horizontal overflow and no page exceptions. The admin browser opened all four cases, preserved stored media on a blank edit, incremented the version and rejected a stale replay with 409. It preserved ordered test guests and blocked creation with either media field missing. The backend rejected all incomplete create combinations and accepted a complete disposable draft. [Browser evidence](/Users/regis/.codex/visualizations/2026/12/23/01a2a43f-30b7-7262-b837-7a4149bdb966/episode-catalog/t15-integrated-rehearsal)
+
+The candidate and local rehearsal subtasks passed. Hosted validation, the target database and media evidence, cutover authorization and production verification remain open. The candidate is local. PR #90 is draft and unmerged, and the production migration and Railway rollout remain on hold.
+
+## T17 Omny playback
+
+Episode 1's numeric link returned 308 to the canonical web detail. The .NET API returned the stored Omny page in `url` with no catalog `audioUrl`. The Omny Consumer API returned published metadata for the matching Café Debug clip, and the detail rendered its existing Play controls. [Omny Consumer API](https://api.omny.fm/docs/consumer-api/index.html)
+
+Chromium verified that Episode 1 made its first media request after Play. The test redirected that request to the existing local AAC fixture and checked decoded duration, pausing, keyboard seeks to the start and end, and continued playback through navigation to the episode list. The test exercised the provider URL and the player with local audio. Live delivery remains a T15 check.
+
+All 100 web tests, web typecheck, targeted lint and the local Docker web smoke passed. Coverage included invalid hosts, a mismatched clip, an unavailable clip, redirects, source priority and redacted log events.
+
+## T17 homepage and catalog playback
+
+On 2026-12-24 UTC, the local backend worktree `codex/public-episode-list-omny` extended reviewed base `c46f0ba`. Its live Swagger export describes nullable `PublicEpisodeItemResponse.url`. The real catalog returned 209 published episodes and the stored Omny page for Episode 1 in a list filtered by Macoratti. Orval regeneration changed only the public list item model. A second run produced identical output.
+
+Chromium rendered the two routes from the local .NET API and selected playback URLs from live Omny clip metadata. The browser requested no media before Play. The check intercepted the selected requests and redirected them to the existing local AAC fixture. Live Omny audio delivery remains a T15 release check.
+
+| Surface | Result |
+| --- | --- |
+| Homepage featured, Episode 210 | Keyboard Play started the persistent player. The player learned duration from the audio element and supported seeking forward and pause. |
+| Homepage recent, Episode 208 | Tap on the existing card control started playback in place. |
+| Catalog, Episode 1 | Keyboard Play started playback on the filtered list. The title still opened the canonical detail and playback continued through that navigation. |
+| Detail, Episode 1 | Tap on the existing Play control requested the matching clip. |
+| Layout | At 1440, 820 and 390 px in both themes, the homepage and catalog retained their card counts, widths and column positions with no horizontal overflow. The featured card kept its 559 px desktop height. Its existing controls add 117 px to the natural height at the two smaller widths. Recent and catalog card heights matched the baseline. |
+| Observability | The homepage and list emitted `episode_catalog.read` with operation `omny` and the rendering route’s trace ID. The unfiltered reads reported seven homepage clip lookups and six catalog clip lookups. Tests covered redaction and direct-audio fallback on an unavailable clip. |
+
+All 327 backend unit and HTTP tests, 46 backend integration tests, and 100 web tests passed. Targeted web lint, web and API client typechecks, and the local production image smoke passed. Production migration and Railway deployment remain on hold. PR #90 was open, draft and unmerged at `c46f0ba`.

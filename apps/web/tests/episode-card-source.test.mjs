@@ -23,9 +23,8 @@ test("G06 episode card preserves the FGSFI anatomy with token-backed theme behav
   assert.match(source, /Headphones aria-hidden size=\{12\}/);
   assert.match(source, /p-5/);
   assert.match(source, /gap-2\.5/);
-  assert.match(source, /size-7 rounded-pill object-cover/);
-  assert.match(source, /guestPhoto \? <Image alt=""/);
-  assert.match(source, /episode\.guests\[0\]\?\.profilePhotoUrl/);
+  assert.match(source, /const primaryGuest = episode\.guests\[0\]/);
+  assert.match(source, /primaryGuest \? <div[\s\S]*?<EpisodeGuestAvatar guest=\{primaryGuest\} size=\{28\} \/>/);
   assert.match(source, /Reproduzir episódio \$\{episode\.number\}/);
   assert.doesNotMatch(source, /#[0-9a-fA-F]{3,8}/, "episode-card source should keep colors token-backed");
 });

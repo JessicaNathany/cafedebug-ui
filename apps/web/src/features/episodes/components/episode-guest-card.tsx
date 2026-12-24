@@ -1,6 +1,5 @@
-import Image from "next/image";
-
 import type { EpisodeGuest } from "../types";
+import { EpisodeGuestAvatar } from "./episode-guest-avatar";
 import { EpisodeGuestLinks } from "./episode-guest-links";
 
 function GuestSocialIcon({ label }: { label: "GitHub" | "LinkedIn" }) {
@@ -35,7 +34,7 @@ export function EpisodeGuestCard({ guest }: { guest: EpisodeGuest }) {
         SOBRE O CONVIDADO
       </h2>
       <div className="flex items-center gap-3">
-        {guest.profilePhotoUrl ? <Image alt="" className="size-14 shrink-0 rounded-pill object-cover" height={56} sizes="56px" src={guest.profilePhotoUrl} width={56} /> : null}
+        <EpisodeGuestAvatar guest={guest} size={56} />
         <div className="min-w-0">
           <p className="truncate font-secondary text-[15px] font-semibold text-foreground" title={guest.name}>
             <EpisodeGuestLinks guests={[guest]} />

@@ -7,6 +7,7 @@ const routes = {
   categories: "/episodes",
   detail: "/episodes/[slug]",
   related: "/episodes/[slug]",
+  omny: "/episodes/[slug]",
   home: "/",
   sitemap: "/sitemap.xml"
 } as const;
@@ -19,9 +20,14 @@ export type CatalogOutcome = "ok" | "empty" | "redirect" | "not_found" | Catalog
 
 export type CatalogContext = {
   operation: CatalogOperation;
+  route?: (typeof routes)[CatalogOperation];
   traceId: string;
   signal?: AbortSignal;
 };
+
+export function forOmnyRead(context: CatalogContext): CatalogContext {
+  return { ...context, operation: "omny", route: context.route ?? routes[context.operation] };
+}
 
 export function createCatalogContext(
   operation: CatalogOperation,
@@ -51,13 +57,13 @@ type CatalogRead = {
 
 export function logCatalogRead(context: CatalogContext, read: CatalogRead) {
   const failed = !["ok", "empty", "redirect", "not_found", "cancelled"].includes(read.outcome);
-  const degraded = context.operation === "related" && failed;
+  const degraded = (context.operation === "related" || context.operation === "omny") && failed;
   const level = degraded || read.outcome === "cancelled" ? "warn" : failed ? "error" : "info";
   const event = JSON.stringify({
     event: "episode_catalog.read",
     level,
     traceId: context.traceId,
-    route: routes[context.operation],
+    route: context.route ?? routes[context.operation],
     operation: context.operation,
     ...read,
     ...(degraded && { degraded })

@@ -4,7 +4,7 @@
 
 Listeners can currently browse and share fixture episodes even when the homepage shows a different catalog. Both pages must use published episodes from the public API. A shared link, a card, the audio player and search results must all identify the same episode.
 
-This replaces the data assumptions in [Episode List and Detail](../episode-list-and-detail/spec.md). Keep its page layout, Portuguese copy, accessibility and navigation. The only visual differences allowed are real content, repeated guest cards within the same sidebar and the absence of components that lack data.
+This replaces the data assumptions in [Episode List and Detail](../episode-list-and-detail/spec.md). Keep its page layout, Portuguese copy, accessibility and navigation. Allowed visual differences include real content, guest initials in the existing avatar slot, repeated guest cards within the same sidebar and the absence of components that lack data.
 
 ## Listener flows and acceptance criteria
 
@@ -14,8 +14,8 @@ This replaces the data assumptions in [Episode List and Detail](../episode-list-
 | AC-02 | Search by title, summary, guest or category, select a category, follow or clear a credited guest filter, change sort and page through results. The URL survives refresh, sharing and browser history. Display at most six cards in API order and announce the total and current page. |
 | AC-03 | Loading, valid empty results, unknown routes and recoverable errors use the existing distinct states. Retry reads the same URL again. An outage must never imply that an episode was removed. |
 | AC-04 | Open an episode by its real slug from the list, active homepage cards or related episodes. A valid legacy numeric link redirects permanently to the public web slug. Share uses that canonical URL. Save stays local. Return links and breadcrumbs work without playback. |
-| AC-05 | Show guest names in credit order, including on multi-guest episodes. Show only available profile fields and links. With no valid guests, remove the entire guest row, guest cards and associated headings. The same rule applies to every optional field or section, including artwork, notes, badges and related cards. No placeholder text, empty wrapper, orphaned divider or inaccessible control remains. |
-| AC-06 | An episode with a valid audio URL starts the existing persistent player even when the API has no duration. Use the exact API duration when present. Otherwise, use the active audio element’s duration once it reports a finite positive value. Until then, omit total time and seek controls. Play remains separate from navigation. Without a valid audio URL, omit playback controls, keep any known duration visible as episode metadata and leave any active track playing. |
+| AC-05 | Show guest names in credit order, including on multi-guest episodes. Use the credited guest’s initials in the avatar slot when their photo is missing. Show only available profile fields and links. With no valid guests, remove the entire guest row, guest cards and associated headings. The same rule applies to every other optional field or section, including artwork, notes, badges and related cards. No placeholder text, empty wrapper, orphaned divider or inaccessible control remains. |
+| AC-06 | On the homepage, episode list and episode detail, an episode with a playable source starts the existing persistent player after the listener presses Play. Use the stored `Episode.Url` from the public API to resolve a published Café Debug Omny clip. If resolution fails, use a valid direct audio source when available. The player uses the active audio element’s duration for Omny streams and the exact catalog duration for direct audio when available. Until a duration is known, omit total time and seek controls. Play remains separate from navigation. Without a playable source, omit playback controls, keep any known duration visible as episode metadata and leave any active track playing. |
 | AC-07 | Metadata, structured data and sitemap URLs reflect the public catalog. Unavailable episodes yield no episode metadata. Hostile text, links or HTML cannot create executable content. |
 | AC-08 | Compare both pages against the existing layouts at desktop, tablet and mobile sizes in both themes. Preserve keyboard actions, visible focus, headings, contrast, touch access, reduced motion and readable content without horizontal scrolling. |
 | AC-09 | Operators can distinguish empty searches, missing episodes, degraded related content, contract drift and upstream failures, correlate a request and measure latency without collecting private input. |
@@ -30,6 +30,6 @@ This replaces the data assumptions in [Episode List and Detail](../episode-list-
 
 ## Boundaries
 
-No redesign, new filters, account features, comment submission, backend writes, deployment or changes to the preserved homepage composition. Active homepage work is limited to real episode links and compatibility with shared cards, guest and playback models. Test fixtures remain isolated from the production catalog.
+No redesign, new filters, account features, comment submission, backend writes, deployment or changes to the preserved homepage composition. The homepage and episode list use the same public list response and existing playback slots. Test fixtures remain isolated from the production catalog.
 
 See the [API and object design](design.md), [execution checklist](tasks.md), [browser baseline and validation](validation.md) and [workflow decisions](workflow-state.md).

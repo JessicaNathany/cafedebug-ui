@@ -28,8 +28,9 @@ export function toEpisodeSummary(episode: Episode | EpisodeSummary): EpisodeSumm
 }
 
 export function episodeToTrack(episode: Episode | EpisodeSummary): Track | null {
-  const { slug, title, guests, artworkUrl, audioUrl, durationSeconds } = toEpisodeSummary(episode);
-  if (!audioUrl) return null;
+  const { slug, title, guests, artworkUrl, audioUrl, omnyAudioUrl, durationSeconds } = toEpisodeSummary(episode);
+  const src = omnyAudioUrl ?? audioUrl;
+  if (!src) return null;
 
   return {
     id: slug,
@@ -37,7 +38,7 @@ export function episodeToTrack(episode: Episode | EpisodeSummary): Track | null 
     title,
     ...(guests.length ? { artist: guests.map(({ name }) => name).join(", ") } : {}),
     ...(artworkUrl ? { artworkUrl } : {}),
-    src: audioUrl,
-    ...(durationSeconds !== undefined ? { durationSeconds } : {})
+    src,
+    ...(!omnyAudioUrl && durationSeconds !== undefined ? { durationSeconds } : {})
   };
 }

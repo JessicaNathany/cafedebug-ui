@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Headphones } from "lucide-react";
 
 import { EpisodeNavigationStatus } from "./episode-navigation-status";
+import { EpisodeGuestAvatar } from "./episode-guest-avatar";
 import { EpisodeGuestLinks } from "./episode-guest-links";
 
 import { PlayButton } from "./play-button";
@@ -17,7 +18,7 @@ export function EpisodeCard({ episode: entry }: { episode: Episode | EpisodeSumm
     ? entry.durationLabel
     : episode.durationSeconds ? `${Math.ceil(episode.durationSeconds / 60)} min` : undefined;
   const guestNames = episode.guests.map(({ name }) => name).join(", ");
-  const guestPhoto = episode.guests[0]?.profilePhotoUrl;
+  const primaryGuest = episode.guests[0];
 
   return (
     <article className="group flex h-103 w-full min-w-0 flex-col overflow-hidden rounded-m bg-card text-card-foreground ring-1 ring-inset ring-border shadow-card dark:shadow-none transition-colors motion-reduce:transition-none focus-within:bg-secondary/25 dark:focus-within:bg-secondary/50 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-secondary/25 dark:[@media(hover:hover)_and_(pointer:fine)]:hover:bg-secondary/50">
@@ -60,8 +61,8 @@ export function EpisodeCard({ episode: entry }: { episode: Episode | EpisodeSumm
           </Link>
         </h2>
         {episode.summary ? <p className="line-clamp-2 font-secondary text-sm leading-[1.55] text-muted-foreground">{episode.summary}</p> : null}
-        {guestNames ? <div className="flex min-w-0 items-center gap-2.5 pt-1.5">
-          {guestPhoto ? <Image alt="" className="size-7 rounded-pill object-cover shrink-0" height={28} sizes="28px" src={guestPhoto} width={28} /> : null}
+        {primaryGuest ? <div className="flex min-w-0 items-center gap-2.5 pt-1.5">
+          <EpisodeGuestAvatar guest={primaryGuest} size={28} />
           <p className="min-w-0 truncate font-secondary text-[13px] text-muted-foreground" title={guestNames}>
             com {"durationMinutes" in entry ? guestNames : <EpisodeGuestLinks guests={episode.guests} />}
           </p>

@@ -26,11 +26,13 @@ register(`data:text/javascript,${encodeURIComponent(`
 `)}`, import.meta.url);
 
 const storage = "https://cafedebug-uploads.s3.us-east-2.amazonaws.com";
+const episodeUrl = "https://omny.fm/shows/cafe-de-bug/1-entrevista-macoratti";
 const episode = {
   slug: "catalog-slug",
   title: "A title different from its slug",
   number: 472,
   publishedAt: "2026-01-31",
+  url: episodeUrl,
   audioUrl: `${storage}/catalog-test.mp3`,
   durationSeconds: 184,
   imageUrl: "https://localhost/internal-artwork.jpg",
@@ -89,6 +91,7 @@ test("generated public catalog client validates and logs real HTTP exchanges", a
     assert.deepEqual(result.items[0].guests.map(({ id }) => id), [7, 2]);
     assert.equal(result.items[0].durationSeconds, 184);
     assert.equal(result.items[0].audioUrl, `${storage}/catalog-test.mp3`);
+    assert.equal(result.items[0].url, episodeUrl);
     assert.equal(result.items[0].artworkUrl, undefined);
     assert.equal(result.items[0].category, "Outro tema");
     assert.match(result.items[0].dateLabel, /31/);
@@ -127,7 +130,7 @@ test("generated public catalog client validates and logs real HTTP exchanges", a
 
   await t.test("retains shipped category and credited guest filters through the generated client", async () => {
     const cloud = {
-      ...episode, slug: "another-episode", category: { key: "computacao-em-nuvem-2", name: "Computação em Nuvem" }
+      ...episode, slug: "another-episode", url: undefined, category: { key: "computacao-em-nuvem-2", name: "Computação em Nuvem" }
     };
     const firstPage = Array.from({ length: 50 }, (_, index) => ({ ...episode, slug: `catalog-page-${index}` }));
     reply = (request, response) => {
@@ -168,6 +171,7 @@ test("generated public catalog client validates and logs real HTTP exchanges", a
 
     const detail = await getPublicEpisode("catalog-slug", detailContext);
     assert.equal(detail.kind, "found");
+    assert.equal(detail.episode.url, `${storage}/legacy-url.mp3`);
     assert.equal(detail.episode.audioUrl, undefined);
     assert.equal(detail.episode.durationSeconds, undefined);
     assert.match(detail.episode.showNotesHtml, /<p>A note<\/p>/);
@@ -236,4 +240,77 @@ test("generated public catalog client validates and logs real HTTP exchanges", a
   for (const outcome of ["ok", "empty", "not_found", "redirect", "timeout", "cancelled", "http_error", "schema_error", "decode_error"]) {
     assert.ok(events.some((event) => event.outcome === outcome), outcome);
   }
+});
+
+test("Omny playback resolves only the matching published Café Debug clip", async (t) => {
+  const { createCatalogContext } = await import("../src/features/episodes/server/catalog-telemetry.ts");
+  const { resolveOmnyAudio, withOmnyPlayback } = await import("../src/features/episodes/server/omny-playback.ts");
+  const context = createCatalogContext("detail");
+  const clipId = "f7a944fe-44c5-4d99-9be0-828c9c88cf43";
+  const organizationId = "f7f86f6a-2fbd-4ac7-ab53-b01900e5d187";
+  const programId = "06aad3f7-5237-465a-af7b-b03c0125d480";
+  const audioUrl = `https://prfx.byspotify.com/e/traffic.omny.fm/d/clips/${organizationId}/${programId}/${clipId}/audio.mp3`;
+  const clip = {
+    Id: clipId,
+    Slug: "1-entrevista-macoratti",
+    ProgramSlug: "cafe-de-bug",
+    OrganizationId: organizationId,
+    ProgramId: programId,
+    PublishState: "Published",
+    Visibility: "Public",
+    AudioUrl: audioUrl
+  };
+  const calls = [];
+  let reply = () => Response.json(clip);
+  t.mock.method(globalThis, "fetch", async (url, init) => {
+    calls.push({ url, init });
+    return reply();
+  });
+  const events = [];
+  for (const level of ["info", "warn", "error"]) {
+    t.mock.method(console, level, (message) => events.push(JSON.parse(message)));
+  }
+
+  assert.equal(await resolveOmnyAudio(episodeUrl + "?accessToken=PRIVATE", context), audioUrl);
+  assert.equal(calls[0].url, "https://api.omny.fm/programs/cafe-de-bug/clips/1-entrevista-macoratti");
+  assert.equal(calls[0].init.redirect, "manual");
+  assert.equal(calls[0].init.credentials, "omit");
+  assert.deepEqual(calls[0].init.headers, { accept: "application/json" });
+  assert.equal(events.at(-1).outcome, "ok");
+  assert.equal(events.at(-1).traceId, context.traceId);
+  assert.equal(events.at(-1).route, "/episodes/[slug]");
+
+  assert.equal(await resolveOmnyAudio("https://omny.fm.evil.example/shows/cafe-de-bug/1-entrevista-macoratti", context), undefined);
+  assert.equal(await resolveOmnyAudio("https://omny.fm/shows/another-show/1-entrevista-macoratti", context), undefined);
+  assert.equal(await resolveOmnyAudio("https://omny.fm/shows/cafe-de-bug/1-entrevista-macoratti/embed", context), undefined);
+  assert.equal(calls.length, 1);
+
+  for (const [operation, route] of [["home", "/"], ["list", "/episodes"]]) {
+    const pageContext = createCatalogContext(operation);
+    const playbackEpisode = await withOmnyPlayback(episode, pageContext);
+    assert.equal(playbackEpisode.omnyAudioUrl, audioUrl);
+    assert.equal(events.at(-1).route, route);
+    assert.equal(events.at(-1).traceId, pageContext.traceId);
+  }
+
+  for (const invalidClip of [
+    { ...clip, Slug: "different-episode" },
+    { ...clip, Visibility: "Private" },
+    { ...clip, AudioUrl: "https://downloads.example/PRIVATE.mp3" },
+    { ...clip, AudioUrl: audioUrl.replace(clipId, programId) }
+  ]) {
+    reply = () => Response.json(invalidClip);
+    assert.equal(await resolveOmnyAudio(episodeUrl, context), undefined);
+    assert.equal(events.at(-1).outcome, "schema_error");
+    assert.equal(events.at(-1).degraded, true);
+  }
+  reply = () => new Response(null, { status: 404 });
+  assert.equal(await resolveOmnyAudio(episodeUrl, context), undefined);
+  assert.equal(events.at(-1).outcome, "not_found");
+  assert.equal(await withOmnyPlayback(episode, createCatalogContext("list")), episode);
+  reply = () => Response.redirect("https://downloads.example/PRIVATE.mp3");
+  assert.equal(await resolveOmnyAudio(episodeUrl, context), undefined);
+  assert.equal(events.at(-1).outcome, "http_error");
+  assert.ok(events.every((event) => event.operation === "omny"));
+  assert.doesNotMatch(JSON.stringify(events), /PRIVATE|entrevista-macoratti|spotify\.com|downloads\.example/);
 });

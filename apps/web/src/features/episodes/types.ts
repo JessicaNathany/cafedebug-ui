@@ -96,7 +96,9 @@ export type EpisodeSummary = {
   category?: string;
   categoryKey?: string;
   guests: readonly EpisodeGuest[];
+  url?: string;
   audioUrl?: string;
+  omnyAudioUrl?: string;
   durationSeconds?: number;
 };
 

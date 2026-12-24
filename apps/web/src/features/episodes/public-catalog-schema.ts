@@ -33,6 +33,7 @@ const episodeSchema = z.object({
   imageUrl: z.unknown(),
   category: z.unknown(),
   guests: z.unknown(),
+  url: z.unknown(),
   audioUrl: z.unknown(),
   durationSeconds: z.unknown()
 });
@@ -71,6 +72,7 @@ type OptionalField =
   | "gitHubUrl"
   | "audioUrl"
   | "durationSeconds"
+  | "url"
   | "description";
 
 export type DroppedOptionalFields = Partial<Record<OptionalField, number>>;
@@ -109,7 +111,7 @@ function readOptionalUrl(
   value: unknown,
   field: OptionalField,
   dropped: DroppedOptionalFields,
-  hosts: ReadonlySet<string>
+  hosts?: ReadonlySet<string>
 ): string | undefined {
   if (value == null || (typeof value === "string" && !value.trim())) return;
   const url = publicHttpsUrl(value, hosts);
@@ -177,6 +179,7 @@ export function mapPublicEpisode(
   const category = readOptional(categorySchema, item.category, "category", dropped);
   const categoryKey = readOptional(episodeCategoryKeySchema, category?.key, "category", dropped);
   const artworkUrl = readOptionalUrl(item.imageUrl, "imageUrl", dropped, imageHosts);
+  const url = readOptionalUrl(item.url, "url", dropped);
   const audioUrl = readOptionalUrl(item.audioUrl, "audioUrl", dropped, audioHosts);
   const durationSeconds = readOptional(episodeNumber, item.durationSeconds, "durationSeconds", dropped);
 
@@ -191,6 +194,7 @@ export function mapPublicEpisode(
     ...(category?.name && { category: category.name }),
     ...(categoryKey !== undefined && { categoryKey }),
     ...(artworkUrl !== undefined && { artworkUrl }),
+    ...(url !== undefined && { url }),
     ...(audioUrl !== undefined && { audioUrl }),
     ...(durationSeconds !== undefined && { durationSeconds })
   };

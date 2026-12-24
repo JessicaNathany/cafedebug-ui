@@ -11,8 +11,8 @@ test("site footer maps to the G04 Pencil shell geometry and preserves fixed-dark
 
   assert.match(source, /export function Footer\(\{ variant = "fixed-dark" \}: \{ variant\?: FooterVariant \}\)/);
   assert.match(source, /variant === "fixed-dark" && "dark"/);
-  assert.match(source, /relative flex w-full flex-col gap-10 border-t border-border bg-card px-4 pb-8 pt-14 text-card-foreground sm:px-6 md:px-10 xl:h-\[330px\]/);
-  assert.match(source, /grid w-full gap-10 md:grid-cols-2 xl:h-36 xl:w-\[calc\(100vw-5rem\)\] xl:flex xl:justify-between xl:gap-16/);
+  assert.match(source, /relative flex w-full flex-col gap-10 border-t border-border bg-card px-4 pb-8 pt-14 text-card-foreground sm:px-6 md:px-10 xl:min-h-\[330px\]/);
+  assert.match(source, /grid w-full gap-10 md:grid-cols-2 xl:w-\[calc\(100vw-5rem\)\] xl:flex xl:justify-between xl:gap-16/);
   assert.match(source, /max-w-80 flex-col gap-4 xl:w-80/);
   assert.match(source, /max-w-75 flex-col gap-3 xl:w-75/);
   assert.match(source, /h-px w-full shrink-0 bg-border xl:w-\[calc\(100vw-5rem\)\]/);
@@ -103,7 +103,7 @@ test("site footer copy-only controls are natively disabled", () => {
 test("site footer keeps tablet and mobile order without horizontal overflow helpers", () => {
   const source = readSource("src/components/layout/footer.tsx");
 
-  assert.match(source, /grid w-full gap-10 md:grid-cols-2 xl:h-36 xl:w-\[calc\(100vw-5rem\)\] xl:flex xl:justify-between xl:gap-16/);
+  assert.match(source, /grid w-full gap-10 md:grid-cols-2 xl:w-\[calc\(100vw-5rem\)\] xl:flex xl:justify-between xl:gap-16/);
   assert.doesNotMatch(source, /lg:flex/);
   assert.match(source, /flex max-w-80 flex-col gap-4/);
   assert.match(source, /flex max-w-75 flex-col gap-3/);

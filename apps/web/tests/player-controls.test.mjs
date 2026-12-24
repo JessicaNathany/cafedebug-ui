@@ -50,6 +50,12 @@ test("an episode needs an audio URL for a track and preserves API duration indep
   assert.equal(episodeToTrack({ ...episode, audioUrl, durationSeconds: 127 }).durationSeconds, 127);
   assert.equal(episodeToTrack({ ...episode, durationSeconds: 127 }), null);
   assert.equal(episodeToTrack(episode), null);
+
+  const omnyAudioUrl = "https://traffic.omny.fm/fixture.mp3";
+  const omny = episodeToTrack({ ...episode, audioUrl, omnyAudioUrl, durationSeconds: 127 });
+  assert.equal(omny.src, omnyAudioUrl);
+  assert.equal(omny.id, episode.slug);
+  assert.equal("durationSeconds" in omny, false);
 });
 
 test("the player accepts valid browser duration only for the loaded track with no API duration", (t) => {

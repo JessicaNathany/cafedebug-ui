@@ -1,4 +1,5 @@
 import type { EpisodeListQuery, EpisodeListResult } from "../types";
+import { withOmnyPlayback } from "./omny-playback";
 import { listPublicEpisodes, type CatalogContext } from "./public-catalog";
 
 export async function getEpisodeList({ page, q, category, guestId, sort }: EpisodeListQuery, context: CatalogContext): Promise<EpisodeListResult> {
@@ -13,7 +14,7 @@ export async function getEpisodeList({ page, q, category, guestId, sort }: Episo
   }, context);
 
   return {
-    items: result.items,
+    items: await Promise.all(result.items.map(episode => withOmnyPlayback(episode, context))),
     page,
     pageSize: 6,
     totalItems: result.totalCount,
