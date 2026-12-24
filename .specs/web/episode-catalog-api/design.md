@@ -79,6 +79,8 @@ Keep the shared audio element as the authority for playback. Distinguish a liste
 
 Preserve the detail player frame from Pencil `E53fPU`, including the title, playing-state label, progress row and transport row. Use the existing label slot for each state. Group mute with speed in the top row and reserve the transport area for seek controls.
 
+Show the detail progress bar and transport controls in their existing rows on the first render. Disable them before confirmed playback and whenever the current episode lacks an authoritative seek duration. Keep the confirmed state on pause and reset it when the source changes. The existing Omny JSON can provide an optional estimate for display only. Missing or invalid estimates keep the total unknown. On a fresh detail load, keep the single audio element with `preload="none"` and its source unset until Play. The homepage, list and mini player keep their existing presentation.
+
 ## SEO and discovery
 
 Unfiltered pages self-canonicalize, including `?pagina=N`. Search, filter and alternate sort canonicalize to `/episodes` with `noindex, follow`. Emit collection JSON-LD only on the default first page with results. Detail canonical, Open Graph, Twitter, breadcrumb and PodcastEpisode use the same validated episode. Omit unavailable properties. Use absolute media URLs once and exact ISO duration in seconds.

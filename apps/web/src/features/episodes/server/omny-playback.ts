@@ -34,8 +34,14 @@ const clipSchema = z.object({
   ProgramId: z.uuid(),
   PublishState: z.literal("Published"),
   Visibility: z.enum(["Public", "Unlisted"]),
-  AudioUrl: z.string().nullable()
+  AudioUrl: z.string().nullable(),
+  DurationSeconds: z.number().positive().optional().catch(undefined)
 });
+
+type OmnyPlayback = {
+  omnyAudioUrl: string;
+  estimatedDurationSeconds?: number;
+};
 
 function readClipReference(episodeUrl: string | undefined) {
   const pageUrl = publicHttpsUrl(episodeUrl, omnyPageHosts);
@@ -55,13 +61,13 @@ function readAudioUrl(source: string, clip: z.output<typeof clipSchema>): string
   if (prefix !== undefined && url.pathname === prefix + mediaPath) return checkedUrl;
 }
 
-export async function resolveOmnyAudio(episodeUrl: string | undefined, context: CatalogContext): Promise<string | undefined> {
+export async function resolveOmnyPlayback(episodeUrl: string | undefined, context: CatalogContext): Promise<OmnyPlayback | undefined> {
   const reference = readClipReference(episodeUrl);
   if (!reference) return;
   const endpoint = `https://api.omny.fm/programs/${reference.programSlug}/clips/${reference.clipSlug}`;
 
   try {
-    return await readCatalog<string | undefined>(forOmnyRead(context), async (options) => {
+    return await readCatalog<OmnyPlayback | undefined>(forOmnyRead(context), async (options) => {
       const response = await fetch(endpoint, { ...options, headers: { accept: "application/json" } });
       const isJson = response.headers.get("content-type")?.split(";")[0]?.trim() === "application/json";
       const data: unknown = response.status === 200 && isJson ? await response.json() : undefined;
@@ -79,7 +85,15 @@ export async function resolveOmnyAudio(episodeUrl: string | undefined, context: 
       if (!clip.data.AudioUrl) return { outcome: "empty", value: undefined };
       const audioUrl = readAudioUrl(clip.data.AudioUrl, clip.data);
       if (!audioUrl) throw new CatalogReadError("schema_error");
-      return { outcome: "ok", value: audioUrl, itemCount: 1 };
+      const estimatedDurationSeconds = clip.data.DurationSeconds;
+      return {
+        outcome: "ok",
+        value: {
+          omnyAudioUrl: audioUrl,
+          ...(estimatedDurationSeconds !== undefined ? { estimatedDurationSeconds } : {})
+        },
+        itemCount: 1
+      };
     });
   } catch (error) {
     if (!(error instanceof CatalogReadError)) throw error;
@@ -87,6 +101,6 @@ export async function resolveOmnyAudio(episodeUrl: string | undefined, context: 
 }
 
 export async function withOmnyPlayback<T extends EpisodeSummary>(episode: T, context: CatalogContext): Promise<T> {
-  const omnyAudioUrl = await resolveOmnyAudio(episode.url, context);
-  return omnyAudioUrl ? { ...episode, omnyAudioUrl } : episode;
+  const playback = await resolveOmnyPlayback(episode.url, context);
+  return playback ? { ...episode, ...playback } : episode;
 }

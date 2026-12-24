@@ -8,6 +8,7 @@ export type PlaybackRequest = { reload: boolean };
 type PlayerState = {
   track: Track | null;
   status: PlaybackStatus;
+  hasStarted: boolean;
   playRequest: PlaybackRequest | undefined;
   isMuted: boolean;
   mediaDuration: number | undefined;
@@ -29,6 +30,7 @@ type PlayerState = {
 export const usePlayer = create<PlayerState>((set, get) => ({
   track: null,
   status: "ready",
+  hasStarted: false,
   playRequest: undefined,
   isMuted: false,
   mediaDuration: undefined,
@@ -36,7 +38,7 @@ export const usePlayer = create<PlayerState>((set, get) => ({
   rate: 1,
   seekRequest: undefined,
   load: (track) => set({
-    track, status: "loading", playRequest: { reload: false },
+    track, status: "loading", hasStarted: false, playRequest: { reload: false },
     position: 0, mediaDuration: undefined, seekRequest: { position: 0 }
   }),
   toggle: () => {
@@ -54,7 +56,7 @@ export const usePlayer = create<PlayerState>((set, get) => ({
     if (track && !isSameTrack(state.track, track)) {
       return {
         track, position, seekRequest: { position },
-        status: "paused", playRequest: undefined, mediaDuration: undefined
+        status: "paused", hasStarted: false, playRequest: undefined, mediaDuration: undefined
       };
     }
 
@@ -62,7 +64,8 @@ export const usePlayer = create<PlayerState>((set, get) => ({
   }),
   reportPlayback: (track, request, status) => set((state) => {
     if (!request || state.track !== track || state.playRequest !== request || state.status === status) return state;
-    return status === "failed" ? { status, playRequest: undefined } : { status };
+    if (status === "failed") return { status, playRequest: undefined };
+    return { status, hasStarted: state.hasStarted || status === "playing" };
   }),
   setMediaDuration: (track, durationSeconds) => set((state) => {
     if (state.track !== track || track.durationSeconds !== undefined) return state;

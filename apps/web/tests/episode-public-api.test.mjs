@@ -244,7 +244,7 @@ test("generated public catalog client validates and logs real HTTP exchanges", a
 
 test("Omny playback resolves only the matching published Café Debug clip", async (t) => {
   const { createCatalogContext } = await import("../src/features/episodes/server/catalog-telemetry.ts");
-  const { resolveOmnyAudio, withOmnyPlayback } = await import("../src/features/episodes/server/omny-playback.ts");
+  const { resolveOmnyPlayback, withOmnyPlayback } = await import("../src/features/episodes/server/omny-playback.ts");
   const context = createCatalogContext("detail");
   const clipId = "f7a944fe-44c5-4d99-9be0-828c9c88cf43";
   const organizationId = "f7f86f6a-2fbd-4ac7-ab53-b01900e5d187";
@@ -258,7 +258,8 @@ test("Omny playback resolves only the matching published Café Debug clip", asyn
     ProgramId: programId,
     PublishState: "Published",
     Visibility: "Public",
-    AudioUrl: audioUrl
+    AudioUrl: audioUrl,
+    DurationSeconds: 2514.516
   };
   const calls = [];
   let reply = () => Response.json(clip);
@@ -271,7 +272,10 @@ test("Omny playback resolves only the matching published Café Debug clip", asyn
     t.mock.method(console, level, (message) => events.push(JSON.parse(message)));
   }
 
-  assert.equal(await resolveOmnyAudio(episodeUrl + "?accessToken=PRIVATE", context), audioUrl);
+  assert.deepEqual(await resolveOmnyPlayback(episodeUrl + "?accessToken=PRIVATE", context), {
+    omnyAudioUrl: audioUrl,
+    estimatedDurationSeconds: clip.DurationSeconds
+  });
   assert.equal(calls[0].url, "https://api.omny.fm/programs/cafe-de-bug/clips/1-entrevista-macoratti");
   assert.equal(calls[0].init.redirect, "manual");
   assert.equal(calls[0].init.credentials, "omit");
@@ -280,17 +284,27 @@ test("Omny playback resolves only the matching published Café Debug clip", asyn
   assert.equal(events.at(-1).traceId, context.traceId);
   assert.equal(events.at(-1).route, "/episodes/[slug]");
 
-  assert.equal(await resolveOmnyAudio("https://omny.fm.evil.example/shows/cafe-de-bug/1-entrevista-macoratti", context), undefined);
-  assert.equal(await resolveOmnyAudio("https://omny.fm/shows/another-show/1-entrevista-macoratti", context), undefined);
-  assert.equal(await resolveOmnyAudio("https://omny.fm/shows/cafe-de-bug/1-entrevista-macoratti/embed", context), undefined);
+  assert.equal(await resolveOmnyPlayback("https://omny.fm.evil.example/shows/cafe-de-bug/1-entrevista-macoratti", context), undefined);
+  assert.equal(await resolveOmnyPlayback("https://omny.fm/shows/another-show/1-entrevista-macoratti", context), undefined);
+  assert.equal(await resolveOmnyPlayback("https://omny.fm/shows/cafe-de-bug/1-entrevista-macoratti/embed", context), undefined);
   assert.equal(calls.length, 1);
 
   for (const [operation, route] of [["home", "/"], ["list", "/episodes"]]) {
     const pageContext = createCatalogContext(operation);
     const playbackEpisode = await withOmnyPlayback(episode, pageContext);
     assert.equal(playbackEpisode.omnyAudioUrl, audioUrl);
+    const track = episodeToTrack(playbackEpisode);
+    assert.equal(track.src, audioUrl);
+    assert.equal(track.estimatedDurationSeconds, clip.DurationSeconds);
+    assert.equal(track.durationSeconds, undefined);
     assert.equal(events.at(-1).route, route);
     assert.equal(events.at(-1).traceId, pageContext.traceId);
+  }
+
+  for (const duration of [undefined, null, 0, -10, "2514.516"]) {
+    reply = () => Response.json({ ...clip, DurationSeconds: duration });
+    assert.deepEqual(await resolveOmnyPlayback(episodeUrl, context), { omnyAudioUrl: audioUrl });
+    assert.equal(events.at(-1).outcome, "ok");
   }
 
   for (const invalidClip of [
@@ -300,16 +314,21 @@ test("Omny playback resolves only the matching published Café Debug clip", asyn
     { ...clip, AudioUrl: audioUrl.replace(clipId, programId) }
   ]) {
     reply = () => Response.json(invalidClip);
-    assert.equal(await resolveOmnyAudio(episodeUrl, context), undefined);
+    assert.equal(await resolveOmnyPlayback(episodeUrl, context), undefined);
     assert.equal(events.at(-1).outcome, "schema_error");
     assert.equal(events.at(-1).degraded, true);
   }
   reply = () => new Response(null, { status: 404 });
-  assert.equal(await resolveOmnyAudio(episodeUrl, context), undefined);
+  assert.equal(await resolveOmnyPlayback(episodeUrl, context), undefined);
   assert.equal(events.at(-1).outcome, "not_found");
-  assert.equal(await withOmnyPlayback(episode, createCatalogContext("list")), episode);
+  const fallbackEpisode = await withOmnyPlayback(episode, createCatalogContext("list"));
+  assert.equal(fallbackEpisode, episode);
+  const fallbackTrack = episodeToTrack(fallbackEpisode);
+  assert.equal(fallbackTrack.src, episode.audioUrl);
+  assert.equal(fallbackTrack.durationSeconds, episode.durationSeconds);
+  assert.equal(fallbackTrack.estimatedDurationSeconds, undefined);
   reply = () => Response.redirect("https://downloads.example/PRIVATE.mp3");
-  assert.equal(await resolveOmnyAudio(episodeUrl, context), undefined);
+  assert.equal(await resolveOmnyPlayback(episodeUrl, context), undefined);
   assert.equal(events.at(-1).outcome, "http_error");
   assert.ok(events.every((event) => event.operation === "omny"));
   assert.doesNotMatch(JSON.stringify(events), /PRIVATE|entrevista-macoratti|spotify\.com|downloads\.example/);

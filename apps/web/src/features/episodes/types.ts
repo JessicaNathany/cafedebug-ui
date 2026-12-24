@@ -100,6 +100,7 @@ export type EpisodeSummary = {
   audioUrl?: string;
   omnyAudioUrl?: string;
   durationSeconds?: number;
+  estimatedDurationSeconds?: number;
 };
 
 export type PublicEpisodeDetail = EpisodeSummary & {

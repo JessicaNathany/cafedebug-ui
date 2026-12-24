@@ -117,6 +117,7 @@ test("seeking an unselected track stays paused and seeking the playing track kee
   seek(15, track);
   assert.equal(usePlayer.getState().track, track);
   assert.equal(usePlayer.getState().status, "paused");
+  assert.equal(usePlayer.getState().hasStarted, false);
   assert.equal(usePlayer.getState().playRequest, undefined);
   assert.equal(usePlayer.getState().seekRequest.position, 15);
 
@@ -124,6 +125,7 @@ test("seeking an unselected track stays paused and seeking the playing track kee
   const request = usePlayer.getState().playRequest;
   assert.equal(usePlayer.getState().status, "loading");
   reportPlayback(track, request, "playing");
+  assert.equal(usePlayer.getState().hasStarted, true);
   seek(30, track);
   assert.equal(usePlayer.getState().status, "playing");
   assert.equal(usePlayer.getState().playRequest, request);
@@ -131,8 +133,11 @@ test("seeking an unselected track stays paused and seeking the playing track kee
   pause();
   seek(45, track);
   assert.equal(usePlayer.getState().status, "paused");
+  assert.equal(usePlayer.getState().hasStarted, true);
   assert.equal(usePlayer.getState().playRequest, undefined);
   assert.equal(usePlayer.getState().seekRequest.position, 45);
+  usePlayer.getState().load({ ...track, id: "another-episode" });
+  assert.equal(usePlayer.getState().hasStarted, false);
 });
 
 test("only the active playback request can confirm playback or fail, and failures can be retried", (t) => {
@@ -176,6 +181,8 @@ test("both player surfaces use the shared accessible seek primitive", () => {
   assert.match(progressSource, /onPositionChange\(Number\(event\.currentTarget\.value\)\)/);
   assert.match(fullPlayerSource, /<PlayerProgress/);
   assert.match(fullPlayerSource, /onPositionChange=\{seekTo\}/);
+  assert.match(fullPlayerSource, /<PlayerProgress[^>]*disabled=\{!canSeek\}/);
+  assert.match(progressSource, /disabled=\{disabled \|\| durationSeconds === undefined\}/);
   assert.match(miniPlayerSource, /<PlayerProgress/);
   assert.match(miniPlayerSource, /onPositionChange=\{seek\}/);
 });
