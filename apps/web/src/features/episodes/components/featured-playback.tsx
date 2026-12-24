@@ -1,9 +1,10 @@
 "use client";
 
-import { Pause, Play, SkipBack, SkipForward, Volume2, VolumeX } from "lucide-react";
+import { SkipBack, SkipForward, Volume2, VolumeX } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { clampPosition, formatDuration, getNextPlaybackRate, isSameTrack } from "@/features/player/player-controls";
+import { clampPosition, formatDuration, getNextPlaybackRate, isSameTrack, playbackButtonLabel, playbackStatusLabels } from "@/features/player/player-controls";
+import { PlaybackIcon } from "@/features/player/playback-icon";
 import { PlayerProgress } from "@/features/player/player-progress";
 import { usePlayer } from "@/features/player/store";
 import type { Track } from "@/features/player/types";
@@ -11,17 +12,15 @@ import type { Track } from "@/features/player/types";
 export function FeaturedPlayback({ track }: { track: Track }) {
   const player = usePlayer();
   const isCurrentTrack = isSameTrack(player.track, track);
-  const isPlaying = isCurrentTrack && player.isPlaying;
+  const status = isCurrentTrack ? player.status : "ready";
+  const playbackNotice = status === "loading" || status === "failed" ? playbackStatusLabels[status] : undefined;
   const durationSeconds = track.durationSeconds ?? (isCurrentTrack ? player.mediaDuration : undefined);
   const position = clampPosition(isCurrentTrack ? player.position : 0, durationSeconds);
 
   function seekTo(nextPosition: number) {
     if (durationSeconds === undefined) return;
 
-    if (!isCurrentTrack) {
-      player.load(track);
-    }
-    player.seek(clampPosition(nextPosition, durationSeconds));
+    player.seek(clampPosition(nextPosition, durationSeconds), track);
   }
 
   function togglePlayback() {
@@ -38,7 +37,7 @@ export function FeaturedPlayback({ track }: { track: Track }) {
         <PlayerProgress className="h-1.5 w-full cursor-pointer accent-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" durationSeconds={durationSeconds} onPositionChange={seekTo} position={position} title={track.title} />
       ) : null}
       <div className="flex items-center justify-between font-primary text-xs text-muted-foreground">
-        <span>{formatDuration(position)}</span>
+        <span><span role="status">{playbackNotice}</span>{!playbackNotice ? formatDuration(position) : null}</span>
         {durationSeconds !== undefined ? <span>{formatDuration(durationSeconds)}</span> : null}
       </div>
       <div className="flex items-center justify-between pt-1">
@@ -51,8 +50,8 @@ export function FeaturedPlayback({ track }: { track: Track }) {
               <SkipBack aria-hidden size={20} />
             </Button>
           ) : null}
-          <Button aria-label={isPlaying ? "Pausar episódio em reprodução" : "Reproduzir episódio em destaque"} aria-pressed={isPlaying} className="h-13 w-13" onClick={togglePlayback} size="icon" variant="primary">
-            {isPlaying ? <Pause aria-hidden size={20} /> : <Play aria-hidden size={20} />}
+          <Button aria-label={status === "playing" ? "Pausar episódio em reprodução" : playbackButtonLabel(status, "Reproduzir episódio em destaque")} aria-pressed={status === "playing"} className="h-13 w-13" onClick={togglePlayback} size="icon" variant="primary">
+            <PlaybackIcon status={status} size={20} />
           </Button>
           {durationSeconds !== undefined ? (
             <Button aria-label="Avançar 15 segundos" className="bg-transparent text-muted-foreground hover:bg-transparent" onClick={() => seekTo(position + 15)} size="icon" variant="ghost">

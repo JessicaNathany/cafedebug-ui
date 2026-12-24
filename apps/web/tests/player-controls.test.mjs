@@ -110,6 +110,62 @@ test("user seeks issue a new request while time updates only report position", (
   assert.equal(usePlayer.getState().seekRequest.position, 0);
 });
 
+test("seeking an unselected track stays paused and seeking the playing track keeps its request", (t) => {
+  t.after(() => usePlayer.setState(usePlayer.getInitialState(), true));
+  const { seek, play, pause, reportPlayback } = usePlayer.getState();
+
+  seek(15, track);
+  assert.equal(usePlayer.getState().track, track);
+  assert.equal(usePlayer.getState().status, "paused");
+  assert.equal(usePlayer.getState().playRequest, undefined);
+  assert.equal(usePlayer.getState().seekRequest.position, 15);
+
+  play();
+  const request = usePlayer.getState().playRequest;
+  assert.equal(usePlayer.getState().status, "loading");
+  reportPlayback(track, request, "playing");
+  seek(30, track);
+  assert.equal(usePlayer.getState().status, "playing");
+  assert.equal(usePlayer.getState().playRequest, request);
+
+  pause();
+  seek(45, track);
+  assert.equal(usePlayer.getState().status, "paused");
+  assert.equal(usePlayer.getState().playRequest, undefined);
+  assert.equal(usePlayer.getState().seekRequest.position, 45);
+});
+
+test("only the active playback request can confirm playback or fail, and failures can be retried", (t) => {
+  t.after(() => usePlayer.setState(usePlayer.getInitialState(), true));
+  const { load, pause, play, reportPlayback } = usePlayer.getState();
+
+  load(track);
+  const cancelledRequest = usePlayer.getState().playRequest;
+  pause();
+  reportPlayback(track, cancelledRequest, "failed");
+  assert.equal(usePlayer.getState().status, "paused");
+
+  play();
+  const oldRequest = usePlayer.getState().playRequest;
+  const nextTrack = { ...track, id: "next-episode" };
+  load(nextTrack);
+  const currentRequest = usePlayer.getState().playRequest;
+  reportPlayback(track, oldRequest, "failed");
+  reportPlayback(nextTrack, oldRequest, "playing");
+  assert.equal(usePlayer.getState().status, "loading");
+
+  reportPlayback(nextTrack, currentRequest, "failed");
+  assert.equal(usePlayer.getState().status, "failed");
+  assert.equal(usePlayer.getState().playRequest, undefined);
+  play();
+  const retryRequest = usePlayer.getState().playRequest;
+  assert.equal(usePlayer.getState().status, "loading");
+  assert.notEqual(retryRequest, currentRequest);
+  assert.equal(retryRequest.reload, true);
+  reportPlayback(nextTrack, retryRequest, "playing");
+  assert.equal(usePlayer.getState().status, "playing");
+});
+
 test("both player surfaces use the shared accessible seek primitive", () => {
   const miniPlayerSource = readSource("src/features/player/mini-player.tsx");
   const fullPlayerSource = readSource("src/features/player/full-player.tsx");

@@ -10,7 +10,7 @@ type MediaSessionWithPositionState = MediaSession & {
 };
 
 export function useMediaSession() {
-  const { track, isPlaying, mediaDuration, pause, play, position, rate } = usePlayer();
+  const { track, status, mediaDuration, pause, play, position, rate } = usePlayer();
   const durationSeconds = track?.durationSeconds ?? mediaDuration;
 
   useEffect(() => {
@@ -42,7 +42,7 @@ export function useMediaSession() {
       return;
     }
 
-    navigator.mediaSession.playbackState = isPlaying ? "playing" : "paused";
+    navigator.mediaSession.playbackState = status === "playing" ? "playing" : "paused";
 
     const mediaSession = navigator.mediaSession as MediaSessionWithPositionState;
     mediaSession.setPositionState?.(durationSeconds === undefined ? undefined : {
@@ -50,5 +50,5 @@ export function useMediaSession() {
       playbackRate: rate,
       position: clampPosition(position, durationSeconds)
     });
-  }, [durationSeconds, isPlaying, position, rate, track]);
+  }, [durationSeconds, status, position, rate, track]);
 }

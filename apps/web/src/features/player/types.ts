@@ -7,3 +7,5 @@ export type Track = {
   durationSeconds?: number;
   slug: string;
 };
+
+export type PlaybackStatus = "ready" | "loading" | "playing" | "paused" | "failed";

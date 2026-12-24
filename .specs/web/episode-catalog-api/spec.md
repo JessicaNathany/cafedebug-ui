@@ -20,6 +20,12 @@ This replaces the data assumptions in [Episode List and Detail](../episode-list-
 | AC-08 | Compare both pages against the existing layouts at desktop, tablet and mobile sizes in both themes. Preserve keyboard actions, visible focus, headings, contrast, touch access, reduced motion and readable content without horizontal scrolling. |
 | AC-09 | Operators can distinguish empty searches, missing episodes, degraded related content, contract drift and upstream failures, correlate a request and measure latency without collecting private input. |
 
+### Player states for T15
+
+- Show when the episode is ready, loading, playing, paused or failed. Reserve “Tocando agora” for confirmed playback. Use accessible status feedback and make a failed stream retryable from the existing Play control.
+- For a known duration, dragging the slider or using a skip control before Play or while paused changes position and preserves the paused state. Seeking during playback keeps the track playing.
+- Keep the existing detail player panel, progress and transport positions. Group mute with speed so it stays discoverable when seek controls are unavailable. Keep the total duration and seek controls absent until a valid duration is available.
+
 ## Page validation
 
 - Submit search by Enter or button using GET. Search, category and sort changes retain the other selections, including a credited guest, and reset pagination. “Todos” clears the category. The existing guest clear link removes its filter while retaining search, category and sort. Pagination retains all active selections, hides below two pages and disables unavailable links. These actions work with JavaScript disabled.

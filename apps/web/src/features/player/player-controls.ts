@@ -1,6 +1,21 @@
-import type { Track } from "./types";
+import type { PlaybackStatus, Track } from "./types";
 
 export const playbackRates = [1, 1.25, 1.5] as const;
+
+export const playbackStatusLabels: Record<PlaybackStatus, string> = {
+  ready: "Pronto para ouvir",
+  loading: "Carregando áudio…",
+  playing: "Tocando agora",
+  paused: "Pausado",
+  failed: "Falha no áudio"
+};
+
+export function playbackButtonLabel(status: PlaybackStatus, playLabel = "Reproduzir") {
+  if (status === "loading") return "Cancelar carregamento";
+  if (status === "playing") return "Pausar";
+  if (status === "failed") return "Tentar novamente";
+  return playLabel;
+}
 
 export function isSameTrack(active: Track | null, requested: Track): boolean {
   return active?.id === requested.id && active.src === requested.src;

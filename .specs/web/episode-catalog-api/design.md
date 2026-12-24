@@ -73,6 +73,12 @@ Resolve only eligible entries. The homepage resolves its featured episode and si
 
 Accept credential-free public HTTPS media and links only. Images must match `next.config.ts` remote patterns. Reject unsafe schemes, protocol-relative paths, local/private destinations and unapproved hosts for media. Confirm allowed media origins with real API samples before rollout. Limit guest social icons to their named providers. Use safe external link attributes. Escape ordinary text via React and serialize JSON-LD with HTML-sensitive characters escaped, including `<` as `\u003c`.
 
+### Player state and recovery
+
+Keep the shared audio element as the authority for playback. Distinguish a listener’s Play request from confirmed playback and scope media events and promise results to the current source and request. Allow the shared store to select a track for a seek while paused. Publish a brief Portuguese status and offer retry when playback fails. Keep a fixed diagnostic category without logging a media URL or provider error text.
+
+Preserve the detail player frame from Pencil `E53fPU`, including the title, playing-state label, progress row and transport row. Use the existing label slot for each state. Group mute with speed in the top row and reserve the transport area for seek controls.
+
 ## SEO and discovery
 
 Unfiltered pages self-canonicalize, including `?pagina=N`. Search, filter and alternate sort canonicalize to `/episodes` with `noindex, follow`. Emit collection JSON-LD only on the default first page with results. Detail canonical, Open Graph, Twitter, breadcrumb and PodcastEpisode use the same validated episode. Omit unavailable properties. Use absolute media URLs once and exact ISO duration in seconds.
