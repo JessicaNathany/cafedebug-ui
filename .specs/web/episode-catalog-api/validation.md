@@ -178,3 +178,22 @@ Chromium rendered the two routes from the local .NET API and selected playback U
 | Observability | The homepage and list emitted `episode_catalog.read` with operation `omny` and the rendering route’s trace ID. The unfiltered reads reported seven homepage clip lookups and six catalog clip lookups. Tests covered redaction and direct-audio fallback on an unavailable clip. |
 
 All 327 backend unit and HTTP tests, 46 backend integration tests, and 100 web tests passed. Targeted web lint, web and API client typechecks, and the local production image smoke passed. Production migration and Railway deployment remain on hold. PR #90 was open, draft and unmerged at `c46f0ba`.
+
+## T15 updated Omny candidate
+
+On 2026-12-24 UTC, the optimized UI ran at `http://127.0.0.1:3115` from `05c966ecffaec6cbda617fb5921668fc25b8f582` on `de46bcf`. The Release API ran at `https://localhost:7213` from `902b5a0f414c29baadf3d7436e384b95acaf7718` on the reviewed dependency revision `c46f0bace2168351093feed4f704c2ff005bd60e`. The pair used the local development database with 209 published episodes. The earlier restore rehearsal is recorded separately. [Integrated rehearsal](#t15-integrated-candidate-rehearsal)
+
+| Check | Local evidence |
+| --- | --- |
+| UI and images | `pnpm run ci:validation` passed both builds, lint, typechecks, 105 web tests and 129 admin tests. Admin lint reported six existing warnings. `pnpm ci:iac` passed six tests and the static Railway configuration checks. The production web image smoke and admin image build passed locally. |
+| Backend and contract | Strict dependency restore and audit passed. The Release build resolved YamlDotNet 18.1.2. All 327 fast tests and 46 MySQL integration tests passed. The Linux amd64 production image built locally. API readiness returned 200, Swagger described nullable `PublicEpisodeItemResponse.url`, and numeric Episode 1 returned 301 with relative `Location: /api/v1/public/episodes/ep-1-entrevista-macoratti`. |
+| Homepage featured, Episode 210 | Keyboard Play selected the exact live Omny clip URL. The player exercised seek and pause. |
+| Homepage recent, Episode 208 | Touch Play selected the exact live Omny clip URL from the recent card. |
+| Catalog, Episode 1 | Keyboard Play selected the exact live Omny clip URL from the episode list. The same player kept playing through navigation to the episode detail. |
+| Direct audio regression | Production web image `491bd67973cd` and an isolated fixture API passed all four nullable-media cases. The player used the 127-second API seek bounds for direct audio with duration and learned 4331.776 seconds from the local fixture for URL-only audio. Duration-only entries retained their duration with Play omitted. Entries with neither field omitted Play. The active track persisted through navigation to a duration-only detail. |
+| Responsive layout | Twelve comparisons at 1440, 820 and 390 px in light and dark themes confirmed the same card widths and columns, desktop featured height, and recent and list card heights. There was no horizontal overflow. At 820 and 390 px the featured card was 129 px taller than the `de46bcf` baseline with the controls and avatar. |
+| Observability | The optimized pair logged successful Omny lookups for seven of seven homepage entries, six of six unfiltered list entries and one of one Episode 1 search result. Each event carried its rendering route and correlated trace ID with sensitive data redacted. |
+
+Chromium sent no remote media request before Play. The test intercepted each selected request and served the existing local AAC fixture, which decoded to 4331.776 seconds. Omny metadata returned published clips for all three episodes. Separate HEAD requests followed the live redirects to HTTP 200 with `Content-Type: audio/mpeg` and `Accept-Ranges: bytes`. Episodes 210 and 208 started at `pscrb.fm` and reached `ozenfm.mc.tritondigital.com`. Episode 1 started at `prfx.byspotify.com` and reached `omny-us.pdn.tritondigital.com`. All three chains passed through `traffic.omny.fm`. Actual browser playback of the live Omny audio remains open.
+
+The Debugger approved the local architecture and confirmed PR #90 remains open, draft and unmerged at `c46f0ba`. Hosted CI, live audio playback and production acceptance remain open. Production migration and Railway rollout remain on hold.
