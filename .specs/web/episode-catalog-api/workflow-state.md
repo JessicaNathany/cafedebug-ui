@@ -4,7 +4,7 @@
 | --- | --- |
 | Change class | Non-trivial public web integration with shared API client and visual regression checks |
 | Current phase | T15 detail controls before Play pinned and validated locally · 2026-12-24 UTC |
-| Status | UI `67f0a59` passed the local gates with backend `902b5a0`. T15 stays open for hosted validation, actual live Omny playback and production acceptance. Production migration and Railway rollout are on hold. PR #90 remains draft and unmerged. |
+| Status | UI `67f0a59` passed the local gates with backend `902b5a0`. Live Omny decoding for Episode 210 was observed on the development homepage. T15 stays open for the remaining player checks, hosted validation and production acceptance. Production migration and Railway rollout are on hold. PR #90 remains draft and unmerged. |
 | Owner | Architect Guardian |
 | Selected skills | `spec`, `draft-tech-spec`, Pencil (`pen-dev`), `playwright` for discovery. `web-design-reviewer`, `webapp-testing` and `documentation-writer` for delivery. |
 | Execution plan | [tasks.md](tasks.md) |
@@ -37,6 +37,7 @@
 | T15 player review handoff · 2026-12-24 UTC | Architect Guardian, The Debugger and Documentation Monk | UI `8069ae1`, backend `902b5a0` and [player review evidence](validation.md#t15-player-review-fixes) | The Debugger approved the pinned player code. Local UI gates and Docker smoke passed. The browser verified playback states, retry, seek behavior, control order and layout. Hosted CI, live Omny audio decoding and cutover approval remain pending. |
 | T15 detail controls handoff · 2026-12-24 UTC | Architect Guardian, The Debugger and Documentation Monk | UI `67f0a59`, backend `902b5a0` and [detail controls evidence](validation.md#t15-detail-controls-before-play) | The Debugger approved the local candidate. Browser checks verified disabled controls and duration display before Play with zero media requests, browser duration and paused seeking after Play, and preserved layout. Local CI and Docker smoke passed. Hosted CI, live Omny audio decoding and cutover approval remain pending. |
 | T15 Episode 210 live delivery recheck · 2026-12-24 UTC | Architect Guardian | [Episode 210 evidence](validation.md#t15-episode-210-live-delivery-recheck) | Confirmed the published clip, byte-range response headers and exact media URL selected by the player. Listener-started playback remains open. PR #90 and production holds continue. |
+| T15 listener-started homepage playback · 2026-12-24 UTC | Architect Guardian | [Homepage evidence](validation.md#listener-started-playback-on-the-homepage) | Observed native playback of the matching live Episode 210 clip on the development homepage. The paused UI did not reflect the native position during that observation. A fresh controlled replay synchronized normally. Live detail and list checks and the production holds remain open. |
 
 ## Acceptance traceability
 

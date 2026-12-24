@@ -241,3 +241,9 @@ On 2026-12-24 UTC, the preview on port 3115 used UI `67f0a59` and healthy local 
 - Actual Omny playback at the [Episode 210 preview](http://127.0.0.1:3115/episodes/ep-210-produto-alem-das-features-o-que-todo-dev-precisa-entender-com-erika-oliveira) awaits a listener-started check. Confirm that audio is audible, the clock advances, and pause and seek respond. Live decoding and hosted release validation remain open.
 
 PR #90 readback confirmed draft, open and unmerged at `c46f0ba`. The production migration and Railway rollout remain on hold.
+
+### Listener-started playback on the homepage
+
+The listener used the development homepage on port 3000. Browser inspection matched the loaded source to the published Omny clip for Episode 210. The native audio reported a played range from 0 to 2.771784 seconds, a duration of 2514.546939 seconds and no media error. The audio was paused at inspection. This confirms live decoding on the homepage after a listener action.
+
+The featured timer showed `0:00` and its progress bar and the persistent player were absent at that inspection. A fresh isolated Chromium test with the workspace AAC fixture kept the featured position, progress slider and persistent player visible after pause on both the development homepage and the pin on port 3115. The live observation confirms playback. Visual synchronization in that live session and the separate detail and episode-list checks remain open.
