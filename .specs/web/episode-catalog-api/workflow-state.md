@@ -3,8 +3,8 @@
 | Field | Value |
 | --- | --- |
 | Change class | Non-trivial public web integration with shared API client and visual regression checks |
-| Current phase | T15 player fixes pinned and validated locally · 2026-12-24 UTC |
-| Status | UI `8069ae1` passed the local gates with backend `902b5a0`. T15 stays open for hosted validation, actual live Omny playback and production acceptance. Production migration and Railway rollout are on hold. PR #90 remains draft and unmerged. |
+| Current phase | T15 detail controls before Play pinned and validated locally · 2026-12-24 UTC |
+| Status | UI `67f0a59` passed the local gates with backend `902b5a0`. T15 stays open for hosted validation, actual live Omny playback and production acceptance. Production migration and Railway rollout are on hold. PR #90 remains draft and unmerged. |
 | Owner | Architect Guardian |
 | Selected skills | `spec`, `draft-tech-spec`, Pencil (`pen-dev`), `playwright` for discovery. `web-design-reviewer`, `webapp-testing` and `documentation-writer` for delivery. |
 | Execution plan | [tasks.md](tasks.md) |
@@ -35,6 +35,7 @@
 | T17 homepage and catalog · 2026-12-24 UTC | Architect Guardian | Additive backend list contract, regenerated Orval summary, shared Omny resolver and [verification evidence](validation.md#t17-homepage-and-catalog-playback) | Approved for local review. Both surfaces passed against the real catalog and live clip metadata. The backend change is in its own worktree. T15 requires the updated candidate and live media delivery evidence. |
 | T15 Omny candidate handoff · 2026-12-24 UTC | Architect Guardian, The Debugger and Documentation Monk | UI `05c966ec`, backend `902b5a0f` and [updated candidate evidence](validation.md#t15-updated-omny-candidate) | Local gates passed. The browser selected live clip URLs and played the local AAC fixture. Live delivery headers passed. Actual live audio playback, hosted CI and cutover approval remain pending. |
 | T15 player review handoff · 2026-12-24 UTC | Architect Guardian, The Debugger and Documentation Monk | UI `8069ae1`, backend `902b5a0` and [player review evidence](validation.md#t15-player-review-fixes) | The Debugger approved the pinned player code. Local UI gates and Docker smoke passed. The browser verified playback states, retry, seek behavior, control order and layout. Hosted CI, live Omny audio decoding and cutover approval remain pending. |
+| T15 detail controls handoff · 2026-12-24 UTC | Architect Guardian, The Debugger and Documentation Monk | UI `67f0a59`, backend `902b5a0` and [detail controls evidence](validation.md#t15-detail-controls-before-play) | The Debugger approved the local candidate. Browser checks verified disabled controls and duration display before Play with zero media requests, browser duration and paused seeking after Play, and preserved layout. Local CI and Docker smoke passed. Hosted CI, live Omny audio decoding and cutover approval remain pending. |
 
 ## Acceptance traceability
 

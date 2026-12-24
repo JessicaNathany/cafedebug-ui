@@ -214,3 +214,20 @@ On 2026-12-24 UTC the optimized UI ran at `http://127.0.0.1:3117` from `8069ae1f
 `pnpm run ci:validation` passed both builds, lint, typechecks, 107 web tests and 129 admin tests. Admin lint reported six existing warnings. The first run encountered an intermittent async window teardown in the admin guest-list test. The standalone rerun and the final full gate passed. The production web Docker smoke passed with image `6ab1bb9e2e48` built from the final runtime pin.
 
 The Debugger approved the pinned player code. Hosted CI and live Omny audio decoding remain pending. Backend PR #90 was verified open, draft and unmerged at `c46f0ba`. Production migration and Railway rollout remain on hold.
+
+## T15 detail controls before Play
+
+On 2026-12-24 UTC the optimized UI ran at `http://127.0.0.1:3115` from `67f0a59efd30beab959f9d0f96df9fb918056f65` against the local Release API `902b5a0` at `https://localhost:7213`. This UI follows the [approved episode detail plan](https://chatgpt.com/space/page_7bca13b1d060819185371af82f1178d6).
+
+| Check | Local evidence |
+| --- | --- |
+| Before Play | Episode 210 showed the disabled progress bar and skip controls at `0:00` with an Omny estimate of about `41:54`. Chromium verified keyboard behavior at 1440 px and touch at 320 px. A direct-audio case displayed the exact catalog duration `2:07`, and a case with no known duration displayed `—:—`. Both kept seek controls disabled. |
+| After Play | Chromium used the existing local AAC fixture, whose actual browser duration of 4331.776 seconds replaced the estimate and displayed as `1:12:11`. Seek controls became active, and seeking while paused preserved the paused state. |
+| Media and provider requests | Before Play the audio element had no `src` and Chromium made zero media requests and transferred zero media bytes. The estimate came from the Omny clip JSON already used for playback resolution, with no extra provider query. |
+| Homepage and list regression | On the same pin, featured Episode 210, recent Episode 208 and list Episode 1 selected their live Omny clip URLs. The browser played the workspace AAC fixture through intercepted media requests. |
+| Layout | Eight comparisons at 1440, 820, 390 and 320 px in light and dark themes matched the baseline detail geometry for Episode 210 with zero horizontal overflow. |
+| Compressed HTML | With `Accept-Encoding: gzip`, the Episode 210 response measured 28,859 bytes on local baseline `1349305` and 29,333 bytes on the current candidate, a 474-byte increase across three requests per candidate. |
+
+The Debugger approved the pinned UI. `pnpm run ci:validation` passed both builds, lint, typechecks, 107 web tests and 129 admin tests. Admin lint reported six existing warnings. The production web Docker smoke passed with image `b746511a9671`.
+
+Hosted CI and live Omny audio decoding remain pending. The local browser checks used the workspace AAC fixture. The backend pin remains `902b5a0`, and PR #90 remains draft and unmerged. Production migration and Railway rollout remain on hold.
