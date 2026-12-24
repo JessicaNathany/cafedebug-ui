@@ -15,10 +15,13 @@ export function FeaturedPlayback({ track }: { track: Track }) {
   const status = isCurrentTrack ? player.status : "ready";
   const playbackNotice = status === "loading" || status === "failed" ? playbackStatusLabels[status] : undefined;
   const durationSeconds = track.durationSeconds ?? (isCurrentTrack ? player.mediaDuration : undefined);
-  const position = clampPosition(isCurrentTrack ? player.position : 0, durationSeconds);
+  const displayedDuration = durationSeconds ?? track.estimatedDurationSeconds;
+  const isEstimatedDuration = durationSeconds === undefined && displayedDuration !== undefined;
+  const canSeek = isCurrentTrack && player.hasStarted && durationSeconds !== undefined && status !== "failed";
+  const position = clampPosition(isCurrentTrack && player.hasStarted ? player.position : 0, durationSeconds);
 
   function seekTo(nextPosition: number) {
-    if (durationSeconds === undefined) return;
+    if (!canSeek || durationSeconds === undefined) return;
 
     player.seek(clampPosition(nextPosition, durationSeconds), track);
   }
@@ -33,33 +36,30 @@ export function FeaturedPlayback({ track }: { track: Track }) {
 
   return (
     <div className="grid gap-3 border-t border-transparent pt-4">
-      {durationSeconds !== undefined ? (
-        <PlayerProgress className="h-1.5 w-full cursor-pointer accent-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" durationSeconds={durationSeconds} onPositionChange={seekTo} position={position} title={track.title} />
-      ) : null}
-      <div className="flex items-center justify-between font-primary text-xs text-muted-foreground">
-        <span><span role="status">{playbackNotice}</span>{!playbackNotice ? formatDuration(position) : null}</span>
-        {durationSeconds !== undefined ? <span>{formatDuration(durationSeconds)}</span> : null}
+      <div className="flex items-center gap-3 font-primary text-xs tabular-nums text-muted-foreground">
+        <span className="shrink-0"><span role="status">{playbackNotice}</span>{!playbackNotice ? formatDuration(position) : null}</span>
+        <PlayerProgress className="h-1.5 min-w-0 flex-1 cursor-pointer accent-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-60" disabled={!canSeek} durationSeconds={durationSeconds} onPositionChange={seekTo} position={position} title={track.title} />
+        <span className="shrink-0">
+          {isEstimatedDuration ? <><span className="sr-only">Duração estimada </span><span aria-hidden>~</span></> : null}
+          {displayedDuration !== undefined ? formatDuration(displayedDuration) : <><span className="sr-only">Duração indisponível</span><span aria-hidden>—:—</span></>}
+        </span>
       </div>
-      <div className="flex items-center justify-between pt-1">
-        <Button aria-label={`Velocidade de reprodução: ${player.rate}x`} className="h-8 px-3 font-primary text-xs" onClick={() => player.setRate(getNextPlaybackRate(player.rate))} variant="secondary">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center pt-1">
+        <Button aria-label={`Velocidade de reprodução: ${player.rate}x`} className="h-8 justify-self-start px-2 font-primary text-xs sm:px-3" onClick={() => player.setRate(getNextPlaybackRate(player.rate))} variant="secondary">
           {player.rate === 1 ? "1.0x" : `${player.rate}x`}
         </Button>
-        <div className="flex items-center gap-5">
-          {durationSeconds !== undefined ? (
-            <Button aria-label="Voltar 15 segundos" className="bg-transparent text-muted-foreground hover:bg-transparent" onClick={() => seekTo(position - 15)} size="icon" variant="ghost">
-              <SkipBack aria-hidden size={20} />
-            </Button>
-          ) : null}
+        <div className="flex items-center gap-1 sm:gap-5">
+          <Button aria-label="Voltar 15 segundos" className="bg-transparent text-muted-foreground hover:bg-transparent" disabled={!canSeek} onClick={() => seekTo(position - 15)} size="icon" variant="ghost">
+            <SkipBack aria-hidden size={20} />
+          </Button>
           <Button aria-label={status === "playing" ? "Pausar episódio em reprodução" : playbackButtonLabel(status, "Reproduzir episódio em destaque")} aria-pressed={status === "playing"} className="h-13 w-13" onClick={togglePlayback} size="icon" variant="primary">
             <PlaybackIcon status={status} size={20} />
           </Button>
-          {durationSeconds !== undefined ? (
-            <Button aria-label="Avançar 15 segundos" className="bg-transparent text-muted-foreground hover:bg-transparent" onClick={() => seekTo(position + 15)} size="icon" variant="ghost">
-              <SkipForward aria-hidden size={20} />
-            </Button>
-          ) : null}
+          <Button aria-label="Avançar 15 segundos" className="bg-transparent text-muted-foreground hover:bg-transparent" disabled={!canSeek} onClick={() => seekTo(position + 15)} size="icon" variant="ghost">
+            <SkipForward aria-hidden size={20} />
+          </Button>
         </div>
-        <Button aria-label={player.isMuted ? "Ativar volume" : "Silenciar"} aria-pressed={player.isMuted} className="bg-transparent text-muted-foreground hover:bg-transparent" onClick={player.toggleMuted} size="icon" variant="ghost">
+        <Button aria-label={player.isMuted ? "Ativar volume" : "Silenciar"} aria-pressed={player.isMuted} className="justify-self-end bg-transparent text-muted-foreground hover:bg-transparent" onClick={player.toggleMuted} size="icon" variant="ghost">
           {player.isMuted ? <VolumeX aria-hidden size={20} /> : <Volume2 aria-hidden size={20} />}
         </Button>
       </div>

@@ -18,13 +18,15 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const confirmedRequest = useRef<PlaybackRequest | undefined>(undefined);
   const { isMuted, playRequest, rate, seekRequest, track } = usePlayer();
+  const appliedSeekRequest = useRef<typeof seekRequest>(undefined);
 
   useMediaSession();
 
   useEffect(() => {
     const audio = audioRef.current;
     const current = usePlayer.getState();
-    if (!audio || !track || !seekRequest || current.track !== track || current.seekRequest !== seekRequest) return;
+    if (!audio || !track || !seekRequest || current.track !== track
+        || current.seekRequest !== seekRequest || appliedSeekRequest.current === seekRequest) return;
 
     const normalizedSrc = new URL(track.src, window.location.origin).href;
     if (audio.src !== normalizedSrc) {
@@ -33,6 +35,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (audio.currentTime !== seekRequest.position) {
       audio.currentTime = seekRequest.position;
     }
+    appliedSeekRequest.current = seekRequest;
   }, [seekRequest, track]);
 
   useEffect(() => {
@@ -64,8 +67,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     };
     const handlePause = () => {
       const player = usePlayer.getState();
-      if (isCurrentSource() && audio.paused && !audio.error &&
-          player.playRequest && confirmedRequest.current === player.playRequest) {
+      if (!isCurrentSource() || !audio.paused || audio.error) return;
+      if (player.hasStarted) handleTimeUpdate();
+      if (player.playRequest && confirmedRequest.current === player.playRequest) {
         player.pause();
       }
     };

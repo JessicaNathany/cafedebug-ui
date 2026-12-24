@@ -77,9 +77,11 @@ Accept credential-free public HTTPS media and links only. Images must match `nex
 
 Keep the shared audio element as the authority for playback. Distinguish a listener’s Play request from confirmed playback and scope media events and promise results to the current source and request. Allow the shared store to select a track for a seek while paused. Publish a brief Portuguese status and offer retry when playback fails. Keep a fixed diagnostic category without logging a media URL or provider error text.
 
+On a native pause, synchronize the shared position from the current audio source. In development, retain the store within the browser document across Next.js Fast Refresh so the paused audio, featured panel and persistent player keep the same state.
+
 Preserve the detail player frame from Pencil `E53fPU`, including the title, playing-state label, progress row and transport row. Use the existing label slot for each state. Group mute with speed in the top row and reserve the transport area for seek controls.
 
-Show the detail progress bar and transport controls in their existing rows on the first render. Disable them before confirmed playback and whenever the current episode lacks an authoritative seek duration. Keep the confirmed state on pause and reset it when the source changes. The existing Omny JSON can provide an optional estimate for display only. Missing or invalid estimates keep the total unknown. On a fresh detail load, keep the single audio element with `preload="none"` and its source unset until Play. The homepage, list and mini player keep their existing presentation.
+Show the detail and homepage featured progress bar and transport controls in their existing rows on the first render. Disable them before confirmed playback and whenever the current episode lacks an authoritative seek duration. Keep the confirmed state, displayed duration and playback position on pause. Reset the state when the listener switches tracks. The existing Omny JSON can provide an optional estimate for display only. Missing or invalid estimates keep the total unknown. On a fresh page load, keep the single audio element with `preload="none"` and its source unset until Play. The list and mini player keep their existing presentation.
 
 ## SEO and discovery
 

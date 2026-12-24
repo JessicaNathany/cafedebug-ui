@@ -27,7 +27,7 @@ type PlayerState = {
   toggleMuted: () => void;
 };
 
-export const usePlayer = create<PlayerState>((set, get) => ({
+const createPlayerStore = () => create<PlayerState>((set, get) => ({
   track: null,
   status: "ready",
   hasStarted: false,
@@ -79,3 +79,16 @@ export const usePlayer = create<PlayerState>((set, get) => ({
   setRate: (rate) => set({ rate }),
   toggleMuted: () => set((state) => ({ isMuted: !state.isMuted }))
 }));
+
+type DevelopmentWindow = Window & {
+  __cafeDebugPlayerStore?: ReturnType<typeof createPlayerStore>;
+};
+
+// Fast Refresh can reload this module while the current audio element stays mounted.
+const developmentWindow = process.env.NODE_ENV === "development" && typeof window !== "undefined"
+  ? window as DevelopmentWindow
+  : undefined;
+
+export const usePlayer = developmentWindow
+  ? (developmentWindow.__cafeDebugPlayerStore ??= createPlayerStore())
+  : createPlayerStore();
