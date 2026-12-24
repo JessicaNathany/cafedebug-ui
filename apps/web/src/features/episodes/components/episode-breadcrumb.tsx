@@ -1,9 +1,9 @@
 import Link from "next/link";
 
-import type { Episode } from "../types";
+import type { EpisodeSummary } from "../types";
 
 type EpisodeBreadcrumbProps = {
-  episode?: Episode;
+  episode?: Pick<EpisodeSummary, "number">;
 };
 
 export function EpisodeBreadcrumb({ episode }: EpisodeBreadcrumbProps) {

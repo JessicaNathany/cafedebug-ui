@@ -1,23 +1,19 @@
 import { FullPlayer } from "@/features/player/full-player";
 
 import { episodeToTrack } from "../mappers";
-import type { Episode, EpisodeDetailContent } from "../types";
+import type { EpisodeSummary, PublicEpisodeDetail } from "../types";
 import { EpisodeBreadcrumb } from "./episode-breadcrumb";
-import { EpisodeChapters } from "./episode-chapters";
-import { EpisodeComments } from "./episode-comments";
 import { EpisodeGuestCard } from "./episode-guest-card";
 import { EpisodeHero } from "./episode-hero";
 import { EpisodeRelated } from "./episode-related";
-import { EpisodeResources } from "./episode-resources";
 import { ShowNotes } from "./show-notes";
 
 type EpisodeDetailPageProps = {
-  content: EpisodeDetailContent;
-  episode: Episode;
-  relatedEpisodes: Episode[];
+  episode: PublicEpisodeDetail;
+  relatedEpisodes: readonly EpisodeSummary[];
 };
 
-export function EpisodeDetailPage({ content, episode, relatedEpisodes }: EpisodeDetailPageProps) {
+export function EpisodeDetailPage({ episode, relatedEpisodes }: EpisodeDetailPageProps) {
   const track = episodeToTrack(episode);
 
   return (
@@ -26,17 +22,20 @@ export function EpisodeDetailPage({ content, episode, relatedEpisodes }: Episode
         <EpisodeBreadcrumb episode={episode} />
         <EpisodeHero episode={episode} />
         {track ? <FullPlayer track={track} /> : null}
-        <section className="grid min-w-0 grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_360px]">
-          <div className="grid min-w-0 grid-cols-1 content-start gap-12">
-            <ShowNotes episode={episode} />
-            {track && content.chapters.length > 0 ? <EpisodeChapters chapters={content.chapters} track={track} /> : null}
-          </div>
-          <aside className="grid min-w-0 grid-cols-1 content-start gap-5">
-            <EpisodeGuestCard guests={episode.guests} />
-            {content.resources.length > 0 ? <EpisodeResources resources={content.resources} /> : null}
-          </aside>
-        </section>
-        {content.comments.length > 0 ? <EpisodeComments avatarUrl={episode.artworkUrl} comments={content.comments} /> : null}
+        {episode.showNotesHtml || episode.guests.length > 0 ? (
+          <section className="grid min-w-0 grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_360px]">
+            {episode.showNotesHtml ? (
+              <div className="grid min-w-0 grid-cols-1 content-start gap-12">
+                <ShowNotes sanitizedHtml={episode.showNotesHtml} />
+              </div>
+            ) : null}
+            {episode.guests.length > 0 ? (
+              <aside className="grid min-w-0 grid-cols-1 content-start gap-5 lg:col-start-2">
+                {episode.guests.map((guest) => <EpisodeGuestCard guest={guest} key={guest.id} />)}
+              </aside>
+            ) : null}
+          </section>
+        ) : null}
         <EpisodeRelated episodes={relatedEpisodes} />
       </div>
     </main>

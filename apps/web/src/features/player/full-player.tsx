@@ -1,6 +1,6 @@
 "use client";
 
-import { FastForward, Gauge, List, Pause, Play, Rewind, SkipBack, SkipForward, Volume2, VolumeX } from "lucide-react";
+import { FastForward, Gauge, Pause, Play, Rewind, SkipBack, SkipForward, Volume2, VolumeX } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
@@ -13,10 +13,10 @@ type FullPlayerProps = {
   track: Track;
 };
 
-export function FullPlayer({ track: episodeTrack }: FullPlayerProps) {
-  const { isMuted, isPlaying, load, pause, play, position, rate, setRate, toggleMuted, track: activeTrack } = usePlayer();
-  const isCurrentTrack = activeTrack !== null && isSameTrack(activeTrack, episodeTrack);
-  const track = isCurrentTrack ? activeTrack : episodeTrack;
+export function FullPlayer({ track }: FullPlayerProps) {
+  const { isMuted, isPlaying, load, mediaDuration, pause, play, position, rate, setRate, toggleMuted, track: activeTrack } = usePlayer();
+  const isCurrentTrack = isSameTrack(activeTrack, track);
+  const durationSeconds = track.durationSeconds ?? (isCurrentTrack ? mediaDuration : undefined);
 
   const ensureTrackLoaded = () => {
     if (!isCurrentTrack) {
@@ -34,38 +34,33 @@ export function FullPlayer({ track: episodeTrack }: FullPlayerProps) {
     play();
   };
 
-  const seekBy = (amount: number) => {
-    const player = usePlayer.getState();
-    const isLoaded = isSameTrack(player.track, track);
-    const startingPosition = isLoaded ? player.position : 0;
-
-    if (!isLoaded) {
-      player.load(track);
-    }
-
-    player.setPosition(clampPosition(startingPosition + amount, track));
-  };
-
-  const skipBack = () => seekBy(-15);
-  const rewind = () => seekBy(-5);
-  const fastForward = () => seekBy(5);
-  const skipForward = () => seekBy(15);
-
   const seekTo = (nextPosition: number) => {
+    if (durationSeconds === undefined) return;
+
     const player = usePlayer.getState();
 
     if (!isSameTrack(player.track, track)) {
       player.load(track);
     }
 
-    player.setPosition(clampPosition(nextPosition, track));
+    player.seek(clampPosition(nextPosition, durationSeconds));
   };
+
+  const seekBy = (amount: number) => {
+    const player = usePlayer.getState();
+    const startingPosition = isSameTrack(player.track, track) ? player.position : 0;
+    seekTo(startingPosition + amount);
+  };
+  const skipBack = () => seekBy(-15);
+  const rewind = () => seekBy(-5);
+  const fastForward = () => seekBy(5);
+  const skipForward = () => seekBy(15);
 
   const cycleRate = () => {
     setRate(getNextPlaybackRate(rate));
   };
 
-  const currentPosition = isCurrentTrack ? position : 0;
+  const currentPosition = clampPosition(isCurrentTrack ? position : 0, durationSeconds);
 
   return (
     <section aria-label="Player do episódio" className="min-h-45 rounded-m border border-border bg-card p-6 shadow-card dark:shadow-none md:h-45">
@@ -85,32 +80,32 @@ export function FullPlayer({ track: episodeTrack }: FullPlayerProps) {
 
         <div className="flex items-center gap-3 font-primary text-[13px] tabular-nums text-muted-foreground">
           <span>{formatDuration(currentPosition)}</span>
-          <PlayerProgress className="h-1.5 flex-1 cursor-pointer accent-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" onPositionChange={seekTo} position={currentPosition} track={track} />
-          <span>{formatDuration(track.durationSeconds)}</span>
+          {durationSeconds !== undefined ? <>
+            <PlayerProgress className="h-1.5 flex-1 cursor-pointer accent-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" durationSeconds={durationSeconds} onPositionChange={seekTo} position={currentPosition} title={track.title} />
+            <span>{formatDuration(durationSeconds)}</span>
+          </> : null}
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 md:h-10">
-          <Button aria-label="Voltar 15 segundos" className="h-10 bg-transparent px-0 font-primary text-xs text-muted-foreground hover:bg-transparent hover:text-foreground" onClick={skipBack} variant="ghost">
-            <SkipBack aria-hidden size={16} /> Voltar 15s
-          </Button>
-          <div className="flex items-center gap-1">
-            <Button aria-label="Retroceder 5 segundos" className="h-10 w-10 bg-transparent p-0 text-muted-foreground hover:bg-transparent hover:text-foreground" onClick={rewind} size="icon" variant="ghost">
-              <Rewind aria-hidden size={16} />
+          {durationSeconds !== undefined ? <>
+            <Button aria-label="Voltar 15 segundos" className="h-10 bg-transparent px-0 font-primary text-xs text-muted-foreground hover:bg-transparent hover:text-foreground" onClick={skipBack} variant="ghost">
+              <SkipBack aria-hidden size={16} /> Voltar 15s
             </Button>
-            <Button aria-label="Avançar 5 segundos" className="h-10 w-10 bg-transparent p-0 text-muted-foreground hover:bg-transparent hover:text-foreground" onClick={fastForward} size="icon" variant="ghost">
-              <FastForward aria-hidden size={16} />
+            <div className="flex items-center gap-1">
+              <Button aria-label="Retroceder 5 segundos" className="h-10 w-10 bg-transparent p-0 text-muted-foreground hover:bg-transparent hover:text-foreground" onClick={rewind} size="icon" variant="ghost">
+                <Rewind aria-hidden size={16} />
+              </Button>
+              <Button aria-label="Avançar 5 segundos" className="h-10 w-10 bg-transparent p-0 text-muted-foreground hover:bg-transparent hover:text-foreground" onClick={fastForward} size="icon" variant="ghost">
+                <FastForward aria-hidden size={16} />
+              </Button>
+            </div>
+            <Button aria-label="Avançar 15 segundos" className="h-10 bg-transparent px-0 font-primary text-xs text-muted-foreground hover:bg-transparent hover:text-foreground" onClick={skipForward} variant="ghost">
+              <SkipForward aria-hidden size={16} /> Avançar 15s
             </Button>
-          </div>
-          <Button aria-label="Avançar 15 segundos" className="h-10 bg-transparent px-0 font-primary text-xs text-muted-foreground hover:bg-transparent hover:text-foreground" onClick={skipForward} variant="ghost">
-            <SkipForward aria-hidden size={16} /> Avançar 15s
-          </Button>
+          </> : null}
           <Button aria-label={isMuted ? "Ativar volume" : "Silenciar"} aria-pressed={isMuted} className="h-10 w-10 bg-transparent p-0 text-muted-foreground hover:bg-transparent hover:text-foreground" onClick={toggleMuted} size="icon" variant="ghost">
             {isMuted ? <VolumeX aria-hidden size={16} /> : <Volume2 aria-hidden size={16} />}
           </Button>
-          <a aria-label="Ir para capítulos" className="inline-flex h-10 items-center gap-1.5 rounded-pill px-0 font-secondary text-[13px] font-medium text-muted-foreground transition-colors hover:bg-secondary/50 hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" href="#capitulos">
-            <List aria-hidden size={16} />
-            Capítulos
-          </a>
         </div>
       </div>
     </section>

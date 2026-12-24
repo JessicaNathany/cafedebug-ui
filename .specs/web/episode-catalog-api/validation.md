@@ -1,0 +1,134 @@
+# Episode page validation
+
+## Baseline recorded before implementation
+
+On 2026-12-23 the UI at `d619478` used fixtures on both routes. These observations establish a comparison point. API-backed browser acceptance remains pending.
+
+| Check | Evidence |
+| --- | --- |
+| UI suite | `pnpm --filter @cafedebug/web run test` passed 89 tests, including assertions specific to the mock catalog. Replace the production mock assertions when integrating. |
+| API suite | At `cafedebug-backend.api` revision `267f166`, 119 tests passed across the public HTTP, controller, request validator, service and slug filters below. The build emitted existing nullable warnings. No production database was used. |
+| Isolated contract generation | Orval 8.7.0 generated `getApiV1PublicEpisodes` and `getApiV1PublicEpisodesIdentifier` from the local backend export. Typechecking the fresh output with current resources exposed the three incompatibilities in [design](design.md#orval-and-compatibility). Repeating the client check with the resources from `8667aca` passed. That wrapper still accepts only a number. Neither check validates the deployed API. |
+| Visual references | Pencil MCP returned all four artboards, their child hierarchy and screenshots. The list canvas uses 1360 px of content at 1440 px. The running list uses 1312 px. Keep the running layout, including the Beta shell. |
+
+Reproduce the focused backend check from the sibling API repository with restored dependencies.
+
+```sh
+dotnet test tests/cafedebug.backend.api.test --no-restore --filter 'FullyQualifiedName~EpisodesHttpTests|FullyQualifiedName~PublicEpisodePageRequestValidatorTests|FullyQualifiedName~EpisodeServicePublicTests|FullyQualifiedName~EpisodeSlugTests|FullyQualifiedName~Api.Controllers.Public.EpisodesControllerTests'
+```
+
+### Browser measurements
+
+Playwright opened `/episodes` and its first card’s destination, `/episodes/entrevista-tecnica-2026`, in local Next.js development mode. Both themes had the same measurements. All 12 combinations had zero horizontal document overflow. Cards measured 412 px high. The list showed six cards and the detail showed three related cards.
+
+| Viewport | List content width | Detail content width |
+| --- | --- | --- |
+| 1440 × 1200 | 1312 px | 1360 px |
+| 768 × 1024 | 688 px | 688 px |
+| 390 × 844 | 358 px | 358 px |
+
+The existing browser console reported a missing favicon and a mock artwork loading warning. Track new catalog errors separately.
+
+| Input under `/episodes` | Observed result |
+| --- | --- |
+| `?pagina=2` | Final fixture card, indexable page. |
+| `?pagina=01&ordenar=recentes&categoria=Backend&q=%20` | Settled on `?categoria=backend`, two cards, `noindex, follow`. |
+| `?q=zzzzzznothing` | Zero cards, “Nenhum episódio encontrado”, `noindex, follow`. |
+| `?pagina=0`, `?ordenar=invalid`, `?categoria=invalid`, `/missing-slug` | Route-specific not-found content. Local development streamed HTTP 200 with `noindex`. The invalid list also emitted conflicting `index, follow` metadata. |
+
+## Evidence required after integration
+
+Use the [task checklist](tasks.md) as the execution plan. Append results here with the tested revisions, environment, commands, expected and actual outcomes, and links to sanitized captures. Mark each acceptance criterion pass, fail or pending. Keep test-only payloads separate from runtime data.
+
+- Compare identical supported content across the 12 combinations above. Record omissions separately from geometry regressions. Repeat with no guest, multiple guests, no audio, long text and the final partial page.
+- Verify the rendered state, canonical, robots, JSON-LD and actual HTTP status independently on a production build. Confirm not-found pages cannot be indexed and have no contradictory index directive. Check upstream 404 and 301 separately from streamed web navigation.
+- Compare a real list item and its detail against the same backend environment. Verify the API slug, guest order, media availability, dates, order, paging totals and final sitemap. Record which optional fields were available. Use controlled HTTP responses for faults and absent combinations.
+- For one successful render, one empty search, a missing detail, failed related lookup and primary timeout, attach redacted event examples and derived counts. Verify one primary detail request for metadata and page together. Search logs for a synthetic private input and require zero matches.
+
+## Implementation evidence
+
+The standalone production build ran against the real Café Debug .NET API on `https://localhost:7211` with the local development certificate trusted by Node. The sibling backend checkout is `267f166` and the database is the local MySQL catalog. The published endpoint configured for Railway still returns the older DTO without a slug. A compatible backend must be available at the deployment target before releasing this UI.
+
+| Acceptance | Result and evidence |
+| --- | --- |
+| AC-01 | Passed. Both routes served real API records. The public OpenAPI paths match the backend export. All prior schemas and generated admin endpoints were preserved. Two Orval generations had identical file hashes. |
+| AC-02 | Passed. Browser results matched API slugs and ordering for first page, next page, oldest-first, category and guest search. Real and controlled runs covered JavaScript-disabled navigation, GET search, retained filters and empty results. A controlled catalog of 13 records yielded 6, 6 and 1 cards. |
+| AC-03 | Passed. Invalid page and category, out-of-range page and missing detail returned 404. Browser error recovery passed for list and detail after changing the upstream response from 500 to 200. Delay and timeout were exercised through controlled calls. |
+| AC-04 | Passed. Real legacy ID 1 returned 308 to `/episodes/ep-1-entrevista-macoratti`. Controlled checks covered redirect rejection, canonical Share, local Save, links and one primary read for metadata and page. |
+| AC-05 | Passed. The real guest episode displayed its credit and profile. A second real episode omitted the guest sidebar. Controlled checks covered two ordered credits, missing fields, notes, empty sections and failed related reads. |
+| AC-06 | Passed with controlled media. Chromium played a 127-second WAV through the existing audio owner, checked seek bounds and kept playing after navigation to a sparse detail. The local database had zero playable episodes, so a real-media playback check was unavailable. |
+| AC-07 | Passed. Real sitemap contained 209 episode URLs. Controlled enumeration returned 51 unique links across two pages and returned 500 without partial XML on second-page failure. Tests checked safe JSON-LD, sanitized notes, metadata and no conflicting index directive on 404. |
+| AC-08 | Passed. The same 12 route, viewport and theme combinations matched baseline widths, 412 px card height, 3/2/1 grid columns and zero horizontal overflow. Browser checks covered keyboard focus, reduced motion, touch Play, omission cases and reflow at the effective 200% viewport. The automatic episode loading shells gave way to browser or link progress so document navigation can work without JavaScript. |
+| AC-09 | Passed. Controlled HTTP tests verified one event per call, bounded outcomes, trace propagation, redaction, cancellation, timeouts and related degradation. A direct real detail read and its related request shared a trace ID. |
+
+Baseline and API-backed screenshots and measurement JSON are saved in the workspace [visual evidence directory](/Users/regis/.codex/visualizations/2026/12/23/01a2a43f-30b7-7262-b837-7a4149bdb966/episode-catalog).
+
+The standalone smoke sample recorded nine list calls, zero failures and a 46 ms nearest-rank p95. Three of those were valid empty results. It recorded five detail calls, zero failures and a 156 ms p95, including two redirects and an expected 404. Two related calls passed with a 47 ms p95. These are local measurements. The percentage uses failed reads divided by non-cancelled reads.
+
+The real fixture database contained one guest episode and no playable episodes. The existing exact filter keys `carreira`, `devops` and `mobile` yielded 29, 6 and 4 records. `backend`, `frontend`, `ia-dados` and `comunidade` yielded valid empty results. The fixed filters continue to use their existing keys.
+
+`pnpm run ci:validation` passed with 96 web and 75 admin tests, both builds and both app lint/typecheck steps. Admin lint emitted six existing warnings. `pnpm run ci:iac` passed six checks. The final standalone web build and real API smoke passed after the mobile pending-status adjustment.
+
+## Release review
+
+Architect Guardian outcome on 2026-12-23 is **rejected for release**. The compatible local API and layout pass. Two independent release checks fail.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| AC-01 · Public contract and shared client | Local pass, production fail | The local .NET API at `267f166` returned 209 episodes. The configured Railway API returned 214 records in the legacy list shape. Its first item lacked `slug`, `guests`, `audioUrl` and `durationSeconds`. The reviewed standalone UI returned 500 on `/episodes` with `schema_error` when pointed to that API. |
+| AC-02 and AC-03 · Query and route behavior | Pass locally | Chromium with JavaScript disabled showed API-matched titles, search, ordering and next-page navigation. Invalid and missing routes returned 404 with noindex. A loopback test reproduced recovery at both URLs after the API switched from 500 to 200. |
+| AC-04 · Canonical navigation | Local pass, production fail | Local `/episodes/1` returned 308 to the canonical web slug. On Railway, the API returned 200 for numeric ID 1 and 404 for the known slug. The candidate UI using that API returned 500 and 404 respectively. Controlled Share used the canonical metadata URL, and Save toggled locally. |
+| AC-05 and AC-06 · Optional sections and playback | Pass locally | Real detail rendered its guest credit. Sparse detail omitted the sidebar and player. A controlled 127-second audio response verified touch Play, exact seek bounds, ordered guests and preservation of the same audio owner across navigation. A related read failure left the primary detail available. The local database still has no playable record. |
+| AC-07 · SEO and sitemap | Local pass, CI fail | The standalone review found 209 episode URLs and noindex on missing routes. `pnpm docker:web:smoke` built the image and failed after 30 seconds waiting for `/sitemap.xml`. The smoke starts the container without a compatible API. A direct run with the same missing dependency returned 200 for `/api/health` and 500 for `/sitemap.xml`. |
+| AC-08 · Layout | Pass | Pencil list `iDkzC` and `S0iYm0`, and detail `VkDts` and `Oh9Bv` were re-inspected. All 12 browser combinations matched the baseline content widths, card height, grid columns and zero document overflow. No uncaught browser errors. The baseline favicon 404 remains. [Fresh captures](/Users/regis/.codex/visualizations/2026/12/23/01a2a43f-30b7-7262-b837-7a4149bdb966/episode-catalog/review-captures). |
+| AC-09 · Logging | Pass locally | The adapter suite covered outcome classification, trace correlation and redaction. Live legacy responses produced distinguishable `schema_error`, `http_error` and `not_found` outcomes. |
+
+The [backend PR](https://github.com/JessicaNathany/cafedebug-backend.api/pull/89) and [migration PR](https://github.com/JessicaNathany/local-devstack/pull/42) are merged. Deployment and migration state are separate from merge status. The direct production response is the evidence for this gate. Confirm compatible list records, successful lookup by slug and a numeric 301 with a relative Location on the target before releasing the UI. The homepage and sitemap share this dependency.
+
+Required CI runs the Docker smoke in addition to the application build, tests and validation. Revisit T15 to include it. The smoke needs a compatible HTTP fixture in its container environment so it can check the real application routes without depending on the deployed service. Current review runs passed the production web build, 96 web tests, web lint and typecheck, 75 admin tests, and six Railway configuration tests.
+
+Set `NEXT_PUBLIC_SITE_URL` when building the image. The review reproduced that a runtime-only override does not change a previously built canonical, Share or sitemap origin. A rebuild with the value set produced the expected canonical and sitemap URLs. The [Railway Docker build already accepts the value as an argument](../../../infra/docker/web/Dockerfile). Documentation review also found older deployment wording that still describes the web service as fixture-backed. Update the release procedure and check the resulting artifact's URLs in the next review.
+
+## T15 follow-up
+
+Architect Guardian approved a test-only API on a dedicated Docker network. `pnpm docker:web:smoke` passed on 2026-12-23. The workflow still runs the existing production build. During the smoke, the web container reads the fixture API over HTTP. The test checks list data, canonical slug detail, a web 308 from a numeric ID, an unknown detail 404, episode sitemap entries, health and robots. The fixture has no published port. Both containers and the network were removed after the run.
+
+| Railway check | Evidence |
+| --- | --- |
+| Active backend revision | `9dc71bbd`. Public readiness returned 200. The list returned 214 records in the legacy shape without slugs. The known slug returned 404 and numeric ID 1 returned 200 without Location. |
+| Catalog backend revision | Merged `a38e0a58` remains upstream `main`. Railway marked it `SKIPPED` because the CI check suite failed. [Railway backend service](https://railway.com/project/8bbaed6f-c14a-400b-b2a6-e4c332c31ed7/service/ad7c6871-6b48-4393-bd7f-c6d0f2ce1caa). |
+| Failed backend check | Restore and dependency audit failed with `NU1903` for YamlDotNet 16.3.0 via KubernetesClient 19.0.2. The advisory lists 18.1.2 as patched. Build, fast tests and MySQL tests were skipped. The separate image publishing run passed. [Backend CI](https://github.com/JessicaNathany/cafedebug-backend.api/actions/runs/51324964390) · [Advisory](https://github.com/advisories/GHSA-r5w3-c3gf-w53h). |
+| Production schema | The live HTTP replies identify the serving API contract. Production schema cutover and verification evidence was unavailable in this review. |
+| Backoffice alignment | The active Railway web and admin revision is `6e736541` from [UI PR #32](https://github.com/JessicaNathany/cafedebug-ui/pull/32). This local review still uses the older admin mutation signatures. Integrate the catalog work with the current upstream UI so the version-aware backoffice remains compatible. |
+
+Before shipping the UI, remediate the backend dependency and pass required CI. Coordinate activation with the [guarded production migration](https://github.com/JessicaNathany/local-devstack/blob/main/database/mysql/cafedebugdb/migrations/production/README.md) and [backend rollout](https://github.com/JessicaNathany/cafedebug-backend.api/blob/main/DEPLOYMENT.md#public-episode-catalog-schema-rollout). The rollout allows historical playback gaps. Verify the active backend revision, readiness and the three public contract reads above. Then confirm both public pages, sitemap and the version-aware authenticated backoffice against that backend before reopening traffic and writers.
+
+## Backend dependency review
+
+Technical review **approved** [draft backend PR #90](https://github.com/JessicaNathany/cafedebug-backend.api/pull/90) at `c46f0bace2168351093feed4f704c2ff005bd60e` on 2026-12-23.
+
+| Check | Result |
+| --- | --- |
+| Patch and scope | Pass. The PR changes two package files. KubernetesClient 21.0.41 accepts YamlDotNet 18.1.2. A fresh strict restore and the Release dependency manifest resolve the patched package in the API and both test graphs. [Package metadata](https://www.nuget.org/packages/KubernetesClient/21.0.41) · [Advisory](https://github.com/advisories/GHSA-r5w3-c3gf-w53h). |
+| Full backend CI | Pass. The exact PR head passed restore and transitive audit, Release build, 327 fast tests and 46 MySQL integration tests, with zero failures or skips. Reporting and all artifact uploads passed. The MySQL suite covers real API startup and the health endpoint. [GitHub Actions run](https://github.com/JessicaNathany/cafedebug-backend.api/actions/runs/51466351457). |
+| Documentation | Pass. The PR records the dependency change, exact run and production hold. The existing deployment runbook applies without a contract or migration change. |
+| Production | On hold pending owner approval. PR #90 is draft and unmerged. Railway still reports `9dc71bbd` as the latest successful backend deployment. Production schema and contract verification remain open. [Railway backend](https://railway.com/project/8bbaed6f-c14a-400b-b2a6-e4c332c31ed7/service/ad7c6871-6b48-4393-bd7f-c6d0f2ce1caa). |
+
+## T15 local partial-media verification
+
+On 2026-12-24 UTC, the local browser check passed on the episode list and detail. The four-case matrix used intercepted silent audio for the playable cases.
+
+| API media fields | Verified behavior |
+| --- | --- |
+| URL and duration | Playback used the exact API value of 127 seconds even though browser metadata reported 132 seconds. Keyboard seeking to 1 second worked while paused. |
+| URL only | Playback remained available. Switching tracks cleared the prior duration, seek range and Media Session position. The duration and seek controls appeared after the audio element reported 31.25 seconds. Keyboard seeking reached the fractional 31.25-second endpoint. |
+| Duration only | The episode displayed its known duration and omitted its playback controls. Navigating to it kept the URL-only track playing. |
+| Neither | The episode omitted duration and playback controls. Navigating to it kept the URL-only track playing. |
+
+The independent JSON-LD check verified that the audio URL and duration follow their respective API fields. A duration learned from browser metadata stayed in playback state. The local real API returned 209 published records with neither media field. The API-backed list and detail routes both returned HTTP 200. Real-media validation on an authorized production-shaped restore remains pending.
+
+All 12 browser measurements matched the prior baseline across light and dark themes, list and detail, and desktop, tablet and mobile widths. The final run reported zero page exceptions. Screenshots before and after the browser supplied duration were reviewed. The review reused the previously approved Pencil references `iDkzC` and `S0iYm0` for the list, `VkDts` and `Oh9Bv` for detail, and `E53fPU` and `otKVn` for the player. The Pencil MCP transport was closed during this follow-up. [Browser evidence](/Users/regis/.codex/visualizations/2026/12/23/01a2a43f-30b7-7262-b837-7a4149bdb966/episode-catalog/t15-playback).
+
+`pnpm run ci:validation` passed both builds, lint and type checks, 99 web tests and 75 admin tests. Admin lint retained its existing warnings. `pnpm docker:web:smoke` passed on a local source snapshot without secrets.
+
+This evidence closes the local playback subtask only. The integrated UI candidate, repeat checks on an authorized restore, cutover authorization, and deployed backend and web/admin smoke checks remain open. Backend PR #90 remains draft and unmerged. The production migration and Railway deployment remain on hold.

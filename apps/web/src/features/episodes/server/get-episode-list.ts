@@ -1,15 +1,28 @@
-import { readPublicEpisodes } from "./public-episode-api";
 import type { EpisodeListQuery, EpisodeListResult } from "../types";
+import { listPublicEpisodes, type CatalogContext } from "./public-catalog";
 
-export async function getEpisodeList({ page, ...activeQuery }: EpisodeListQuery): Promise<EpisodeListResult> {
-  const pageSize = 6;
-  const result = await readPublicEpisodes({ page, ...activeQuery }, pageSize);
+export async function getEpisodeList({ page, q, category, guestId, sort }: EpisodeListQuery, context: CatalogContext): Promise<EpisodeListResult> {
+  const result = await listPublicEpisodes({
+    page,
+    pageSize: 6,
+    sortBy: "publishedAt",
+    descending: sort !== "antigos",
+    ...(q === undefined ? {} : { search: q }),
+    ...(category === undefined ? {} : { category }),
+    ...(guestId === undefined ? {} : { guestId })
+  }, context);
+
   return {
     items: result.items,
-    page: result.page,
-    pageSize,
+    page,
+    pageSize: 6,
     totalItems: result.totalCount,
     totalPages: result.pageCount,
-    activeQuery
+    activeQuery: {
+      ...(q === undefined ? {} : { q }),
+      ...(category === undefined ? {} : { category }),
+      ...(guestId === undefined ? {} : { guestId }),
+      ...(sort === undefined ? {} : { sort })
+    }
   };
 }

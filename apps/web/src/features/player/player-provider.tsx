@@ -8,27 +8,30 @@ import { usePlayer } from "./store";
 
 export function PlayerProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement>(null);
-  const { isMuted, isPlaying, pause, position, rate, setMediaDuration, setPosition, track } = usePlayer();
+  const { isMuted, isPlaying, pause, rate, seekRequest, setMediaDuration, setPosition, track } = usePlayer();
 
-  useMediaSession(audioRef);
+  useMediaSession();
 
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio || !track) {
-      return;
-    }
+    const current = usePlayer.getState();
+    if (!audio || !track || !seekRequest || current.track !== track || current.seekRequest !== seekRequest) return;
 
     const normalizedSrc = new URL(track.src, window.location.origin).toString();
     if (audio.src !== normalizedSrc) {
       audio.src = track.src;
     }
+    if (audio.currentTime !== seekRequest.position) {
+      audio.currentTime = seekRequest.position;
+    }
+  }, [seekRequest, track]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio || !track) return;
 
     audio.playbackRate = rate;
     audio.muted = isMuted;
-
-    if (Math.abs(audio.currentTime - position) > 1) {
-      audio.currentTime = position;
-    }
 
     if (!isPlaying) {
       audio.pause();
@@ -43,21 +46,22 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         }
 
         console.error("Failed to autoplay track", error);
-        pause();
+        if (usePlayer.getState().track === track) pause();
       });
     }
-  }, [isMuted, isPlaying, pause, position, rate, track]);
+  }, [isMuted, isPlaying, pause, rate, track]);
 
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio || !track) return;
+    if (!audio || !track || track.durationSeconds !== undefined) return;
 
-    const normalizedSrc = new URL(track.src, window.location.origin).href;
+    const expectedSrc = new URL(track.src, window.location.origin).href;
     const readDuration = () => {
-      if (audio.currentSrc === normalizedSrc) {
-        setMediaDuration(track.src, audio.duration);
+      if (audio.currentSrc === expectedSrc) {
+        setMediaDuration(track, audio.duration);
       }
     };
+
     readDuration();
     audio.addEventListener("durationchange", readDuration);
     return () => audio.removeEventListener("durationchange", readDuration);
@@ -69,8 +73,16 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    const handleTimeUpdate = () => setPosition(audio.currentTime);
-    const handleEnded = () => pause();
+    const isCurrentSource = () => {
+      const { track: activeTrack } = usePlayer.getState();
+      return activeTrack && audio.currentSrc === new URL(activeTrack.src, window.location.origin).href;
+    };
+    const handleTimeUpdate = () => {
+      if (isCurrentSource()) setPosition(audio.currentTime);
+    };
+    const handleEnded = () => {
+      if (isCurrentSource()) pause();
+    };
 
     audio.addEventListener("timeupdate", handleTimeUpdate);
     audio.addEventListener("ended", handleEnded);

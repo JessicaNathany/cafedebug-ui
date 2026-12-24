@@ -6,13 +6,16 @@ type PlayerState = {
   track: Track | null;
   isPlaying: boolean;
   isMuted: boolean;
+  mediaDuration: number | undefined;
   position: number;
   rate: number;
+  seekRequest: { position: number } | undefined;
   load: (track: Track) => void;
   toggle: () => void;
   play: () => void;
   pause: () => void;
-  setMediaDuration: (src: string, durationSeconds: number) => void;
+  seek: (position: number) => void;
+  setMediaDuration: (track: Track, durationSeconds: number) => void;
   setPosition: (position: number) => void;
   setRate: (rate: number) => void;
   toggleMuted: () => void;
@@ -22,25 +25,23 @@ export const usePlayer = create<PlayerState>((set) => ({
   track: null,
   isPlaying: false,
   isMuted: false,
+  mediaDuration: undefined,
   position: 0,
   rate: 1,
-  load: (track) => set({ track, isPlaying: true, position: 0 }),
+  seekRequest: undefined,
+  load: (track) => set({ track, isPlaying: true, position: 0, mediaDuration: undefined, seekRequest: { position: 0 } }),
   toggle: () => set((state) => ({ isPlaying: !state.isPlaying })),
   play: () => set({ isPlaying: true }),
   pause: () => set({ isPlaying: false }),
-  setMediaDuration: (src, durationSeconds) => {
-    if (!Number.isFinite(durationSeconds) || durationSeconds <= 0) return;
+  seek: (position) => set((state) => state.track ? { position, seekRequest: { position } } : state),
+  setMediaDuration: (track, durationSeconds) => set((state) => {
+    if (state.track !== track || track.durationSeconds !== undefined) return state;
 
-    set((state) => {
-      const { track, position } = state;
-      if (!track || track.src !== src || track.durationSeconds === durationSeconds) return state;
-
-      return {
-        track: { ...track, durationSeconds },
-        position: Math.min(position, durationSeconds)
-      };
-    });
-  },
+    const mediaDuration = Number.isFinite(durationSeconds) && durationSeconds > 0
+      ? durationSeconds
+      : undefined;
+    return state.mediaDuration === mediaDuration ? state : { mediaDuration };
+  }),
   setPosition: (position) => set({ position }),
   setRate: (rate) => set({ rate }),
   toggleMuted: () => set((state) => ({ isMuted: !state.isMuted }))

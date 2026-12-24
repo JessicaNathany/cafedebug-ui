@@ -5,12 +5,22 @@ set -euo pipefail
 image_tag="${WEB_IMAGE_TAG:-cafedebug/web:ci}"
 host_port="${WEB_SMOKE_PORT:-3100}"
 container_name="cafedebug-web-smoke-$$"
+api_container_name="${container_name}-api"
+network_name="${container_name}-network"
 base_url="http://127.0.0.1:${host_port}"
 public_url="https://web-ci.example.invalid"
+project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
+first_slug="catalogo-teste-1"
 temp_dir="$(mktemp -d)"
 
 cleanup() {
-  docker rm --force "$container_name" >/dev/null 2>&1 || true
+  local exit_status=$?
+  if [[ "$exit_status" != 0 ]]; then
+    docker logs "$container_name" >&2 || true
+    docker logs "$api_container_name" >&2 || true
+  fi
+  docker rm --force "$container_name" "$api_container_name" >/dev/null 2>&1 || true
+  docker network rm "$network_name" >/dev/null 2>&1 || true
   rm -rf "$temp_dir"
 }
 trap cleanup EXIT
@@ -18,26 +28,27 @@ trap cleanup EXIT
 request() {
   local path="$1"
   local label="$2"
-
+  local expected_status="${3:-200}"
+  local status
   response_headers="$temp_dir/${label}.headers"
   response_body="$temp_dir/${label}.body"
 
   for attempt in $(seq 1 30); do
-    if curl --fail --silent --dump-header "$response_headers" \
-      --output "$response_body" "${base_url}${path}"; then
+    if status="$(curl --silent --connect-timeout 1 --max-time 5 \
+      --dump-header "$response_headers" --output "$response_body" \
+      --write-out '%{http_code}' "${base_url}${path}")" && [[ "$status" == "$expected_status" ]]; then
       return 0
     fi
-
     sleep 1
   done
 
-  printf 'Website container did not serve %s within 30 seconds.\n' "$path" >&2
+  printf 'Website container did not return %s for %s (last status %s).\n' \
+    "$expected_status" "$path" "$status" >&2
   return 1
 }
 
 assert_no_store() {
   local headers_file="$1"
-
   if ! grep -Eiq '^cache-control:[[:space:]]*no-store([,[:space:]]|$)' "$headers_file"; then
     printf 'Expected Cache-Control: no-store in %s.\n' "$headers_file" >&2
     return 1
@@ -45,63 +56,75 @@ assert_no_store() {
 }
 
 docker build \
-  --file infra/docker/web/Dockerfile \
+  --file "$project_root/infra/docker/web/Dockerfile" \
   --target production \
   --build-arg "NEXT_PUBLIC_SITE_URL=${public_url}" \
   --tag "$image_tag" \
-  .
+  "$project_root"
+
+docker network create "$network_name" >/dev/null
+
+# Use the Node runtime in the shipping image to run a test-only API.
+docker run \
+  --detach \
+  --rm \
+  --name "$api_container_name" \
+  --network "$network_name" \
+  --network-alias episode-api \
+  --mount "type=bind,src=${project_root}/infra/scripts/episode-catalog-smoke-api.mjs,dst=/smoke-api/server.mjs,readonly" \
+  --mount "type=bind,src=${project_root}/apps/web/tests/fixtures/episode-catalog/catalog-fixture.mjs,dst=/smoke-api/catalog-fixture.mjs,readonly" \
+  --entrypoint node \
+  "$image_tag" /smoke-api/server.mjs >/dev/null
 
 docker run \
   --detach \
   --rm \
   --name "$container_name" \
-  --env WEB_API_BASE_URL=http://127.0.0.1:5105 \
+  --network "$network_name" \
+  --env WEB_API_BASE_URL=http://episode-api:8080 \
   --publish "127.0.0.1:${host_port}:3000" \
   "$image_tag" >/dev/null
-
-# The sitemap and episode list read the catalog inside the disposable container.
-docker exec --detach "$container_name" node -e '
-  const episode = {
-    slug: "smoke-test", number: 1, title: "Smoke test", shortDescription: "Local fixture",
-    publishedAt: "2026-01-01", audioUrl: null, durationSeconds: null,
-    imageUrl: "https://web-ci.example.invalid/cover.jpg",
-    category: { key: "backend", name: "Backend" }, guests: []
-  };
-  const cloudEpisode = {
-    ...episode, slug: "smoke-cloud", title: "Cloud filter fixture",
-    category: { key: "computacao-em-nuvem-2", name: "Computação em Nuvem" }
-  };
-  require("node:http").createServer((request, response) => {
-    const url = new URL(request.url, "http://127.0.0.1");
-    if (url.pathname !== "/api/v1/public/episodes") {
-      response.writeHead(404).end();
-      return;
-    }
-    response.setHeader("Content-Type", "application/json");
-    const category = url.searchParams.get("category");
-    const items = [episode, cloudEpisode].filter((item) => category === null || item.category.key === category);
-    response.end(JSON.stringify({ items, page: 1, pageCount: items.length === 0 ? 0 : 1, totalCount: items.length }));
-  }).listen(5105, "127.0.0.1");
-'
 
 request '/api/health' 'health'
 grep -Fq '"status":"ok"' "$response_body"
 assert_no_store "$response_headers"
 
-request '/sitemap.xml' 'sitemap'
-grep -Fq "<loc>${public_url}</loc>" "$response_body"
-grep -Fq "<loc>${public_url}/episodes</loc>" "$response_body"
-grep -Fq "<loc>${public_url}/episodes/smoke-test</loc>" "$response_body"
-grep -Fq "<loc>${public_url}/about</loc>" "$response_body"
-
-request '/episodes' 'episodes'
+request '/episodes' 'episode-list'
+grep -Fq "href=\"/episodes/${first_slug}\"" "$response_body"
+grep -Fq '13 episódios para maratonar' "$response_body"
 grep -Fq 'href="/episodes?categoria=computacao-em-nuvem-2"' "$response_body"
+grep -Fq 'href="/episodes?guestId=31"' "$response_body"
+
 request '/episodes?categoria=computacao-em-nuvem-2' 'filtered-episodes'
-grep -Fq 'Cloud filter fixture' "$response_body"
-if grep -Fq '/episodes/smoke-test' "$response_body"; then
+grep -Fq 'Observabilidade' "$response_body"
+if grep -Fq "/episodes/${first_slug}" "$response_body"; then
   printf 'Category filter returned an episode from a different category.\n' >&2
   exit 1
 fi
+
+request '/episodes?guestId=31' 'guest-episodes'
+grep -Fq "href=\"/episodes/${first_slug}\"" "$response_body"
+grep -Fq 'Limpar filtro de convidado' "$response_body"
+if grep -Fq '/episodes/catalogo-teste-2' "$response_body"; then
+  printf 'Guest filter returned an episode without the selected credit.\n' >&2
+  exit 1
+fi
+
+request "/episodes/${first_slug}" 'episode-detail'
+grep -Fq "<link rel=\"canonical\" href=\"${public_url}/episodes/${first_slug}\"" "$response_body"
+grep -Fq 'Notas sobre entrevistas técnicas.' "$response_body"
+
+request '/episodes/1' 'episode-legacy-redirect' 308
+grep -Eiq "^location:[[:space:]]*/episodes/${first_slug}[[:space:]]*$" "$response_headers"
+
+request '/episodes/catalogo-teste-ausente' 'episode-not-found' 404
+
+request '/sitemap.xml' 'sitemap'
+grep -Fq "<loc>${public_url}</loc>" "$response_body"
+grep -Fq "<loc>${public_url}/episodes</loc>" "$response_body"
+grep -Fq "<loc>${public_url}/about</loc>" "$response_body"
+grep -Fq "<loc>${public_url}/episodes/${first_slug}</loc>" "$response_body"
+grep -Fq "<loc>${public_url}/episodes/catalogo-teste-13</loc>" "$response_body"
 
 request '/robots.txt' 'robots'
 grep -Fq "Sitemap: ${public_url}/sitemap.xml" "$response_body"

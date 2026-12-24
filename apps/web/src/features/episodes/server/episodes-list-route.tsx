@@ -1,31 +1,33 @@
 import type { Metadata } from "next";
+import { unstable_cache } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 
 import { env } from "@/lib/env";
 
 import { EpisodesListPage } from "../components/episodes-list-page";
 import { buildEpisodesUrl, parseEpisodeListQuery } from "../episode-list-query";
-import { episodeCollectionJsonLd } from "../structured-data";
+import { episodeCollectionJsonLd, serializeJsonLd } from "../structured-data";
 import type { EpisodeListSearchParams } from "../episode-list-query";
 import { getEpisodeList } from "./get-episode-list";
+import { createCatalogContext, logCatalogRejection } from "./catalog-telemetry";
 import { listEpisodeCategories } from "./list-episode-categories";
 
-function hasTransientQuery(searchParams: EpisodeListSearchParams) {
-  const parsed = parseEpisodeListQuery(searchParams);
-  return parsed.status === "valid" && (parsed.query.q !== undefined || parsed.query.category !== undefined || parsed.query.sort !== undefined || parsed.query.guestId !== undefined);
-}
+const getEpisodeCategories = unstable_cache(listEpisodeCategories, ["public-episode-category-filters"], { revalidate: 60 });
 
 export async function getEpisodesListMetadata(searchParams: EpisodeListSearchParams): Promise<Metadata> {
   const parsed = parseEpisodeListQuery(searchParams);
-  const isTransientQuery = hasTransientQuery(searchParams);
-  const canonical = parsed.status === "valid" && !isTransientQuery ? buildEpisodesUrl({ page: parsed.query.page }) : "/episodes";
-  const pageTitle = parsed.status === "valid" && parsed.query.page > 1 ? `Episódios — Página ${parsed.query.page}` : "Episódios";
+  if (parsed.status === "not-found") return { robots: { index: false } };
+
+  const { q, category, guestId, sort, page } = parsed.query;
+  const isTransientQuery = q !== undefined || category !== undefined || guestId !== undefined || sort !== undefined;
+  const canonical = isTransientQuery ? "/episodes" : buildEpisodesUrl({ page });
+  const pageTitle = page > 1 ? `Episódios — Página ${page}` : "Episódios";
 
   return {
     title: pageTitle,
     description: "Explore os episódios do Café Debug sobre carreira, tecnologia e a comunidade de desenvolvimento.",
     alternates: { canonical },
-    robots: isTransientQuery ? { index: false, follow: true } : { index: true, follow: true },
+    ...(isTransientQuery ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       type: "website",
       title: "Episódios do Café Debug",
@@ -39,7 +41,9 @@ export async function getEpisodesListMetadata(searchParams: EpisodeListSearchPar
 export async function EpisodesListRoute({ searchParams }: { searchParams: EpisodeListSearchParams }) {
   const parsed = parseEpisodeListQuery(searchParams);
 
+  const context = createCatalogContext("list");
   if (parsed.status === "not-found") {
+    logCatalogRejection(context, parsed.reason);
     notFound();
   }
 
@@ -47,24 +51,26 @@ export async function EpisodesListRoute({ searchParams }: { searchParams: Episod
     redirect(buildEpisodesUrl(parsed.query));
   }
 
-  const categories = await listEpisodeCategories();
+  const categories = await getEpisodeCategories();
   if (parsed.query.category !== undefined && !categories.some(({ key }) => key === parsed.query.category)) {
+    logCatalogRejection(context, "unknown-category");
     notFound();
   }
 
-  const result = await getEpisodeList(parsed.query);
+  const result = await getEpisodeList(parsed.query, context);
   if (result.totalItems > 0 && result.page > result.totalPages) {
+    logCatalogRejection(context, "page-out-of-range");
     notFound();
   }
 
-  const jsonLd = result.page === 1 && result.activeQuery.q === undefined && result.activeQuery.category === undefined && result.activeQuery.sort === undefined && result.activeQuery.guestId === undefined
+  const jsonLd = result.items.length > 0 && result.page === 1 && Object.keys(result.activeQuery).length === 0
     ? episodeCollectionJsonLd(result.items, env.NEXT_PUBLIC_SITE_URL)
     : null;
 
   return (
     <>
       <EpisodesListPage categories={categories} result={result} />
-      {jsonLd ? <script dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} type="application/ld+json" /> : null}
+      {jsonLd ? <script dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} type="application/ld+json" /> : null}
     </>
   );
 }

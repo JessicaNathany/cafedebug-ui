@@ -196,6 +196,16 @@ Use essa divisão como limite de API padrão entre apps frontend:
 
 Para o catálogo de endpoints atual, veja `.specs/admin/backend-openspec-api.json`.
 
+## Catálogo público de episódios
+
+As rotas `/episodes` e `/episodes/[slug]` consultam a API pública no servidor. Configure `WEB_API_BASE_URL` para uma instância com suporte a paginação, slugs e créditos de convidados. Use `NEXT_PUBLIC_SITE_URL` como a origem pública dos links canônicos.
+
+Ao sincronizar o Swagger, atualize as operações públicas de episódios e seus schemas em `.specs/admin/backend-openspec-api.json`. Execute `pnpm --filter @cafedebug/api-client run generate` e revise o diff do cliente gerado.
+
+Acompanhe o volume, a taxa de falhas e o p95 de `durationMs` por operação usando `episode_catalog.read`. Use `traceId` para correlacionar a leitura e suas chamadas à API. Investigue falhas de conteúdo relacionado separadamente. Durante o rollout, valide o contrato no ambiente de destino antes de publicar a UI. Se for preciso reverter, restaure a versão anterior compatível da UI.
+
+Consulte a [especificação e validação do catálogo](.specs/web/episode-catalog-api/spec.md).
+
 ## SEO e Analytics
 
 Para o site público:

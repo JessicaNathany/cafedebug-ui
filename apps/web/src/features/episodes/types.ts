@@ -45,7 +45,7 @@ export function getEpisodeCategoryLabel(category: string): string {
   return episodeCategories.find((item) => item.key === category)?.label ?? category;
 }
 
-export type EpisodeGuest = {
+type LegacyEpisodeGuest = {
   id: number;
   name: string;
   profilePhotoUrl: string | null;
@@ -70,8 +70,38 @@ export type Episode = {
   plays: string;
   audioUrl: string | null;
   artworkUrl: string;
-  guests: EpisodeGuest[];
+  guests: LegacyEpisodeGuest[];
   showNotesHtml: string;
+};
+
+export type EpisodeGuest = {
+  id: number;
+  name: string;
+  profilePhotoUrl?: string;
+  jobTitle?: string;
+  company?: string;
+  shortDescription?: string;
+  linkedInUrl?: string;
+  gitHubUrl?: string;
+};
+
+export type EpisodeSummary = {
+  slug: string;
+  number: number;
+  title: string;
+  publishedAt: string;
+  dateLabel: string;
+  summary?: string;
+  artworkUrl?: string;
+  category?: string;
+  categoryKey?: string;
+  guests: readonly EpisodeGuest[];
+  audioUrl?: string;
+  durationSeconds?: number;
+};
+
+export type PublicEpisodeDetail = EpisodeSummary & {
+  showNotesHtml?: string;
 };
 
 export type EpisodeChapter = {
@@ -123,7 +153,7 @@ export type EpisodeListQuery = EpisodeListActiveQuery & {
 export type EpisodeListUrlInput = Partial<EpisodeListQuery>;
 
 export type EpisodeListResult = {
-  items: Episode[];
+  items: EpisodeSummary[];
   totalItems: number;
   totalPages: number;
   page: number;

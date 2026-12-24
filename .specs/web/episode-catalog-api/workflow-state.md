@@ -1,0 +1,46 @@
+# Episode catalog API workflow
+
+| Field | Value |
+| --- | --- |
+| Change class | Non-trivial public web integration with shared API client and visual regression checks |
+| Current phase | T15 local playback validation · 2026-12-24 UTC |
+| Status | Owner approved the backend dependency fix and the local media check passed. T15 stays open. Production cutover is `on hold` pending explicit approval. PR #90 stays draft and unmerged. |
+| Owner | Architect Guardian |
+| Selected skills | `spec`, `draft-tech-spec`, Pencil (`pen-dev`), `playwright` for discovery. `web-design-reviewer`, `webapp-testing` and `documentation-writer` for delivery. |
+| Execution plan | [tasks.md](tasks.md) |
+
+## Discovery decisions
+
+- The user approved building the specification with preserved layouts, optional content, real API validation and observability. Release remains a separate step.
+- The [implemented mock pages](../episode-list-and-detail/spec.md) establish the interface. The [design](design.md) records the UI and backend revisions, Pencil frames, Orval compatibility findings and proposed data policies.
+- The web contact workflow record supplies the format. This checkout lacks a separate workflow template, registry and `.github/WORKFLOW.md`. Governance follows `AGENTS.md`, `.specs/README.md`, the agent definitions and repository skills.
+
+## Handoff record
+
+| Phase | Owner | Output | Risks and decision |
+| --- | --- | --- | --- |
+| Discovery | Architect Guardian | Public route, client and backend review | Approved for specification. The existing mock specification alone cannot authorize integration. |
+| Specification | Spec Writer | [spec.md](spec.md), [design.md](design.md), [tasks.md](tasks.md), this record | Approved by Architect Guardian. Reconcile versioned admin calls before regeneration. Validate the deployed contract, category mapping and media origins before release. |
+| Baseline | Architect Guardian | [validation.md](validation.md) | Recorded the mock pages, focused backend tests and isolated Orval run. Preserve the measured page widths. |
+| Planning | Master Planner | [tasks.md](tasks.md), T01–T16 | Approved. At implementation, Architect Guardian limited the contract refresh to public episodes to preserve the admin contract on this branch. |
+| Implementation | Frontend Blacksmith | Shared OpenAPI and Orval client, episodes server and UI, active homepage compatibility, sitemap and telemetry | T01–T10 complete. Episode document loads wait before headers flush. Pending feedback remains available during link navigation. |
+| Validation | The Debugger | [Real and controlled evidence](validation.md), web test fixtures, route and adapter tests | T11–T14 passed. Local route and controlled playback checks contributed to T15. Real media was unavailable locally. |
+| Documentation and architecture review | Documentation Monk, Architect Guardian | README, this spec package and validation evidence | T16 complete. Ready for review. Release depends on the compatible backend contract at the target. |
+| Release review | Architect Guardian, with Pipeline Sentinel and Documentation Monk findings | [Review evidence](validation.md#release-review) | The debugger subagent stopped before reporting. Architect Guardian completed the route and browser validation. Both pages and layout passed against the compatible local API. The configured production API and required production image smoke failed. |
+| T15 follow-up | Architect Guardian | [Docker smoke](../../../infra/scripts/smoke-web-production-image.sh), [test API](../../../infra/scripts/episode-catalog-smoke-api.mjs) and [release evidence](validation.md#t15-follow-up) | Approved the test-only API and verified the required smoke passes. Production remains on the legacy API after the catalog revision failed required backend CI. |
+| T15 backend dependency review | The Debugger, Pipeline Sentinel and Documentation Monk | [Backend PR #90](https://github.com/JessicaNathany/cafedebug-backend.api/pull/90) at `c46f0ba`, [hosted CI](https://github.com/JessicaNathany/cafedebug-backend.api/actions/runs/51466351457) and [review evidence](validation.md#backend-dependency-review) | `approved` for the dependency fix. The PR remains draft and unmerged. Production migration and deployment remain on hold. |
+| T15 cutover preparation | Release coordinator | [Production rollout plan](production-rollout-plan.md) | Owner approved the fix. Pinned synthetic migration checks passed. At this handoff the production-shaped restore, integrated UI candidate, partial-media behavior decision and cutover authorization were open. |
+| T15 local playback validation · 2026-12-24 UTC | The Debugger and Documentation Monk | [Local partial-media evidence](validation.md#t15-local-partial-media-verification) | The local four-case playback check passed. T15 remains open for the integrated UI candidate, production-shaped restore and real-media checks, cutover authorization, and deployed backend and web/admin verification. PR #90 stays draft and unmerged. |
+
+## Acceptance traceability
+
+| Criteria | Work | Required evidence | Execution |
+| --- | --- | --- | --- |
+| AC-01 | T01–T03, T06–T09 | Generated diff, type checks, backend smoke and admin regression | Passed |
+| AC-02, AC-03 | T04, T06–T08 | T11–T12 query, state and failure checks | Passed |
+| AC-04, AC-05, AC-06 | T03–T05, T07–T09 | T11–T13 navigation, guest, omission and player checks | Passed |
+| AC-07 | T05, T10 | T12 HTML, sitemap and structured data checks | Passed |
+| AC-08 | T01, T13 | Paired visual and accessibility evidence | Passed |
+| AC-09 | T06, T14 | Redacted event and metric assertions | Passed |
+
+The execution table describes the compatible local environment. T15 covers the required Docker smoke, the approved dependency fix and the local nullable-media check. Use the [rollout plan](production-rollout-plan.md) to collect the remaining evidence for a separate production cutover decision.

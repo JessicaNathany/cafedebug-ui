@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-import type { Episode } from "../types";
+import type { EpisodeSummary } from "../types";
 import { EpisodeCard } from "./episode-card";
 
 type EpisodeRelatedProps = {
-  episodes: Episode[];
+  episodes: readonly EpisodeSummary[];
 };
 
 export function EpisodeRelated({ episodes }: EpisodeRelatedProps) {

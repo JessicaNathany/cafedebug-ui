@@ -1,29 +1,27 @@
 "use client";
 
 import { clampPosition, formatDuration } from "./player-controls";
-import type { Track } from "./types";
 
 type PlayerProgressProps = {
   className?: string;
+  durationSeconds: number;
   onPositionChange: (position: number) => void;
   position: number;
-  track: Track;
+  title: string;
 };
 
-export function PlayerProgress({ className, onPositionChange, position, track }: PlayerProgressProps) {
-  if (track.durationSeconds === null) return <span aria-hidden className="flex-1" />;
-
-  const currentPosition = clampPosition(position, track);
-  const accessibleLabel = `Progresso de ${track.title}: ${formatDuration(currentPosition)} de ${formatDuration(track.durationSeconds)}`;
+export function PlayerProgress({ className, durationSeconds, onPositionChange, position, title }: PlayerProgressProps) {
+  const currentPosition = clampPosition(position, durationSeconds);
+  const accessibleLabel = `Progresso de ${title}: ${formatDuration(currentPosition)} de ${formatDuration(durationSeconds)}`;
 
   return (
     <input
       aria-label={accessibleLabel}
       className={className}
-      max={track.durationSeconds}
+      max={durationSeconds}
       min={0}
       onChange={(event) => onPositionChange(Number(event.currentTarget.value))}
-      step={1}
+      step={Number.isInteger(durationSeconds) ? 1 : "any"}
       type="range"
       value={currentPosition}
     />

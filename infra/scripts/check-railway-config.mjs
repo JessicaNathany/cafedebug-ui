@@ -23,6 +23,7 @@ for (const resource of definition.resources) {
 }
 const web = definition.resources.find((resource) => resource.name === "web");
 const admin = definition.resources.find((resource) => resource.name === "admin");
+assert.ok(web.build.watchPatterns.includes("/packages/api-client/**"));
 assert.deepEqual(Object.keys(web.variables).sort(), ["NEXT_PUBLIC_SITE_URL", "WEB_API_BASE_URL"]);
 assert.equal(web.variables.NEXT_PUBLIC_SITE_URL.value, "https://${{RAILWAY_PUBLIC_DOMAIN}}");
 assert.equal(web.variables.WEB_API_BASE_URL.value, "https://cafedebug-backendapi-production.up.railway.app");

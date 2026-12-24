@@ -1,17 +1,43 @@
 import type { Track } from "@/features/player/types";
 
-import type { Episode } from "./types";
+import type { Episode, EpisodeSummary } from "./types";
 
-export function episodeToTrack(episode: Episode): Track | null {
-  if (!episode.audioUrl) return null;
+export function toEpisodeSummary(episode: Episode | EpisodeSummary): EpisodeSummary {
+  if (!("durationMinutes" in episode)) return episode;
 
   return {
-    id: episode.slug,
     slug: episode.slug,
+    number: episode.number,
     title: episode.title,
-    artist: episode.guests.map((guest) => guest.name).join(", ") || "CaféDebug",
+    publishedAt: episode.publishedAt,
+    dateLabel: episode.dateLabel,
+    summary: episode.summary,
     artworkUrl: episode.artworkUrl,
-    src: episode.audioUrl,
-    durationSeconds: episode.durationMinutes === null ? null : Math.round(episode.durationMinutes * 60)
+    category: episode.category,
+    categoryKey: episode.categoryKey,
+    ...(episode.audioUrl ? { audioUrl: episode.audioUrl } : {}),
+    ...(episode.durationMinutes !== null ? { durationSeconds: episode.durationMinutes * 60 } : {}),
+    guests: episode.guests.map(({ id, name, profilePhotoUrl, jobTitle, company }) => ({
+      id,
+      name,
+      ...(profilePhotoUrl ? { profilePhotoUrl } : {}),
+      ...(jobTitle ? { jobTitle } : {}),
+      ...(company ? { company } : {})
+    }))
+  };
+}
+
+export function episodeToTrack(episode: Episode | EpisodeSummary): Track | null {
+  const { slug, title, guests, artworkUrl, audioUrl, durationSeconds } = toEpisodeSummary(episode);
+  if (!audioUrl) return null;
+
+  return {
+    id: slug,
+    slug,
+    title,
+    ...(guests.length ? { artist: guests.map(({ name }) => name).join(", ") } : {}),
+    ...(artworkUrl ? { artworkUrl } : {}),
+    src: audioUrl,
+    ...(durationSeconds !== undefined ? { durationSeconds } : {})
   };
 }

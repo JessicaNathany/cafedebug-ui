@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { EpisodeNavigationStatus } from "./episode-navigation-status";
+
 import { buildEpisodesUrl } from "../episode-list-query";
 import { getVisiblePageItems } from "../episode-pagination-items";
 import type { EpisodeListResult } from "../types";
@@ -32,6 +34,7 @@ export function EpisodePagination({ activeQuery, page, totalPages }: EpisodePagi
       {page > 1 ? (
         <Link aria-label="Página anterior" className={navigationControlClass} href={pageHref({ activeQuery, page: page - 1 })}>
           Previous
+          <EpisodeNavigationStatus />
         </Link>
       ) : (
         <span aria-disabled="true" aria-label="Página anterior indisponível" className={disabledNavigationControlClass}>
@@ -58,12 +61,14 @@ export function EpisodePagination({ activeQuery, page, totalPages }: EpisodePagi
             key={pageNumber}
           >
             {pageNumber}
+            <EpisodeNavigationStatus />
           </Link>
         );
       })}
       {page < totalPages ? (
         <Link aria-label="Próxima página" className={navigationControlClass} href={pageHref({ activeQuery, page: page + 1 })}>
           Next
+          <EpisodeNavigationStatus />
         </Link>
       ) : (
         <span aria-disabled="true" aria-label="Próxima página indisponível" className={disabledNavigationControlClass}>

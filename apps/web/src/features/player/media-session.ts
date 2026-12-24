@@ -9,66 +9,46 @@ type MediaSessionWithPositionState = MediaSession & {
   setPositionState?: (state?: MediaPositionState) => void;
 };
 
-export function useMediaSession(audioRef: React.RefObject<HTMLAudioElement | null>) {
-  const { track, isPlaying, pause, play, setPosition } = usePlayer();
+export function useMediaSession() {
+  const { track, isPlaying, mediaDuration, pause, play, position, rate } = usePlayer();
+  const durationSeconds = track?.durationSeconds ?? mediaDuration;
 
   useEffect(() => {
     if (!("mediaSession" in navigator) || !track) {
       return;
     }
 
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: track.title,
-      artist: track.artist,
-      artwork: [{ src: track.artworkUrl, sizes: "512x512", type: "image/svg+xml" }]
-    });
+    if (typeof MediaMetadata === "function") {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: track.title,
+        ...(track.artist ? { artist: track.artist } : {}),
+        ...(track.artworkUrl ? { artwork: [{ src: track.artworkUrl }] } : {})
+      });
+    }
 
     navigator.mediaSession.setActionHandler("play", () => play());
     navigator.mediaSession.setActionHandler("pause", () => pause());
-    navigator.mediaSession.setActionHandler("seekbackward", () => {
-      const audio = audioRef.current;
-      if (!audio) {
-        return;
-      }
-
-      const next = clampPosition(audio.currentTime - 15, track);
-      setPosition(next);
-      audio.currentTime = next;
-    });
-    navigator.mediaSession.setActionHandler("seekforward", () => {
-      const audio = audioRef.current;
-      if (!audio) {
-        return;
-      }
-
-      const next = clampPosition(audio.currentTime + 30, track);
-      setPosition(next);
-      audio.currentTime = next;
-    });
-  }, [audioRef, pause, play, setPosition, track]);
+    const seekBy = (seconds: number) => {
+      const player = usePlayer.getState();
+      if (player.track !== track || durationSeconds === undefined) return;
+      player.seek(clampPosition(player.position + seconds, durationSeconds));
+    };
+    navigator.mediaSession.setActionHandler("seekbackward", durationSeconds === undefined ? null : () => seekBy(-15));
+    navigator.mediaSession.setActionHandler("seekforward", durationSeconds === undefined ? null : () => seekBy(30));
+  }, [durationSeconds, pause, play, track]);
 
   useEffect(() => {
-    if (!("mediaSession" in navigator)) {
+    if (!("mediaSession" in navigator) || !track) {
       return;
     }
 
     navigator.mediaSession.playbackState = isPlaying ? "playing" : "paused";
 
-    const audio = audioRef.current;
-    if (!audio) {
-      return;
-    }
-
     const mediaSession = navigator.mediaSession as MediaSessionWithPositionState;
-    const duration = track?.durationSeconds;
-    if (!duration) {
-      mediaSession.setPositionState?.();
-      return;
-    }
-    mediaSession.setPositionState?.({
-      duration,
-      playbackRate: audio.playbackRate || 1,
-      position: Math.min(audio.currentTime || 0, duration)
+    mediaSession.setPositionState?.(durationSeconds === undefined ? undefined : {
+      duration: durationSeconds,
+      playbackRate: rate,
+      position: clampPosition(position, durationSeconds)
     });
-  }, [audioRef, isPlaying, track?.durationSeconds]);
+  }, [durationSeconds, isPlaying, position, rate, track]);
 }

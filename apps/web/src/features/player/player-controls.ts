@@ -6,8 +6,7 @@ export function isSameTrack(active: Track | null, requested: Track): boolean {
   return active?.id === requested.id && active.src === requested.src;
 }
 
-export function formatDuration(seconds: number | null) {
-  if (seconds === null) return "–:––";
+export function formatDuration(seconds: number) {
   const normalizedSeconds = Math.max(0, Math.floor(seconds));
   const hours = Math.floor(normalizedSeconds / 3600);
   const minutes = Math.floor((normalizedSeconds % 3600) / 60);
@@ -20,8 +19,8 @@ export function formatDuration(seconds: number | null) {
   return `${minutes}:${String(rest).padStart(2, "0")}`;
 }
 
-export function clampPosition(position: number, track: Track) {
-  return Math.min(track.durationSeconds ?? Infinity, Math.max(0, position));
+export function clampPosition(position: number, durationSeconds?: number) {
+  return Math.min(durationSeconds ?? Infinity, Math.max(0, position));
 }
 
 export function getNextPlaybackRate(rate: number) {

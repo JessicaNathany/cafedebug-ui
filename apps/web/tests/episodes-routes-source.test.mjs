@@ -102,41 +102,25 @@ test("episode detail owns a recovery boundary distinct from the catalogue error 
   const source = readSource("src/app/(beta)/episodes/[slug]/error.tsx");
 
   assert.match(source, /Não foi possível carregar este episódio/);
-  assert.match(source, /onClick=\{reset\}/);
+  assert.match(source, /useEpisodeRetry\(reset\)/);
+  assert.match(source, /onClick=\{retry\}/);
+  assert.match(readSource("src/features/episodes/hooks/use-episode-retry.ts"), /router\.refresh\(\)/);
   assert.match(source, /href="\/episodes"/);
 });
 
-test("episode detail composes P10 regions and P12 controls through the feature seam", () => {
-  const detailPageSource = readSource("src/features/episodes/components/episode-detail-page.tsx");
-  const detailRouteSource = readSource("src/features/episodes/server/episode-detail-route.tsx");
-  const detailServiceSource = readSource("src/features/episodes/services/episode-catalog.service.ts");
-  const heroActionsSource = readSource("src/features/episodes/components/episode-hero-actions.tsx");
-  const guestCardSource = readSource("src/features/episodes/components/episode-guest-card.tsx");
-  const commentsSource = readSource("src/features/episodes/components/episode-comments.tsx");
-  const commentTypesSource = readSource("src/features/episodes/types.ts");
-  const playerSource = readSource("src/features/player/full-player.tsx");
-  const loadingSource = readSource("src/app/(beta)/episodes/[slug]/loading.tsx");
+test("episode detail delegates catalog reads and renders only data-backed regions", () => {
+  const page = readSource("src/features/episodes/components/episode-detail-page.tsx");
+  const route = readSource("src/features/episodes/server/episode-detail-route.tsx");
+  const detail = readSource("src/features/episodes/server/get-episode.ts");
+  const navigationStatus = readSource("src/features/episodes/components/episode-navigation-status.tsx");
 
-  assert.match(detailPageSource, /EpisodeChapters/);
-  assert.match(detailPageSource, /EpisodeGuestCard/);
-  assert.match(detailPageSource, /EpisodeResources/);
-  assert.match(detailPageSource, /EpisodeComments/);
-  assert.match(detailRouteSource, /getEpisodeDetail\(slug\)/);
-  assert.match(detailServiceSource, /getDetailBySlug/);
-  assert.doesNotMatch(detailRouteSource, /fetch\(/);
-  assert.match(playerSource, /TOCANDO AGORA/);
-  assert.match(playerSource, /Voltar 15s/);
-  assert.match(playerSource, /Avançar 15s/);
-  assert.match(playerSource, /href="#capitulos"/);
-  assert.match(playerSource, /Capítulos/);
-  assert.match(heroActionsSource, /border border-border bg-card/);
-  assert.match(guestCardSource, /href=\{guest\.linkedInUrl\}/);
-  assert.match(guestCardSource, /href=\{guest\.gitHubUrl\}/);
-  assert.match(commentsSource, /Heart/);
-  assert.match(commentsSource, /Reply/);
-  assert.match(commentsSource, /aria-pressed=\{isLiked\}/);
-  assert.match(commentsSource, /replyToComment/);
-  assert.match(commentTypesSource, /likes: number/);
-  assert.match(loadingSource, /h-103/);
-  assert.match(loadingSource, /lg:grid-cols-\[minmax\(0,1fr\)_360px\]/);
+  assert.match(page, /EpisodeGuestCard/);
+  assert.doesNotMatch(page, /EpisodeChapters|EpisodeResources|EpisodeComments/);
+  assert.match(route, /getEpisodeDetail\(slug\)/);
+  assert.match(route, /listPublicEpisodes/);
+  assert.match(detail, /cache\(async/);
+  assert.match(detail, /getPublicEpisode/);
+  assert.doesNotMatch(route + detail, /fetch\(|mockEpisodeCatalog/);
+  assert.match(navigationStatus, /useLinkStatus/);
+  assert.match(navigationStatus, /role="status"/);
 });

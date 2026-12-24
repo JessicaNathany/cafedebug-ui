@@ -1,11 +1,15 @@
-import type { Episode } from "../types";
-import { readPublicEpisodes } from "./public-episode-api";
+import type { EpisodeSummary } from "../types";
+import { createCatalogContext, listPublicEpisodes, type CatalogContext } from "./public-catalog";
 
-export async function listEpisodes(revalidate?: number): Promise<Episode[]> {
-  const first = await readPublicEpisodes({ page: 1 }, 50, revalidate);
-  const items = [...first.items];
+export async function listEpisodes(context: CatalogContext = createCatalogContext("home")): Promise<EpisodeSummary[]> {
+  const params = { page: 1, pageSize: 50, sortBy: "publishedAt", descending: true };
+  const first = await listPublicEpisodes(params, context);
+  const items = new Map(first.items.map((episode) => [episode.slug, episode]));
   for (let page = 2; page <= first.pageCount; page++) {
-    items.push(...(await readPublicEpisodes({ page }, 50, revalidate)).items);
+    const result = await listPublicEpisodes({ ...params, page }, context);
+    for (const episode of result.items) {
+      if (!items.has(episode.slug)) items.set(episode.slug, episode);
+    }
   }
-  return items;
+  return [...items.values()];
 }

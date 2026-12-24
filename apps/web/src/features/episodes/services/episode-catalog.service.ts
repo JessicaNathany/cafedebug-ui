@@ -7,8 +7,10 @@ import type { Episode, EpisodeDetail, EpisodeListActiveQuery, EpisodeListQuery, 
 
 export const EPISODE_LIST_PAGE_SIZE = 6 as const;
 
+type MockEpisodeListResult = Omit<EpisodeListResult, "items"> & { items: Episode[] };
+
 export type EpisodeCatalog = {
-  list(query: EpisodeListQuery): Promise<EpisodeListResult>;
+  list(query: EpisodeListQuery): Promise<MockEpisodeListResult>;
   listAll(): Promise<Episode[]>;
   getDetailBySlug(slug: string): Promise<EpisodeDetail | null>;
   getBySlug(slug: string): Promise<Episode | null>;
@@ -32,7 +34,7 @@ function matchesSearch(episode: Episode, query: string): boolean {
   const fields = [
     episode.title,
     episode.summary,
-    ...episode.guests.map((guest) => guest.name),
+    ...episode.guests.map(({ name }) => name),
     episode.category,
     episode.categoryKey,
     getEpisodeCategoryLabel(episode.categoryKey)
@@ -49,19 +51,20 @@ export function createMockEpisodeCatalog(options: MockEpisodeCatalogOptions = {}
   }
 
   return {
-    async list(query: EpisodeListQuery): Promise<EpisodeListResult> {
+    async list(query: EpisodeListQuery): Promise<MockEpisodeListResult> {
       const parsedQuery = episodeListQuerySchema.parse(query);
       const episodes = orderEpisodes(await listAll(), parsedQuery.sort);
       const filteredEpisodes = episodes.filter((episode) => {
         const matchesCategory = parsedQuery.category === undefined || episode.categoryKey === parsedQuery.category;
         const matchesQuery = parsedQuery.q === undefined || matchesSearch(episode, parsedQuery.q);
-        const matchesGuest = parsedQuery.guestId === undefined || episode.guests.some((guest) => guest.id === parsedQuery.guestId);
+        const matchesGuest = parsedQuery.guestId === undefined || episode.guests.some(({ id }) => id === parsedQuery.guestId);
         return matchesCategory && matchesQuery && matchesGuest;
       });
       const totalItems = filteredEpisodes.length;
       const totalPages = Math.ceil(totalItems / EPISODE_LIST_PAGE_SIZE);
       const start = (parsedQuery.page - 1) * EPISODE_LIST_PAGE_SIZE;
       const activeQuery: EpisodeListActiveQuery = {};
+      if (parsedQuery.guestId !== undefined) activeQuery.guestId = parsedQuery.guestId;
       if (parsedQuery.q !== undefined) {
         activeQuery.q = parsedQuery.q;
       }
@@ -71,8 +74,7 @@ export function createMockEpisodeCatalog(options: MockEpisodeCatalogOptions = {}
       if (parsedQuery.sort !== undefined) {
         activeQuery.sort = parsedQuery.sort;
       }
-      if (parsedQuery.guestId !== undefined) activeQuery.guestId = parsedQuery.guestId;
-      const result: EpisodeListResult = {
+      const result: MockEpisodeListResult = {
         items: filteredEpisodes.slice(start, start + EPISODE_LIST_PAGE_SIZE),
         totalItems,
         totalPages,
@@ -81,7 +83,7 @@ export function createMockEpisodeCatalog(options: MockEpisodeCatalogOptions = {}
         activeQuery
       };
 
-      return episodeListResultSchema.parse(result) as EpisodeListResult;
+      return episodeListResultSchema.parse(result) as MockEpisodeListResult;
     },
     listAll,
     async getBySlug(slug: string): Promise<Episode | null> {
