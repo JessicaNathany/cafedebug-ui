@@ -231,3 +231,13 @@ On 2026-12-24 UTC the optimized UI ran at `http://127.0.0.1:3115` from `67f0a59e
 The Debugger approved the pinned UI. `pnpm run ci:validation` passed both builds, lint, typechecks, 107 web tests and 129 admin tests. Admin lint reported six existing warnings. The production web Docker smoke passed with image `b746511a9671`.
 
 Hosted CI and live Omny audio decoding remain pending. The local browser checks used the workspace AAC fixture. The backend pin remains `902b5a0`, and PR #90 remains draft and unmerged. Production migration and Railway rollout remain on hold.
+
+## T15 Episode 210 live delivery recheck
+
+On 2026-12-24 UTC, the preview on port 3115 used UI `67f0a59` and healthy local API `902b5a0`. The API returned Episode 210 and its stored Omny URL. Omny returned the matching published clip and an estimated duration of 2514.516 seconds.
+
+- Live HEAD requests followed redirects from `pscrb.fm` through `prefix-v4.pscrb.fm` and `traffic.omny.fm` to `ozenfm.mc.tritondigital.com`. The endpoint returned HTTP 200, `Content-Type: audio/mpeg` and `Accept-Ranges: bytes`. A HEAD request with `Range: bytes=0-0` returned HTTP 206 and `Content-Range: bytes 0-0/40268605`. Both probes retrieved headers only.
+- Chromium at 1440 and 320 px selected the exact URL returned by the live clip metadata on Play. Before Play it made zero media requests and kept transport controls disabled. The browser test redirected the selected request to the workspace AAC fixture and verified the transition to browser duration and seeking while paused.
+- Actual Omny playback at the [Episode 210 preview](http://127.0.0.1:3115/episodes/ep-210-produto-alem-das-features-o-que-todo-dev-precisa-entender-com-erika-oliveira) awaits a listener-started check. Confirm that audio is audible, the clock advances, and pause and seek respond. Live decoding and hosted release validation remain open.
+
+PR #90 readback confirmed draft, open and unmerged at `c46f0ba`. The production migration and Railway rollout remain on hold.
