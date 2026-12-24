@@ -197,3 +197,20 @@ On 2026-12-24 UTC, the optimized UI ran at `http://127.0.0.1:3115` from `05c966e
 Chromium sent no remote media request before Play. The test intercepted each selected request and served the existing local AAC fixture, which decoded to 4331.776 seconds. Omny metadata returned published clips for all three episodes. Separate HEAD requests followed the live redirects to HTTP 200 with `Content-Type: audio/mpeg` and `Accept-Ranges: bytes`. Episodes 210 and 208 started at `pscrb.fm` and reached `ozenfm.mc.tritondigital.com`. Episode 1 started at `prfx.byspotify.com` and reached `omny-us.pdn.tritondigital.com`. All three chains passed through `traffic.omny.fm`. Actual browser playback of the live Omny audio remains open.
 
 The Debugger approved the local architecture and confirmed PR #90 remains open, draft and unmerged at `c46f0ba`. Hosted CI, live audio playback and production acceptance remain open. Production migration and Railway rollout remain on hold.
+
+## T15 player review fixes
+
+On 2026-12-24 UTC the optimized UI ran at `http://127.0.0.1:3117` from `8069ae1f1cbd2eeb24d3eacb2150a724c3c84f10` against the ready local Release API `902b5a0` at `https://localhost:7213`.
+
+| Check | Local evidence |
+| --- | --- |
+| Playback status and retry | Chromium exercised ready, loading, playing, paused and error states on Episode 208. The initial load issued no media request. After Play, loading feedback stayed visible until playback started and Pause became available. A controlled audio failure exposed an accessible retry. |
+| Control order and paused seeking | Mute appeared next to playback speed. Keyboard at 1440 px in dark mode and touch at 390 px in light mode preserved the paused state when seeking Episode 208. |
+| Direct audio | The isolated fixture at `http://127.0.0.1:3118` preserved pause when seeking before Play. Play started from 15 seconds, subsequent seeks during playback kept the audio playing, and the player used the exact 127-second API duration. |
+| Native events and recovery | A late failure from a cancelled request had no effect and the next Play recovered. A native pause during buffering correctly entered the paused state. The Debugger independently verified midstream failure and retry, isolation from a stale failure after replacing the track, and one `episode_player.playback_failed` diagnostic for the checked failure. |
+| Detail layout | Eight comparisons against `5bdecee` (runtime `05c966e`) at 1440, 820, 390 and 320 px in light and dark themes matched the title, player panel and show-notes geometry. The idle player panel measured 180 px at desktop and tablet widths and 206 px at mobile widths. No horizontal overflow occurred. |
+| Homepage and catalog | The featured Episode 210, recent Episode 208 and catalog Episode 1 again selected their live Omny clip URLs. Chromium redirected media requests to the existing local AAC fixture and verified playback in the same player across navigation. |
+
+`pnpm run ci:validation` passed both builds, lint, typechecks, 107 web tests and 129 admin tests. Admin lint reported six existing warnings. The first run encountered an intermittent async window teardown in the admin guest-list test. The standalone rerun and the final full gate passed. The production web Docker smoke passed with image `6ab1bb9e2e48` built from the final runtime pin.
+
+The Debugger approved the pinned player code. Hosted CI and live Omny audio decoding remain pending. Backend PR #90 was verified open, draft and unmerged at `c46f0ba`. Production migration and Railway rollout remain on hold.
