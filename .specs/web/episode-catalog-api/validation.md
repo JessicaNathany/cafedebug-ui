@@ -298,3 +298,11 @@ On 2026-12-26 UTC the optimized local web build at `faa01e2` used the local Rele
 | Episode list at 390 px | Tapping Play on Episode 210 started the persistent player on the list. Pause held at 2.043 seconds and the progress bar matched the browser position. Resume advanced from that position. Opening detail preserved the same audio element and playback continued. |
 
 Both local playback checks passed with no browser media errors. Hosted candidate checks and production acceptance remain open. PR #90 was verified open, draft and unmerged at `c46f0ba`. Production migration and Railway rollout remain on hold.
+
+## T15 featured guest profile
+
+On 2026-12-26 UTC, UI `d0ea1cc` with the local API at `902b5a0` showed “com Reginaldo” and “Developer · Builders” on the Episode 210 homepage card in Chromium at 390 and 1440 pixels. The avatar fallback and the existing cover, title and Play controls remained usable inside the card.
+
+An isolated local API check verified both fields, each field independently, both missing, a mismatched guest ID, a 503, no guest and multiple guests. A single credited guest triggered one additional read on the homepage trace. With no guest or multiple guests the homepage used the list response alone. A 503 kept the name visible and logged a degraded `featured_guest` event on the same trace.
+
+Local CI passed both builds, lint, typechecks, 107 web tests and 129 admin tests. The production web image smoke passed at `88d24981ff12`. Live Omny detail and list playback also passed again on this UI pin.

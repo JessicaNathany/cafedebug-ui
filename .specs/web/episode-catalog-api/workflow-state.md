@@ -3,8 +3,8 @@
 | Field | Value |
 | --- | --- |
 | Change class | Non-trivial public web integration with shared API client and visual regression checks |
-| Current phase | T15 live Omny playback verified locally on homepage, detail and list · 2026-12-26 UTC |
-| Status | UI `faa01e2` passed local gates with backend `902b5a0`. Chromium decoded live Omny audio for Episode 210 on detail and list. The listener previously confirmed homepage playback resumed at `0:13` on UI `b57869d`. T15 stays open for hosted validation and production acceptance. Production migration and Railway rollout are on hold. PR #90 remains draft and unmerged. |
+| Current phase | T15 featured guest profile and playback verified locally · 2026-12-26 UTC |
+| Status | UI `d0ea1cc` passed local gates with backend `902b5a0`. The featured guest shows the available job title and company. Chromium decoded live Omny audio for Episode 210 on detail and list. The listener previously confirmed homepage playback resumed at `0:13` on UI `b57869d`. T15 stays open for hosted validation and production acceptance. Production migration and Railway rollout are on hold. PR #90 remains draft and unmerged. |
 | Owner | Architect Guardian |
 | Selected skills | `spec`, `draft-tech-spec`, Pencil (`pen-dev`), `playwright` for discovery. `web-design-reviewer`, `webapp-testing` and `documentation-writer` for delivery. |
 | Execution plan | [tasks.md](tasks.md) |
@@ -41,6 +41,7 @@
 | T15 featured synchronization handoff · 2026-12-24 UTC | Architect Guardian, The Debugger and Documentation Monk | UI `b57869d`, backend `902b5a0` and [featured synchronization evidence](validation.md#t15-featured-player-synchronization) | The Debugger approved the pin after Fast Refresh recovery and optimized playback checks with the local AAC fixture. Local CI, visual comparisons and Docker smoke passed. Live homepage synchronization on the pin, live detail and list playback, hosted CI and cutover approval remain pending. |
 | T15 live homepage pause and resume · 2026-12-26 UTC | Architect Guardian | UI `b57869d` and [live homepage evidence](validation.md#episode-210-live-pause-and-resume-on-the-homepage) | Assisted check passed. Browser captures confirmed pause synchronization and the listener confirmed the resume point. Detail, list, hosted CI and cutover approval remain open. |
 | T15 live Omny playback on detail and list · 2026-12-26 UTC | Architect Guardian | UI `faa01e2`, backend `902b5a0` and [live detail and list evidence](validation.md#t15-live-omny-playback-on-detail-and-list) | Local browser playback passed on both routes. Hosted CI and cutover approval remain open. |
+| T15 featured guest profile · 2026-12-26 UTC | Architect Guardian | UI `d0ea1cc`, backend `902b5a0` and [featured guest evidence](validation.md#t15-featured-guest-profile) | The existing homepage card showed the job title and company from the public detail API. Optional reads, local gates and live detail and list playback passed. |
 
 ## Acceptance traceability
 
