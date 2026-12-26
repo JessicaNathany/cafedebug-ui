@@ -18,27 +18,40 @@ export function HeroPlayer({ episode: entry }: HeroPlayerProps) {
   const episode = toEpisodeSummary(entry);
   const track = episodeToTrack(episode);
   const isLegacy = "durationMinutes" in entry;
+  const episodeHref = `/episodes/${episode.slug}`;
   const guestNames = episode.guests.map(({ name }) => name).join(", ");
   const featuredGuest = episode.guests[0];
   const guestRole = episode.guests.length === 1 && featuredGuest
     ? [featuredGuest.jobTitle, featuredGuest.company].filter(Boolean).join(" · ")
     : undefined;
+  const artwork = episode.artworkUrl ? (
+    <Image
+      alt={`Capa do episódio ${episode.number}: ${episode.title}`}
+      className="object-cover"
+      fill
+      priority
+      sizes="(max-width: 1023px) 100vw, 520px"
+      src={episode.artworkUrl}
+    />
+  ) : null;
 
   return (
     <article aria-label="Player do episódio em destaque" className="w-full max-w-130 justify-self-center overflow-hidden rounded-[var(--radius-m)] border border-border bg-card text-card-foreground shadow-card lg:min-h-[559px]">
       <div className="relative h-60 overflow-hidden">
-        {episode.artworkUrl ? <Image
-          alt={`Capa do episódio ${episode.number}: ${episode.title}`}
-          className="object-cover"
-          fill
-          priority
-          sizes="(max-width: 1023px) 100vw, 520px"
-          src={episode.artworkUrl}
-        /> : null}
-        {episode.category ? <span className="absolute left-5 top-5 rounded-pill bg-background/80 px-3 py-1.5 font-primary text-[11px] font-semibold tracking-[1px] text-primary">
+        {artwork && !isLegacy ? (
+          <Link
+            aria-label={`Abrir episódio ${episode.number}: ${episode.title}`}
+            className="absolute inset-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+            href={episodeHref}
+          >
+            {artwork}
+            <EpisodeNavigationStatus />
+          </Link>
+        ) : artwork}
+        {episode.category ? <span className="pointer-events-none absolute left-5 top-5 rounded-pill bg-background/80 px-3 py-1.5 font-primary text-[11px] font-semibold tracking-[1px] text-primary">
           {episode.category}
         </span> : null}
-        <span className="absolute right-5 top-5 inline-flex items-center gap-1.5 rounded-pill bg-background/80 px-3 py-1.5 font-primary text-[11px] font-semibold tracking-[1px] text-foreground">
+        <span className="pointer-events-none absolute right-5 top-5 inline-flex items-center gap-1.5 rounded-pill bg-background/80 px-3 py-1.5 font-primary text-[11px] font-semibold tracking-[1px] text-foreground">
           <span aria-hidden className="size-2 rounded-pill bg-primary" />
           NOVO
         </span>
@@ -52,7 +65,7 @@ export function HeroPlayer({ episode: entry }: HeroPlayerProps) {
         </div>
         <h2 className="text-[21px] font-semibold leading-[1.3] text-foreground">
           {isLegacy ? episode.title : (
-            <Link className="hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" href={`/episodes/${episode.slug}`}>
+            <Link className="hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" href={episodeHref}>
               {episode.title}
               <EpisodeNavigationStatus />
             </Link>
