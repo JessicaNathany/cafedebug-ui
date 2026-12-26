@@ -61,9 +61,16 @@ function mountList(t, fetch, cachedSecondPage) {
     list = useGuestList();
     return null;
   }
-  t.after(() => {
-    act(() => root.unmount());
-    client.clear();
+  // Flush TanStack Query's scheduled observer notifications.
+  const flushNotifications = () =>
+    new Promise((resolve) => setTimeout(resolve, 0));
+  t.after(async () => {
+    await act(async () => {
+      root.unmount();
+      client.clear();
+      // React reads window when a queued notification fires, so drain them first.
+      await flushNotifications();
+    });
     delete globalThis.window;
     delete globalThis.IS_REACT_ACT_ENVIRONMENT;
   });
@@ -79,9 +86,11 @@ function mountList(t, fetch, cachedSecondPage) {
     },
     async settle() {
       await act(async () => {
-        await t.waitFor(() => !client.isFetching());
-        // Flush TanStack Query's scheduled observer notifications.
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        // waitFor retries only while the callback throws; a false return passes.
+        await t.waitFor(() => assert.equal(client.isFetching(), 0), {
+          interval: 1,
+        });
+        await flushNotifications();
       });
     },
   };
