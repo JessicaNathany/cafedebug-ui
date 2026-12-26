@@ -281,3 +281,9 @@ The assisted homepage check passed. Hosted CI and live playback on episode detai
 On 2026-12-26 UTC, UI `4211d5e` linked the featured episode title to its canonical detail route. Chromium on desktop and mobile opened Episode 210 by keyboard and touch from both the development and optimized builds, with zero media requests during navigation before Play. After pausing a local audio fixture on the homepage, opening the title kept the same audio element paused at the same position on detail. The Play control remained on the homepage when activated.
 
 `pnpm run ci:validation` passed both builds, lint, typechecks, 107 web tests and 129 admin tests. The production web Docker smoke passed with image `5f76ecccf2c7`.
+
+### Featured cover opens episode detail
+
+On 2026-12-26 UTC, UI `faa01e2` linked the featured cover to the same canonical detail as the title. Chromium opened Episode 210 by desktop click, mobile tap and keyboard in both local builds. The card, artwork, title and Play control kept their dimensions and relative positions at 1440 and 390 pixels. Opening the cover before Play issued zero media requests. Play started a local audio fixture on the homepage. After pause, opening the cover preserved the same paused audio element and its exact position.
+
+`pnpm run ci:validation` passed both builds, lint, typechecks, 107 web tests and 129 admin tests. The production web Docker smoke passed with image `85b217d714d2`.
