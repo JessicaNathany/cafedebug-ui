@@ -324,4 +324,24 @@ On 2026-12-26 UTC, the first hosted CI run for backend candidate `902b5a0f414c29
 
 Build & Test passed NuGet restore and audit, the Release build, 327 fast tests, and 46 MySQL integration tests. Both suites reported zero failures and zero skips. The run generated its CI summary and uploaded all three reports. [Test results](https://github.com/RegisBarros/cafedebug-backend.api/actions/runs/52012234998/artifacts/17937350944) · [Coverage results](https://github.com/RegisBarros/cafedebug-backend.api/actions/runs/52012234998/artifacts/17937127539) · [Code-quality results](https://github.com/RegisBarros/cafedebug-backend.api/actions/runs/52012234998/artifacts/17936639840)
 
-The hosted backend CI check is complete. Upstream PR #90 remains open, draft and unmerged at `c46f0ba`. Its recorded CI covers the YamlDotNet fix at that revision. Separate approval of the combined backend candidate, hosted validation against the real catalog API and playback, target database evidence, production acceptance and cutover approval remain open. The production migration and Railway rollout remain on hold. [Backend PR #90](https://github.com/JessicaNathany/cafedebug-backend.api/pull/90) · [Upstream dependency-fix CI](https://github.com/JessicaNathany/cafedebug-backend.api/actions/runs/51466351457)
+The hosted backend CI check is complete. Upstream PR #90 remains open, draft and unmerged at `c46f0ba`. Its recorded CI covers the YamlDotNet fix at that revision. At this handoff, separate approval of the combined backend candidate, hosted validation against the real catalog API and playback, target database evidence, production acceptance and cutover approval were open. The production migration and Railway rollout remain on hold. [Backend PR #90](https://github.com/JessicaNathany/cafedebug-backend.api/pull/90) · [Upstream dependency-fix CI](https://github.com/JessicaNathany/cafedebug-backend.api/actions/runs/51466351457)
+
+## T15 hosted integrated catalog and playback
+
+On 2026-12-26 UTC, the passing GitHub Actions run checked out UI `d0ea1cc817a11a93c229f816eac1c9b891339245` at tree `168e270aa6171d8bc0bd89375c40d400fda19178` and backend `902b5a0f414c29baadf3d7436e384b95acaf7718` at tree `088ad0aa3e494699584f932bf939f719a8587632`. The harness ran from fork branch `validation/t15-hosted-catalog` at `b9d05ad1c03cab3c4fd049774b1e7f0749303b7e`. The optimized UI and .NET Release API ran on loopback inside an ephemeral GitHub-hosted Ubuntu runner with disposable MySQL 8.0.46. The test catalog contained public Episode 210 metadata and one active test banner. The environment had no permanent staging URL. [Passing run](https://github.com/RegisBarros/cafedebug-ui/actions/runs/52013488061)
+
+The API reported Healthy readiness and returned HTTP 200 for the list and canonical detail with the same Episode 210 slug and stored Omny URL. The homepage showed the guest job title and company. Legacy API and web routes returned HTTP 301 and 308 respectively.
+
+Chromium decoded the live Omny MP3 clip `090d5e43-b2ad-467f-a17a-b4af015a88b1` on all three pages. The CDN returned HTTP 206 with `audio/mpeg`. Evidence recorded 37,198 decoded bytes and a browser duration of 2514.546939 seconds. All pages made zero media requests before Play.
+
+| Page | Browser check |
+| --- | --- |
+| Home, 1440 px | Started the clip, paused at about 2.05 seconds, and resumed from that position. |
+| List, 390 px | Started the clip, paused at about 2.05 seconds, and resumed. Opening detail kept the same audio element and playback continued. |
+| Detail, 1440 px | Started the clip and paused at 2.043 seconds. Seeking 15 seconds ahead kept playback paused at 17.043 seconds. Resume advanced from that position. |
+
+Runner teardown passed. The artifact contains candidate and playback evidence plus sanitized catalog telemetry with expected success and redirect outcomes. It contains no media recordings or production data. [Sanitized evidence](https://github.com/RegisBarros/cafedebug-ui/actions/runs/52013488061/artifacts/17937811884)
+
+The earlier run timed out waiting for the homepage Play control because its test catalog lacked an active banner. The passing rerun added a test-only banner and kept the same application commits. [Earlier run](https://github.com/RegisBarros/cafedebug-ui/actions/runs/52013167073)
+
+The hosted integration check is complete. Separate approval of the combined backend revision, target backup and recovery evidence, workload timings, the reviewed per-episode guest and media dataset, cutover approval, and production acceptance remain open. PR #90 was verified open, draft and unmerged at `c46f0ba` after the run. The production migration and Railway rollout remain on hold. [Backend PR #90](https://github.com/JessicaNathany/cafedebug-backend.api/pull/90)
