@@ -247,3 +247,19 @@ PR #90 readback confirmed draft, open and unmerged at `c46f0ba`. The production 
 The listener used the development homepage on port 3000. Browser inspection matched the loaded source to the published Omny clip for Episode 210. The native audio reported a played range from 0 to 2.771784 seconds, a duration of 2514.546939 seconds and no media error. The audio was paused at inspection. This confirms live decoding on the homepage after a listener action.
 
 The featured timer showed `0:00` and its progress bar and the persistent player were absent at that inspection. A fresh isolated Chromium test with the workspace AAC fixture kept the featured position, progress slider and persistent player visible after pause on both the development homepage and the pin on port 3115. The live observation confirms playback. Visual synchronization in that live session and the separate detail and episode-list checks remain open.
+
+## T15 featured player synchronization
+
+On 2026-12-24 UTC the optimized preview at `http://127.0.0.1:3115` ran UI `b57869d043975ae197d4e4b24d420ebe0f16cad9` against the local Release API `902b5a0` at `https://localhost:7213`.
+
+| Check | Local evidence |
+| --- | --- |
+| Fast Refresh reproduction | On baseline UI `67f0a59`, the isolated development browser kept the same paused native audio element at 1.41689 seconds when Fast Refresh replaced the player store. The featured slider and persistent player disappeared as the shared state reset. |
+| Fast Refresh recovery | A document-scoped development store now survives refresh. The provider synchronizes native time on pause and applies each seek once per mounted audio element. With the fix, the featured slider and native position matched at 1.343442 seconds after a store refresh and 1.346632 seconds after a provider refresh. The persistent player stayed visible, and playback resumed from the featured Play control after the store refresh. |
+| Before Play | Episode 210 showed a stationary progress bar at `0:00` with an estimate of `41:54`, disabled skip controls and centered Play. Chromium verified keyboard at 1440 px and touch at 390 and 320 px. It made zero media requests before Play. |
+| Pause, seek and resume | The optimized browser selected the live Omny clip metadata and played the workspace AAC fixture through an intercepted request. The featured slider matched native time at about 2.3 seconds on pause. Seeking preserved pause and the listener could resume from the new position. The detail controls before Play passed their regression check. |
+| Layout | Twelve comparisons across the homepage and episode list at 1440, 820 and 390 px in both themes passed. The featured card kept its mobile height, and the 320 px check showed no horizontal overflow. The review inspected Pencil nodes `RXOIr` and `XEbWn`. |
+
+The Debugger approved the exact UI pin. `pnpm run ci:validation` passed both builds, lint, typechecks, 107 web tests and 129 admin tests. Admin lint reported six existing warnings. The production web Docker smoke passed with image `03c9d586d0e6`.
+
+The earlier listener-started observation remains evidence of live Omny decoding on the development homepage. Repeat listener-started synchronization on this exact homepage pin, the live detail and episode-list checks, and hosted CI remain pending. Backend PR #90 readback confirmed draft, open and unmerged at `c46f0ba`. Production migration and Railway rollout remain on hold.
