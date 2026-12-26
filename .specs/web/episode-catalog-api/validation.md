@@ -287,3 +287,14 @@ On 2026-12-26 UTC, UI `4211d5e` linked the featured episode title to its canonic
 On 2026-12-26 UTC, UI `faa01e2` linked the featured cover to the same canonical detail as the title. Chromium opened Episode 210 by desktop click, mobile tap and keyboard in both local builds. The card, artwork, title and Play control kept their dimensions and relative positions at 1440 and 390 pixels. Opening the cover before Play issued zero media requests. Play started a local audio fixture on the homepage. After pause, opening the cover preserved the same paused audio element and its exact position.
 
 `pnpm run ci:validation` passed both builds, lint, typechecks, 107 web tests and 129 admin tests. The production web Docker smoke passed with image `85b217d714d2`.
+
+## T15 live Omny playback on detail and list
+
+On 2026-12-26 UTC the optimized local web build at `faa01e2` used the local Release API at `902b5a0`. Fresh Chromium sessions opened Episode 210 from the public catalog on each route. Both waited for Play before requesting any media and decoded the matching Omny clip `090d5e43-b2ad-467f-a17a-b4af015a88b1` directly from the live MP3 response. The CDN returned HTTP 206 with `Content-Type: audio/mpeg`. Chromium reported 37,198 decoded audio bytes by 2.01 seconds on each route and a browser duration of 2514.546939 seconds (`41:54`).
+
+| Surface | Browser evidence |
+| --- | --- |
+| Episode detail at 1440 px | Pressing Enter on Play started the audio. The progress control was disabled before Play and used the measured duration after playback started. Pause held at 2.043 seconds. Advancing 15 seconds while paused moved to 17.043 seconds and kept the player paused. Resume advanced from that new position. |
+| Episode list at 390 px | Tapping Play on Episode 210 started the persistent player on the list. Pause held at 2.043 seconds and the progress bar matched the browser position. Resume advanced from that position. Opening detail preserved the same audio element and playback continued. |
+
+Both local playback checks passed with no browser media errors. Hosted candidate checks and production acceptance remain open. PR #90 was verified open, draft and unmerged at `c46f0ba`. Production migration and Railway rollout remain on hold.
