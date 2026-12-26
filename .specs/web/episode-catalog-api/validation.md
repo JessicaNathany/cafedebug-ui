@@ -306,3 +306,14 @@ On 2026-12-26 UTC, UI `d0ea1cc` with the local API at `902b5a0` showed “com Re
 An isolated local API check verified both fields, each field independently, both missing, a mismatched guest ID, a 503, no guest and multiple guests. A single credited guest triggered one additional read on the homepage trace. With no guest or multiple guests the homepage used the list response alone. A 503 kept the name visible and logged a degraded `featured_guest` event on the same trace.
 
 Local CI passed both builds, lint, typechecks, 107 web tests and 129 admin tests. The production web image smoke passed at `88d24981ff12`. Live Omny detail and list playback also passed again on this UI pin.
+
+## T15 hosted UI validation
+
+On 2026-12-26 UTC, the fork-only draft PR ran Validation Gates for UI candidate `d0ea1cc817a11a93c229f816eac1c9b891339245`. Actions checked out the synthetic PR commit `3a5c3815953a90451195964b32bdd3e6bf294c33`. Its Git tree `168e270aa6171d8bc0bd89375c40d400fda19178` matched the candidate's Git tree. [Fork draft PR](https://github.com/RegisBarros/cafedebug-ui/pull/8)
+
+| Attempt | Result |
+| --- | --- |
+| 1 | The 129 admin tests passed their assertions, then the test runner marked the guest-list test file failed. An asynchronous callback ran after test teardown in `apps/admin/tests/guest-list.test.mjs:127` and raised `ReferenceError: window is not defined`. The candidate's admin tree and dependencies match its parent. [First attempt](https://github.com/RegisBarros/cafedebug-ui/actions/runs/52010927213/attempts/1) |
+| 2 | Passed on the same Git tree. Workflow lint, six static Railway checks, both builds, 107 web tests, 129 admin tests, lint, type checks, the web production-image smoke with an isolated HTTP fixture, and the admin production-image build all passed. [Passing attempt](https://github.com/RegisBarros/cafedebug-ui/actions/runs/52010927213/attempts/2) |
+
+The hosted UI check is complete. Hosted CI for backend candidate `902b5a0`, hosted validation against the real catalog API and playback, target backup and recovery evidence, workload timings, and episode-specific media and guest evidence remain open. Backend PR #90 was verified open, draft and unmerged at `c46f0ba`, the revision with passing CI for the dependency fix. The production migration and Railway rollout remain on hold pending a separate cutover decision. [Backend PR #90](https://github.com/JessicaNathany/cafedebug-backend.api/pull/90) · [Backend fix CI](https://github.com/JessicaNathany/cafedebug-backend.api/actions/runs/51466351457)
