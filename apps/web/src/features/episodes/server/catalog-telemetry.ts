@@ -9,10 +9,12 @@ const routes = {
   related: "/episodes/[slug]",
   omny: "/episodes/[slug]",
   home: "/",
+  featured_guest: "/",
   sitemap: "/sitemap.xml"
 } as const;
 
 export type CatalogOperation = keyof typeof routes;
+export const optionalCatalogOperations: ReadonlySet<CatalogOperation> = new Set(["related", "omny", "featured_guest"]);
 type CatalogRejection = "invalid-identifier" | "invalid-page" | "invalid-guest" | "unknown-category" | "unknown-sort" | "page-out-of-range";
 
 export type CatalogFailure = "timeout" | "network_error" | "http_error" | "decode_error" | "schema_error" | "cancelled";
@@ -57,7 +59,7 @@ type CatalogRead = {
 
 export function logCatalogRead(context: CatalogContext, read: CatalogRead) {
   const failed = !["ok", "empty", "redirect", "not_found", "cancelled"].includes(read.outcome);
-  const degraded = (context.operation === "related" || context.operation === "omny") && failed;
+  const degraded = optionalCatalogOperations.has(context.operation) && failed;
   const level = degraded || read.outcome === "cancelled" ? "warn" : failed ? "error" : "info";
   const event = JSON.stringify({
     event: "episode_catalog.read",

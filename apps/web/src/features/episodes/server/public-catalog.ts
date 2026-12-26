@@ -13,6 +13,7 @@ import type { EpisodeSummary, PublicEpisodeDetail } from "../types";
 import {
   logCatalogRead,
   logCatalogRejection,
+  optionalCatalogOperations,
   traceparentForRead,
   type CatalogContext,
   type CatalogFailure
@@ -47,7 +48,7 @@ export async function readCatalog<T>(
 ): Promise<T> {
   if (context.signal?.aborted) throw new CatalogReadError("cancelled");
 
-  const optional = context.operation === "related" || context.operation === "omny";
+  const optional = optionalCatalogOperations.has(context.operation);
   const deadline = AbortSignal.timeout(optional ? 2_000 : 5_000);
   const signal = context.signal ? AbortSignal.any([context.signal, deadline]) : deadline;
   const options: RequestInit = {
