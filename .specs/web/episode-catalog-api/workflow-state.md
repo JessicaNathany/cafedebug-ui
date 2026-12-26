@@ -4,7 +4,7 @@
 | --- | --- |
 | Change class | Non-trivial public web integration with shared API client and visual regression checks |
 | Current phase | T15 live homepage pause and resume verified locally · 2026-12-26 UTC |
-| Status | UI `b57869d` passed the local gates with backend `902b5a0`. The listener confirmed live Episode 210 playback resumed at `0:13` on the pinned homepage, and the browser confirmed the paused position matched both sliders. T15 stays open for live detail and list playback, hosted validation and production acceptance. Production migration and Railway rollout are on hold. PR #90 remains draft and unmerged. |
+| Status | UI `4211d5e` passed the local gates with backend `902b5a0` and links the featured title to episode detail. The listener confirmed live Episode 210 playback resumed at `0:13` on UI `b57869d`, and the browser confirmed the paused position matched both sliders. T15 stays open for live detail and list playback, hosted validation and production acceptance. Production migration and Railway rollout are on hold. PR #90 remains draft and unmerged. |
 | Owner | Architect Guardian |
 | Selected skills | `spec`, `draft-tech-spec`, Pencil (`pen-dev`), `playwright` for discovery. `web-design-reviewer`, `webapp-testing` and `documentation-writer` for delivery. |
 | Execution plan | [tasks.md](tasks.md) |

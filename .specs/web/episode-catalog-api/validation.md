@@ -275,3 +275,9 @@ On 2026-12-26 UTC the listener tested the optimized homepage on port 3115 with U
 | Later paused position | The browser showed one paused audio element at 2038.682778 seconds (`33:58`). The featured and persistent sliders both matched it. The native played ranges were disjoint, so this capture verifies the later paused state. The immediate resume position comes from the listener’s confirmation. |
 
 The assisted homepage check passed. Hosted CI and live playback on episode detail and list remain open. PR #90 was open, draft and unmerged at `c46f0ba`. Production migration and Railway rollout remain on hold.
+
+### Featured title opens episode detail
+
+On 2026-12-26 UTC, UI `4211d5e` linked the featured episode title to its canonical detail route. Chromium on desktop and mobile opened Episode 210 by keyboard and touch from both the development and optimized builds, with zero media requests during navigation before Play. After pausing a local audio fixture on the homepage, opening the title kept the same audio element paused at the same position on detail. The Play control remained on the homepage when activated.
+
+`pnpm run ci:validation` passed both builds, lint, typechecks, 107 web tests and 129 admin tests. The production web Docker smoke passed with image `5f76ecccf2c7`.
