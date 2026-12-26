@@ -345,3 +345,29 @@ Runner teardown passed. The artifact contains candidate and playback evidence pl
 The earlier run timed out waiting for the homepage Play control because its test catalog lacked an active banner. The passing rerun added a test-only banner and kept the same application commits. [Earlier run](https://github.com/RegisBarros/cafedebug-ui/actions/runs/52013167073)
 
 The hosted integration check is complete. Separate approval of the combined backend revision, target backup and recovery evidence, workload timings, the reviewed per-episode guest and media dataset, cutover approval, and production acceptance remain open. PR #90 was verified open, draft and unmerged at `c46f0ba` after the run. The production migration and Railway rollout remain on hold. [Backend PR #90](https://github.com/JessicaNathany/cafedebug-backend.api/pull/90)
+
+## T15 disposable cutover and recovery rehearsal
+
+On 2026-12-26 UTC, the exact UI `d0ea1cc817a11a93c229f816eac1c9b891339245` and backend `902b5a0f414c29baadf3d7436e384b95acaf7718` were exercised against migrated and recovered schemas on isolated MySQL 8.0.46. The run used devstack `126dc697af7c95bf34f2967942e904f50b11fce1`. It copied only Banner, Category, Episode and TeamMember from a read-only local legacy catalog with 209 published episodes, 32 categories and three banners. Exact dump hashes before and after confirmed the source was unchanged. Preflight confirmed the existing expansion, so the run resumed with backfill. [Pinned migration runbook](https://github.com/JessicaNathany/local-devstack/blob/126dc697af7c95bf34f2967942e904f50b11fce1/database/mysql/cafedebugdb/migrations/production/README.md)
+
+A synthetic guest credit was added only to the clone before freezing writes. The 849,800-byte frozen backup had SHA-256 `8b8f85b200bfe4f6e18985acfe32beb95aca9c10530b63521e7d18ca3b8476ea`. Restoring it into a separate schema produced a byte-identical dump. Both backfill passes and both guest import passes matched. The nullable-media defer phase, episode versions, guest tables and protected map, cutover and final verification passed. The guards rejected a wrong server UUID and an attempt without reader drain and map export confirmation. Both direct playback fields remained nullable across all 209 episodes.
+
+Recovery restored the frozen backup into a separate schema, reapplied the conversion and reconciled a controlled later edit. The recovered episode retained the new guest profile, both credits in order, version 2, view and like counters, and the updated timestamp. All six recovered catalog table dumps matched the preserved post-edit snapshot byte-for-byte.
+
+| Local measurement | Elapsed |
+| --- | ---: |
+| Frozen backup | 0.0446 s |
+| Backup verification restore | 0.3465 s |
+| Guarded migration including preflight and validation | 2.6722 s |
+| Defer batch | 0.3860 s |
+| Cutover batch | 0.3399 s |
+| Cutover server ALTER statement | 0.280589 s |
+| Post-cutover verification | 0.0340 s |
+| Frozen restore during recovery | 0.4142 s |
+| Recovery including reconversion, edit replay and comparison | 3.2452 s |
+
+Writers were idle during the ALTER measurement. Measure write blocking, FULLTEXT rebuild and recovery against the target workload before setting the production window.
+
+The exact app pair passed readiness, public list and detail, and legacy ID 209 redirect on both schemas. The API returned 301 and the UI returned 308. The authenticated admin read returned 200 and the unauthenticated read returned 401. The migrated read showed version 1 and one guest. The recovered read showed version 2 and both guests in order. Chromium played live Omny for Episode 210 on home, list and detail on both schemas. It reported a duration of 41:54 and verified pause, resume, seeking and playback continuity from list to detail. Local API and web startup measured 1.191 s and 0.529 s on the migrated copy, and 1.192 s and 0.528 s on the recovered copy. The browser and catalog checks ran in parallel and took 26.795 s and 23.316 s respectively.
+
+The temporary apps and MySQL container were removed. Backup, schema and recovery artifacts remain protected outside Git. Architect Guardian approved the disposable rehearsal. Production target backup and recovery evidence, workload timings and traffic controls, the reviewed per-episode guest and media dataset, approval of the combined backend revision, production cutover and deployed acceptance remain pending. PR #90 is open, draft and unmerged at `c46f0ba`. Production migration and Railway rollout remain on hold. [Production rollout decision](production-rollout-plan.md#preparation-and-cutover-approval) · [Backend PR #90](https://github.com/JessicaNathany/cafedebug-backend.api/pull/90)

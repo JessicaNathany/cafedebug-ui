@@ -3,8 +3,8 @@
 | Field | Value |
 | --- | --- |
 | Change class | Non-trivial public web integration with shared API client and visual regression checks |
-| Current phase | T15 hosted catalog integration and live playback passed · 2026-12-26 UTC |
-| Status | UI `d0ea1cc` passed the hosted fork workflow on its second attempt. Local checks with backend `902b5a0` verified the featured guest's job title and company and live Omny playback for Episode 210 on detail and list. The listener previously confirmed homepage playback resumed at `0:13` on UI `b57869d`. Backend `902b5a0` passed hosted CI on the first attempt. The exact pair passed hosted testing against the real catalog API and live Omny on home, list, and detail in an ephemeral runner with disposable MySQL. Separate approval of the combined backend candidate, target evidence, cutover approval, and production acceptance remain open. Production migration and Railway rollout are on hold. PR #90 remains draft and unmerged. |
+| Current phase | T15 disposable cutover and recovery rehearsal passed · 2026-12-26 UTC |
+| Status | UI `d0ea1cc` passed the hosted fork workflow on its second attempt. Local checks with backend `902b5a0` verified the featured guest's job title and company and live Omny playback for Episode 210 on detail and list. The listener previously confirmed homepage playback resumed at `0:13` on UI `b57869d`. Backend `902b5a0` passed hosted CI on the first attempt. The exact pair passed hosted catalog and playback validation and local app acceptance on both migrated and recovered copies. The disposable rehearsal verified the frozen backup and replayed a later edit. Separate approval of the combined backend candidate, production target evidence and workload timings, cutover approval, and production acceptance remain open. Production migration and Railway rollout are on hold. PR #90 remains draft and unmerged. |
 | Owner | Architect Guardian |
 | Selected skills | `spec`, `draft-tech-spec`, Pencil (`pen-dev`), `playwright` for discovery. `web-design-reviewer`, `webapp-testing` and `documentation-writer` for delivery. |
 | Execution plan | [tasks.md](tasks.md) |
@@ -46,6 +46,8 @@
 | T15 hosted backend validation · 2026-12-26 UTC | Architect Guardian, The Debugger and Documentation Monk | Backend `902b5a0` and [hosted backend evidence](validation.md#t15-hosted-backend-validation) | Approved for hosted CI. The exact candidate passed restore and audit, the Release build, 327 fast tests, and 46 MySQL integration tests. Combined backend candidate approval, hosted real API and playback checks, and cutover approval remain open. |
 
 | T15 hosted catalog integration and live playback · 2026-12-26 UTC | Architect Guardian, The Debugger and Documentation Monk | UI `d0ea1cc`, backend `902b5a0` and [hosted integrated evidence](validation.md#t15-hosted-integrated-catalog-and-playback) | Approved for hosted test validation. The API served the seeded test catalog from MySQL and Chromium decoded live Omny on home, list, and detail. Combined backend candidate approval, target evidence, cutover approval, and production acceptance remain open. |
+
+| T15 disposable cutover and recovery rehearsal · 2026-12-26 UTC | Architect Guardian, The Debugger and Documentation Monk | UI `d0ea1cc`, backend `902b5a0` and [backup, recovery, timings and app evidence](validation.md#t15-disposable-cutover-and-recovery-rehearsal) | Approved for the disposable rehearsal only. The frozen backup restored byte-for-byte, guarded migration passed, and all six recovered table dumps matched the protected post-edit snapshot. API and browser checks passed on both schemas. Combined backend approval, target evidence, production cutover and deployed acceptance remain open. |
 
 ## Acceptance traceability
 
