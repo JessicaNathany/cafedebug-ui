@@ -262,4 +262,16 @@ On 2026-12-24 UTC the optimized preview at `http://127.0.0.1:3115` ran UI `b5786
 
 The Debugger approved the exact UI pin. `pnpm run ci:validation` passed both builds, lint, typechecks, 107 web tests and 129 admin tests. Admin lint reported six existing warnings. The production web Docker smoke passed with image `03c9d586d0e6`.
 
-The earlier listener-started observation remains evidence of live Omny decoding on the development homepage. Repeat listener-started synchronization on this exact homepage pin, the live detail and episode-list checks, and hosted CI remain pending. Backend PR #90 readback confirmed draft, open and unmerged at `c46f0ba`. Production migration and Railway rollout remain on hold.
+The earlier listener-started observation remains evidence of live Omny decoding on the development homepage. The check on the exact homepage pin is recorded below. Live playback on detail and list and hosted CI remain pending. Backend PR #90 readback confirmed draft, open and unmerged at `c46f0ba`. Production migration and Railway rollout remain on hold.
+
+### Episode 210 live pause and resume on the homepage
+
+On 2026-12-26 UTC the listener tested the optimized homepage on port 3115 with UI `b57869d` and local API `902b5a0`. The browser used the published Episode 210 Omny clip through `pscrb.fm`, with a native duration of 2514.546939 seconds and no media error in either capture.
+
+| Check | Evidence |
+| --- | --- |
+| First pause | Two browser reads showed the native position stable at 13.115911 seconds. The featured and persistent sliders matched that position and the featured slider remained enabled. The native played range was 0–13.115911 seconds. |
+| Resume | The listener confirmed that playback resumed at `0:13` and reported pausing again. |
+| Later paused position | The browser showed one paused audio element at 2038.682778 seconds (`33:58`). The featured and persistent sliders both matched it. The native played ranges were disjoint, so this capture verifies the later paused state. The immediate resume position comes from the listener’s confirmation. |
+
+The assisted homepage check passed. Hosted CI and live playback on episode detail and list remain open. PR #90 was open, draft and unmerged at `c46f0ba`. Production migration and Railway rollout remain on hold.
