@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Pause, SkipBack, SkipForward, Volume2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -6,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { episodeToTrack, toEpisodeSummary } from "../mappers";
 import type { Episode, EpisodeSummary } from "../types";
 import { EpisodeGuestAvatar } from "./episode-guest-avatar";
+import { EpisodeNavigationStatus } from "./episode-navigation-status";
 import { FeaturedPlayback } from "./featured-playback";
 
 type HeroPlayerProps = {
@@ -48,7 +50,14 @@ export function HeroPlayer({ episode: entry }: HeroPlayerProps) {
           <span aria-hidden>·</span>
           <span>{episode.dateLabel}</span>
         </div>
-        <h2 className="text-[21px] font-semibold leading-[1.3] text-foreground">{episode.title}</h2>
+        <h2 className="text-[21px] font-semibold leading-[1.3] text-foreground">
+          {isLegacy ? episode.title : (
+            <Link className="hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" href={`/episodes/${episode.slug}`}>
+              {episode.title}
+              <EpisodeNavigationStatus />
+            </Link>
+          )}
+        </h2>
 
         {featuredGuest ? <div className="flex items-center gap-2.5">
           <EpisodeGuestAvatar guest={featuredGuest} size={32} />
