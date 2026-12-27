@@ -1,10 +1,10 @@
-import type { Episode, EpisodeDetail } from "../types";
-import { mockEpisodeCatalog } from "../services/episode-catalog.service";
+import { cache } from "react";
+import type { EpisodeDetail } from "../types";
+import { readPublicEpisode } from "./public-episode-api";
 
-export async function getEpisode(slug: string): Promise<Episode | null> {
-  return mockEpisodeCatalog.getBySlug(slug);
-}
+export const getEpisode = cache(readPublicEpisode);
 
 export async function getEpisodeDetail(slug: string): Promise<EpisodeDetail | null> {
-  return mockEpisodeCatalog.getDetailBySlug(slug);
+  const episode = await getEpisode(slug);
+  return episode ? { episode, content: { chapters: [], comments: [], resources: [] } } : null;
 }

@@ -1,5 +1,7 @@
 # Design: Episode List — Server-Side Search
 
+> For the current search field, URL state and guest filter, see [Episodes list search behavior](../episodes-list-refactor/design.md#5-ux-boundaries). The examples below describe the original keyword search proposal.
+
 | Field | Value |
 |---|---|
 | **Status** | `Draft` |

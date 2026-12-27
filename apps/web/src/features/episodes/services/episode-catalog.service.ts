@@ -32,7 +32,7 @@ function matchesSearch(episode: Episode, query: string): boolean {
   const fields = [
     episode.title,
     episode.summary,
-    episode.guestName,
+    ...episode.guests.map((guest) => guest.name),
     episode.category,
     episode.categoryKey,
     getEpisodeCategoryLabel(episode.categoryKey)
@@ -55,7 +55,8 @@ export function createMockEpisodeCatalog(options: MockEpisodeCatalogOptions = {}
       const filteredEpisodes = episodes.filter((episode) => {
         const matchesCategory = parsedQuery.category === undefined || episode.categoryKey === parsedQuery.category;
         const matchesQuery = parsedQuery.q === undefined || matchesSearch(episode, parsedQuery.q);
-        return matchesCategory && matchesQuery;
+        const matchesGuest = parsedQuery.guestId === undefined || episode.guests.some((guest) => guest.id === parsedQuery.guestId);
+        return matchesCategory && matchesQuery && matchesGuest;
       });
       const totalItems = filteredEpisodes.length;
       const totalPages = Math.ceil(totalItems / EPISODE_LIST_PAGE_SIZE);
@@ -70,6 +71,7 @@ export function createMockEpisodeCatalog(options: MockEpisodeCatalogOptions = {}
       if (parsedQuery.sort !== undefined) {
         activeQuery.sort = parsedQuery.sort;
       }
+      if (parsedQuery.guestId !== undefined) activeQuery.guestId = parsedQuery.guestId;
       const result: EpisodeListResult = {
         items: filteredEpisodes.slice(start, start + EPISODE_LIST_PAGE_SIZE),
         totalItems,

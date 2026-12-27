@@ -83,7 +83,7 @@ test("query parsing distinguishes canonicalization from not-found input", () => 
     pagina: "02"
   });
   const emptyValues = parseEpisodeListQuery({ q: "", categoria: "", pagina: "" });
-  const unknownCategory = parseEpisodeListQuery({ categoria: "dados" });
+  const invalidCategory = parseEpisodeListQuery({ categoria: "dados/script" });
   const invalidPage = parseEpisodeListQuery({ pagina: "0" });
 
   assert.deepEqual(canonicalized, {
@@ -96,7 +96,10 @@ test("query parsing distinguishes canonicalization from not-found input", () => 
     query: { page: 1 },
     requiresRedirect: true
   });
-  assert.deepEqual(unknownCategory, { status: "not-found", reason: "unknown-category" });
+  assert.deepEqual(invalidCategory, { status: "not-found", reason: "unknown-category" });
+  assert.deepEqual(parseEpisodeListQuery({ categoria: "dados" }), {
+    status: "valid", query: { page: 1, category: "dados" }, requiresRedirect: false
+  });
   assert.deepEqual(invalidPage, { status: "not-found", reason: "invalid-page" });
   assert.deepEqual(parseEpisodeListQuery({ ordenar: "cronologico" }), { status: "not-found", reason: "unknown-sort" });
   assert.deepEqual(parseEpisodeListQuery({ ordenar: "recentes" }), {

@@ -4,6 +4,6 @@ export type Track = {
   artist: string;
   artworkUrl: string;
   src: string;
-  durationSeconds: number;
+  durationSeconds: number | null;
   slug: string;
 };

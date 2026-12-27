@@ -120,7 +120,7 @@ uma URL é gerada. Os valores devem ser codificados por `URLSearchParams`, nunca
 | Parâmetro | Valores válidos | Regra de normalização |
 | --- | --- | --- |
 | `q` | texto de 1–100 caracteres após trim | colapsar espaços internos; valor vazio é removido |
-| `categoria` | `carreira`, `backend`, `frontend`, `ia-dados`, `devops`, `mobile`, `comunidade` | minúsculo; `Todos` não é serializado |
+| `categoria` | chave de categoria de um episódio publicado | minúsculo. A opção `Todos` fica fora da URL |
 | `ordenar` | `recentes`, `antigos` | minúsculo; `recentes` é default e não é serializado |
 | `pagina` | inteiro decimal positivo | `1` não é serializado; valores maiores usam a página solicitada |
 
@@ -290,3 +290,15 @@ decisões não bloqueantes para a futura integração de dados reais.
 - Cada comentário mock tipado contém uma contagem inicial de likes. `Like` alterna somente seu
   estado local/contagem e `Responder` marca o autor no compositor e lhe dá foco. Nenhuma ação de
   comentário usa API, `fetch`, autenticação ou persistência remota.
+
+## Public v1 guest contract
+
+The production routes for the homepage, episode catalog and detail read the public v1 episode API. The catalog passes guest identity and text filters together with category, sorting and pagination. Guest links point to the filtered episode catalog using the stable `guestId` query parameter. A host-only episode has no guest section. A panel displays every credit in editorial order. Detail shows each available profile field and social link.
+
+The category chips use the exact keys and labels from the unfiltered published catalog. A category remains selectable when combined filters return zero episodes. Playback uses the canonical episode slug as its identity because multiple episodes can share a display number.
+
+The runtime adapter reads the API on each server render so a separate application cache does not extend the publication deadline. It uses the returned slug, audio URL, duration and page counts. Show notes from the API are sanitized before rendering. The listing and detail fixtures remain available for tests. The API does not supply comments, chapters or resources, so those sections are omitted for live episodes.
+
+## Incomplete playback metadata
+
+Preserve catalog entries, guest links and detail navigation when the API omits either playback field or returns null. Hide unknown durations and omit missing media from structured data. Without audio, omit play and seek actions and show “Áudio indisponível” on detail. For playable episodes, use the catalog duration as a fallback until the audio reports a finite, positive duration. Use the audio's duration for the seek range and player clocks, including later duration changes and streams with dynamic ads. A new track starts with its own catalog duration. With a URL alone, allow playback and enable the seek range once the audio reports its duration. Keep the existing layout for complete episodes. Verify all four combinations on the homepage, list and detail, including an active track during navigation.

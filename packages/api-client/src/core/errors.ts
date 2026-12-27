@@ -6,6 +6,10 @@ export interface NormalizedApiError {
   detail: string;
   type?: string;
   fieldErrors?: ApiFieldErrors;
+  code?: string;
+  currentVersion?: number;
+  appearanceCount?: number;
+  candidates?: unknown[];
   traceId?: string;
 }
 
@@ -89,12 +93,19 @@ export const normalizeApiError = (
     toFieldErrors(source.fieldErrors) ?? toFieldErrors(source.errors);
   const traceId = toNonEmptyString(source.traceId);
   const type = toNonEmptyString(source.type);
+  const code = toNonEmptyString(source.code);
+  const currentVersion = toInteger(source.currentVersion);
+  const appearanceCount = toInteger(source.appearanceCount);
 
   return {
     status,
     title,
     detail,
     ...(type ? { type } : {}),
+    ...(code ? { code } : {}),
+    ...(currentVersion === undefined ? {} : { currentVersion }),
+    ...(appearanceCount === undefined ? {} : { appearanceCount }),
+    ...(Array.isArray(source.candidates) ? { candidates: source.candidates } : {}),
     ...(fieldErrors ? { fieldErrors } : {}),
     ...(traceId ? { traceId } : {})
   };

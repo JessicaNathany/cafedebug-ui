@@ -3,6 +3,7 @@ export * from './admin-auth/admin-auth';
 export * from './admin-banners/admin-banners';
 export * from './admin-categories/admin-categories';
 export * from './admin-episodes/admin-episodes';
+export * from './admin-guests/admin-guests';
 export * from './admin-images/admin-images';
 export * from './admin-team-members/admin-team-members';
 export * from './public-banners/public-banners';

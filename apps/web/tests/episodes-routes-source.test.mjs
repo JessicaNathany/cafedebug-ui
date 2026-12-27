@@ -130,8 +130,8 @@ test("episode detail composes P10 regions and P12 controls through the feature s
   assert.match(playerSource, /href="#capitulos"/);
   assert.match(playerSource, /Capítulos/);
   assert.match(heroActionsSource, /border border-border bg-card/);
-  assert.match(guestCardSource, /label === "LinkedIn"/);
-  assert.match(guestCardSource, /label === "GitHub"/);
+  assert.match(guestCardSource, /href=\{guest\.linkedInUrl\}/);
+  assert.match(guestCardSource, /href=\{guest\.gitHubUrl\}/);
   assert.match(commentsSource, /Heart/);
   assert.match(commentsSource, /Reply/);
   assert.match(commentsSource, /aria-pressed=\{isLiked\}/);

@@ -10,9 +10,14 @@ export const episodesListDefaultParams: EpisodesQueryParams = {
 
 export const episodeEditorDefaultValues: EpisodeEditorFormValues = {
   title: "",
+  guestIds: [],
+  version: null,
   shortDescription: "",
   description: "",
   url: "",
+  audioUrl: "",
+  durationSeconds: "",
+  slug: "",
   imageUrl: "",
   tags: "",
   publishedAt: "",

@@ -52,6 +52,10 @@ test("auth route rules enforce post-login redirects", () => {
 test("protected admin routes include content and account paths", () => {
   assert.equal(isProtectedAdminPath("/episodes"), true);
   assert.equal(isProtectedAdminPath("/episodes/new"), true);
+  assert.equal(isProtectedAdminPath("/guests"), true);
+  assert.equal(isProtectedAdminPath("/guests/new"), true);
+  assert.equal(isProtectedAdminPath("/guests/12/edit"), true);
+  assert.equal(isProtectedAdminPath("/guests-other"), false);
   assert.equal(isProtectedAdminPath("/banners"), true);
   assert.equal(isProtectedAdminPath("/banners/new"), true);
   assert.equal(isProtectedAdminPath("/team-members"), true);

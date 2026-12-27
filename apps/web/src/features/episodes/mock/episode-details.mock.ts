@@ -52,18 +52,12 @@ export function getMockEpisodeDetailContent(episode: Episode): EpisodeDetailCont
       },
       {
         author: "Mariana Costa",
-        avatarUrl: episode.guestAvatarUrl,
+        avatarUrl: "/mock/author-camila.jpg",
         body: "Esse episódio entrou direto na minha lista para compartilhar com a equipe.",
         id: `${episode.slug}-comment-3`,
         likes: 28,
         meta: "ontem"
       }
-    ],
-    guestBio: `${episode.guestName} compartilha experiências práticas sobre produto, tecnologia e as decisões que tornam times de engenharia mais consistentes.`,
-    guestSocials: [
-      { href: "https://www.linkedin.com", label: "LinkedIn" },
-      { href: "https://github.com", label: "GitHub" },
-      { href: "https://x.com", label: "X" }
     ],
     resources: resourceDefinitions.map(([label, icon], index) => ({
       href: [

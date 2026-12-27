@@ -29,7 +29,7 @@ test("G05 hero player matches the Pencil controls without active placeholder act
   const source = readSource("src/features/episodes/components/hero-player.tsx");
 
   assert.match(source, /max-w-130/);
-  assert.match(source, /lg:h-\[559px\]/);
+  assert.match(source, /lg:min-h-\[559px\]/);
   assert.match(source, /h-60/);
   assert.match(source, /NOVO/);
   assert.match(source, /18:24/);

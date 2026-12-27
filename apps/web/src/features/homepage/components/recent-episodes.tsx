@@ -6,7 +6,7 @@ import type { Episode } from "@/features/episodes/types";
 
 export function RecentEpisodes({ episodes }: { episodes: Episode[] }) {
   return (
-    <section className="box-border w-full bg-background px-4 py-18 text-foreground sm:px-6 md:px-10 lg:h-[1084px] lg:px-16" id="episodios">
+    <section className="box-border w-full bg-background px-4 py-18 text-foreground sm:px-6 md:px-10 lg:px-16" id="episodios">
       <div className="mx-auto grid w-full max-w-[1312px] gap-7 lg:w-[calc(100vw-8rem)]">
         <div className="flex min-h-16 flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="grid gap-1.5">
@@ -19,7 +19,7 @@ export function RecentEpisodes({ episodes }: { episodes: Episode[] }) {
           </Link>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:grid-rows-[412px_412px] lg:items-start">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {episodes.map((episode) => (
             <EpisodeCard episode={episode} key={episode.slug} />
           ))}

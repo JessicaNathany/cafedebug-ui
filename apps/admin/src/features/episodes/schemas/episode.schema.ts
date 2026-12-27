@@ -15,6 +15,8 @@ const isValidDateTime = (value: string): boolean => {
 };
 
 export const episodeEditorSchema = z.object({
+  guestIds: z.array(z.number().int().positive()),
+  version: z.number().int().positive().nullable(),
   title: z
     .string()
     .trim()
@@ -33,7 +35,28 @@ export const episodeEditorSchema = z.object({
     .trim()
     .refine(
       (value) => value.length === 0 || isValidUrl(value),
-      "Audio URL must be a valid URL."
+      "Episode link must be a valid URL."
+    ),
+  audioUrl: z
+    .string()
+    .trim()
+    .max(2000, "Direct audio URL must have at most 2000 characters.")
+    .pipe(z.url({ protocol: /^https?$/, error: "Enter a direct HTTP or HTTPS audio URL." })),
+  durationSeconds: z
+    .string()
+    .trim()
+    .regex(/^\d+$/, "Enter the duration in whole seconds.")
+    .refine(
+      (value) => Number(value) > 0 && Number(value) <= 2147483647,
+      "Duration must be between 1 and 2,147,483,647 seconds."
+    ),
+  slug: z
+    .string()
+    .trim()
+    .max(150, "Slug must have at most 150 characters.")
+    .refine(
+      (value) => value === "" || (/^[a-z0-9]+(-[a-z0-9]+)*$/.test(value) && !/^\d+$/.test(value)),
+      "Use lowercase letters, digits, and hyphens with at least one letter or hyphen."
     ),
   imageUrl: z
     .string()
@@ -61,6 +84,11 @@ export const episodeEditorSchema = z.object({
     .string()
     .trim()
     .regex(/^\d*$/, "Category ID must be numeric.")
+});
+
+export const episodeUpdateSchema = episodeEditorSchema.extend({
+  audioUrl: z.string().trim().pipe(episodeEditorSchema.shape.audioUrl.or(z.literal(""))),
+  durationSeconds: z.string().trim().pipe(episodeEditorSchema.shape.durationSeconds.or(z.literal("")))
 });
 
 export type EpisodeEditorSchemaValues = z.output<typeof episodeEditorSchema>;

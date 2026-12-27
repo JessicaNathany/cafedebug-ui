@@ -1,4 +1,4 @@
-import type { EpisodeRequest } from "@cafedebug/api-client";
+import type { EpisodeRequest, UpdateEpisodeRequest } from "@cafedebug/api-client";
 
 import { getAdminApiClient } from "./admin-client";
 import {
@@ -14,6 +14,7 @@ export type BackendEpisodesQuery = {
   sortBy?: string;
   descending?: boolean;
   search?: string;
+  guestId?: number;
 };
 
 export type EpisodeMutationInput = EpisodeRequest;
@@ -34,6 +35,7 @@ export const listEpisodesFromBackend = async ({
   }
 
   const response = await adminClient.episodes.list(query, {
+    cache: "no-store",
     headers: withBackendAuthHeaders(cookieHeader)
   });
 
@@ -54,6 +56,7 @@ export const getEpisodeFromBackend = async ({
   }
 
   const response = await adminClient.episodes.get(id, {
+    cache: "no-store",
     headers: withBackendAuthHeaders(cookieHeader)
   });
 
@@ -74,6 +77,7 @@ export const createEpisodeInBackend = async ({
   }
 
   const response = await adminClient.episodes.create(payload, {
+    cache: "no-store",
     headers: withBackendAuthHeaders(cookieHeader)
   });
 
@@ -87,7 +91,7 @@ export const updateEpisodeInBackend = async ({
 }: {
   cookieHeader: string;
   id: number;
-  payload: EpisodeMutationInput;
+  payload: UpdateEpisodeRequest;
 }): Promise<BackendEpisodeApiResult> => {
   const adminClient = getAdminApiClient();
 
@@ -96,8 +100,18 @@ export const updateEpisodeInBackend = async ({
   }
 
   const response = await adminClient.episodes.update(id, payload, {
+    cache: "no-store",
     headers: withBackendAuthHeaders(cookieHeader)
   });
 
   return normalizeBackendResult(response);
+};
+
+export const deleteEpisodeInBackend = async (cookieHeader: string, id: number, version: number) => {
+  const client = getAdminApiClient();
+  if (!client) return toConfigurationErrorResult();
+  return normalizeBackendResult(await client.episodes.remove(id, version, {
+    cache: "no-store",
+    headers: withBackendAuthHeaders(cookieHeader)
+  }));
 };

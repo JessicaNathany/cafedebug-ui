@@ -1,3 +1,4 @@
+import { episodesDeleteHandler } from "@/features/episodes/server/episodes-delete.handler";
 import { episodesDetailHandler } from "@/features/episodes/server/episodes-detail.handler";
 import { episodesUpdateHandler } from "@/features/episodes/server/episodes-update.handler";
 
@@ -13,4 +14,8 @@ export async function PUT(
   context: { params: Promise<{ id: string }> }
 ) {
   return episodesUpdateHandler(request, context);
+}
+
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  return episodesDeleteHandler(request, (await params).id);
 }

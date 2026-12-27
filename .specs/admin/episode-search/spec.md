@@ -1,5 +1,7 @@
 # Spec: Episode List — Server-Side Search
 
+> This draft describes the original keyword search. The [implemented Episodes list](../episodes-list-refactor/spec.md#44-existing-table-behavior) supersedes its input and clear behavior for credited episodes.
+
 | Field | Value |
 |---|---|
 | **Status** | `Draft` |

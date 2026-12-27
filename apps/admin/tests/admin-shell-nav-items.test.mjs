@@ -94,3 +94,11 @@ test("navigation interaction exposes correct aria-disabled semantics", () => {
     tabIndex: undefined
   });
 });
+test("guest navigation is enabled and matches guest routes only", () => {
+  const item = ADMIN_SHELL_NAV_ITEMS.find((entry) => entry.href === "/guests");
+  assert.ok(item);
+  assert.equal(item.disabled, false);
+  assert.equal(isAdminShellNavItemActive(item, "/guests"), true);
+  assert.equal(isAdminShellNavItemActive(item, "/guests/8/edit"), true);
+  assert.equal(isAdminShellNavItemActive(item, "/guests-other"), false);
+});

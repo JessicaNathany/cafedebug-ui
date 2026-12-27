@@ -18,11 +18,14 @@ type PlayButtonProps = {
 };
 
 export function PlayButton({ className, episode, iconOnly = false, iconSize = 16, label = "Reproduzir" }: PlayButtonProps) {
+  const track = episodeToTrack(episode);
+  if (!track) return null;
+
   return (
     <Button
       aria-label={label}
       className={cn(className)}
-      onClick={() => usePlayer.getState().load(episodeToTrack(episode))}
+      onClick={() => usePlayer.getState().load(track)}
       size={iconOnly ? "icon" : "default"}
       variant="primary"
     >

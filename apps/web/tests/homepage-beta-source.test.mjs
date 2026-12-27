@@ -38,17 +38,16 @@ test("beta recent episodes preserve exact desktop geometry and responsive tracks
   const source = readSource("src/features/homepage/components/recent-episodes.tsx");
   const cardSource = readSource("src/features/episodes/components/episode-card.tsx");
 
-  assert.match(source, /lg:h-\[1084px\]/);
-  assert.match(source, /grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:grid-rows-\[412px_412px\]/);
+  assert.match(source, /grid gap-6 md:grid-cols-2 lg:grid-cols-3/);
   assert.match(source, /<EpisodeCard episode=\{episode\} key=\{episode\.slug\} \/>/);
   assert.match(cardSource, /alt=\{`Capa do episódio \$\{episode\.number\}: \$\{episode\.title\}`\}/);
-  assert.match(cardSource, /alt=\{episode\.guestName\}/);
+  assert.match(cardSource, /EpisodeGuestLinks guests=\{episode\.guests\}/);
 });
 
 test("homepage episodes source uses backend endpoint without mock fallback", () => {
   const source = readSource("src/features/episodes/server/list-homepage-episodes.ts");
 
-  assert.match(source, /\/api\/v1\/public\/episodes/);
-  assert.match(source, /pageSize", "7"/);
+  assert.match(readSource("src/features/episodes/server/public-episode-api.ts"), /\/api\/v1\/public\/episodes/);
+  assert.match(source, /readPublicEpisodes\(\{ page: 1 \}, 7\)/);
   assert.doesNotMatch(source, /mockEpisodes|mockEpisodeCatalog/);
 });

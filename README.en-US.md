@@ -170,6 +170,7 @@ White-label support should be based on configuration, not branching:
 
 - login/authentication
 - episode CRUD
+- [guest profiles and episode appearances](docs/admin-guest-management.md)
 - banner CRUD
 - team member/content management
 - image/media upload

@@ -12,12 +12,14 @@ export function podcastEpisodeJsonLd(
     name: episode.title,
     description: episode.summary,
     datePublished: episode.publishedAt,
-    duration: `PT${episode.durationMinutes}M`,
+    ...(episode.durationMinutes === null ? {} : { duration: `PT${Math.round(episode.durationMinutes * 60)}S` }),
     url: `${baseUrl}/episodes/${episode.slug}`,
-    associatedMedia: {
-      "@type": "MediaObject",
-      contentUrl: `${baseUrl}${episode.audioUrl}`
-    },
+    ...(episode.audioUrl ? {
+      associatedMedia: {
+        "@type": "MediaObject" as const,
+        contentUrl: new URL(episode.audioUrl, baseUrl).href
+      }
+    } : {}),
     partOfSeries: {
       "@type": "PodcastSeries",
       name: "CafeDebug",

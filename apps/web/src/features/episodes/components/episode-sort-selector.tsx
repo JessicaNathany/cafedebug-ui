@@ -8,6 +8,7 @@ export function EpisodeSortSelector({ activeQuery }: { activeQuery: EpisodeListA
   const selectedSort = activeQuery.sort ?? "recentes";
   const selectedOption = episodeSortOptions.find((option) => option.key === selectedSort) ?? episodeSortOptions[0];
   const retainedQuery = {
+    ...(activeQuery.guestId === undefined ? {} : { guestId: activeQuery.guestId }),
     ...(activeQuery.q === undefined ? {} : { q: activeQuery.q }),
     ...(activeQuery.category === undefined ? {} : { category: activeQuery.category })
   };

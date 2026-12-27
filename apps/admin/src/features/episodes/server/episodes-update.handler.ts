@@ -1,3 +1,4 @@
+import type { UpdateEpisodeRequest } from "@cafedebug/api-client";
 import { NextResponse } from "next/server";
 
 import { updateEpisodeInBackend } from "@/lib/api/episodes-admin-api";
@@ -35,7 +36,7 @@ export async function episodesUpdateHandler(
   }
 
   const cookieHeader = request.headers.get("cookie") ?? "";
-  const requestBody = (await request.json()) as Record<string, unknown>;
+  const requestBody = (await request.json()) as UpdateEpisodeRequest;
 
   addSentryBreadcrumb("Admin episode update request", {
     category: "episodes",
@@ -62,6 +63,7 @@ export async function episodesUpdateHandler(
         status: backendResult.error.status,
         title: backendResult.error.title,
         detail: backendResult.error.detail,
+        context: backendResult.error,
         ...(backendResult.traceId ? { traceId: backendResult.traceId } : {}),
         setCookieHeaders: backendResult.setCookieHeaders
       });
@@ -80,7 +82,7 @@ export async function episodesUpdateHandler(
         data: backendResult.data,
         ...(backendResult.traceId ? { traceId: backendResult.traceId } : {})
       },
-      { status: backendResult.status }
+      { status: backendResult.status, headers: { "Cache-Control": "no-store" } }
     );
 
     appendSetCookieHeaders(response, backendResult.setCookieHeaders);

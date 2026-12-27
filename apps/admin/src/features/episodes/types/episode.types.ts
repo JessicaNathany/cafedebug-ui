@@ -1,4 +1,4 @@
-import type { NormalizedApiError, EpisodeRequest } from "@cafedebug/api-client";
+import type { NormalizedApiError, EpisodeRequest, GuestSummary } from "@cafedebug/api-client";
 
 export type EpisodeRequestPayload = EpisodeRequest;
 
@@ -10,10 +10,15 @@ export type EpisodeDisplayStatus = EpisodeStatus | "unknown";
 
 export type EpisodeRecord = {
   id: number;
+  version: number | null;
+  guests: GuestSummary[];
   title: string;
   description: string;
   shortDescription: string;
   url: string;
+  audioUrl: string;
+  durationSeconds: number | null;
+  slug: string;
   imageUrl: string;
   tags: string[];
   publishedAt: string;
@@ -30,6 +35,7 @@ export type EpisodesQueryParams = {
   sortBy: string;
   descending: boolean;
   search?: string;
+  guestId?: number;
 };
 
 export type EpisodesPageData = {
@@ -45,6 +51,11 @@ export type EpisodesPageData = {
 };
 
 export type EpisodeEditorFormValues = {
+  guestIds: number[];
+  version: number | null;
+  audioUrl: string;
+  durationSeconds: string;
+  slug: string;
   title: string;
   shortDescription: string;
   description: string;
@@ -60,6 +71,7 @@ export type EpisodeMutationAction = "save-draft" | "archive" | "publish";
 
 export type EpisodesMutationResult = {
   id?: number;
+  version?: number;
 };
 
 export type AdminRouteError = NormalizedApiError;

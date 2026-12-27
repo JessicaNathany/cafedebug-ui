@@ -16,7 +16,7 @@ The final recursive pnpm outdated check listed only TypeScript. TypeScript 7.1.2
 
 The admin stylesheet now loads Tailwind CSS 4 and preserves theme tokens, focus outlines, and the existing small shadow. The Sentry migration uses the new configuration import and explicit data collection settings. Request bodies are excluded and static transaction tracing remains enabled. The CodeMirror packages resolve one shared state version after deduplication. The web test loader uses Node's synchronous hooks. Orval regenerated the shared client from the same checked-in schema.
 
-## Checks
+## Checks before merging main
 
 - Frozen pnpm install and peer consistency passed.
 - Both apps passed builds, lint, type checks, and all 164 application tests. Admin lint reported its six baseline warnings.
@@ -24,6 +24,16 @@ The admin stylesheet now loads Tailwind CSS 4 and preserves theme tokens, focus 
 - The shared API client passed lint, type checking, and repeat generation with identical output.
 - Both standalone Alpine images built and ran on Node.js 26.15.1. The web smoke test verified health, sitemap, and robots. Admin health passed against a local fixture backend.
 - Chromium verified public episode navigation and playback with silent fixture media. It also verified admin sign-in, the rich text and HTML editor modes, and light and dark themes against fixture data. The baseline and updated login and editor were compared in both themes.
+
+## Checks after merging main
+
+Merged upstream `main` at `ea47b34`. Kept its HTML sanitizer and types in the web manifest, resolved the pnpm lockfile with the upgraded versions, and regenerated the API client from the merged OpenAPI contract. The guest-list tests now flush query observer notifications inside React's `act` and wait for the expected rendered results.
+
+- The frozen install and peer checks passed. A second Orval run reproduced the generated client byte for byte. The generated guest client ends with a blank line emitted by Orval.
+- Both apps passed their builds, lint, type checks, and 230 application tests. Admin lint reported six existing warnings. The guest-list tests also passed five consecutive runs.
+- The shared API client passed lint and type checking. Railway configuration checks, six plan validator tests, and actionlint passed.
+- Both production containers ran on Node.js 26.15.1. The web image smoke verified health, sitemap, robots, and catalog category filtering. The admin container passed health against a local fixture backend.
+- Chromium rechecked public episode navigation and silent-fixture playback, admin login, both editor modes, and both admin themes.
 
 ## Pending catalog integration
 

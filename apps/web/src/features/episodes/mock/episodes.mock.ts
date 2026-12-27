@@ -19,9 +19,7 @@ export const mockEpisodes = [
     plays: "8.4k reproduções",
     audioUrl: "/mock/sample-audio.m4a",
     artworkUrl: "/mock/episode-142.svg",
-    guestName: "Ana Ribeiro",
-    guestAvatarUrl: "/mock/hero-guest-ana.jpg",
-    guestRole: "Engenheira de Software · Google",
+    guests: [{ id: 1, name: "Ana Ribeiro", profilePhotoUrl: "/mock/hero-guest-ana.jpg", jobTitle: "Engenheira de Software · Google" }],
     showNotesHtml:
       "<p>Falamos sobre preparação de entrevistas técnicas em ciclos reais de produto e como estudar com foco no problema de negócio.</p><p>Discutimos sinais de senioridade, arquitetura para comunicação em entrevistas e formas de transformar experiência em narrativa.</p><p>No final, listamos um checklist enxuto de revisão para os sete dias anteriores à entrevista.</p>"
   },
@@ -39,9 +37,7 @@ export const mockEpisodes = [
     plays: "6.2k reproduções",
     audioUrl: "/mock/sample-audio.m4a",
     artworkUrl: "/mock/episode-141.jpg",
-    guestName: "Marcos Vinícius",
-    guestAvatarUrl: "/mock/guest-marcos.jpg",
-    guestRole: "Especialista em carreira técnica",
+    guests: [{ id: 2, name: "Marcos Vinícius", profilePhotoUrl: "/mock/guest-marcos.jpg", jobTitle: "Especialista em carreira técnica" }],
     showNotesHtml:
       "<p>Exploramos abordagem para negociação orientada por valor entregue e contexto de mercado.</p><p>Também cobrimos como estruturar contra-propostas sem tornar a conversa binária.</p>"
   },
@@ -59,9 +55,7 @@ export const mockEpisodes = [
     plays: "7.1k reproduções",
     audioUrl: "/mock/sample-audio.m4a",
     artworkUrl: "/mock/episode-140.jpg",
-    guestName: "Letícia Souza",
-    guestAvatarUrl: "/mock/guest-leticia.jpg",
-    guestRole: "Especialista em arquitetura distribuída",
+    guests: [{ id: 3, name: "Letícia Souza", profilePhotoUrl: "/mock/guest-leticia.jpg", jobTitle: "Especialista em arquitetura distribuída" }],
     showNotesHtml:
       "<p>Passamos por critérios de separação de domínios, times e plataforma para evitar monólito distribuído.</p><p>A conversa inclui sinais de maturidade de observabilidade e governança de contratos.</p>"
   },
@@ -79,9 +73,7 @@ export const mockEpisodes = [
     plays: "9.0k reproduções",
     audioUrl: "/mock/sample-audio.m4a",
     artworkUrl: "/mock/episode-139.jpg",
-    guestName: "Rafael Lima",
-    guestAvatarUrl: "/mock/guest-rafael.jpg",
-    guestRole: "Especialista em desenvolvimento assistido por IA",
+    guests: [{ id: 4, name: "Rafael Lima", profilePhotoUrl: "/mock/guest-rafael.jpg", jobTitle: "Especialista em desenvolvimento assistido por IA" }],
     showNotesHtml:
       "<p>Discutimos limites e oportunidades de IA no dia a dia de engenharia, com foco em validação e contexto de domínio.</p><p>Fechamos com padrões para revisão de código assistida e métricas de qualidade.</p>"
   },
@@ -99,9 +91,7 @@ export const mockEpisodes = [
     plays: "5.8k reproduções",
     audioUrl: "/mock/sample-audio.m4a",
     artworkUrl: "/mock/episode-138.jpg",
-    guestName: "Camila Ferreira",
-    guestAvatarUrl: "/mock/guest-camila.jpg",
-    guestRole: "Especialista em qualidade de software",
+    guests: [{ id: 5, name: "Camila Ferreira", profilePhotoUrl: "/mock/guest-camila.jpg", jobTitle: "Especialista em qualidade de software" }],
     showNotesHtml:
       "<p>Conversamos sobre onde testes automatizados geram confiança e onde a busca por cobertura deixa de entregar valor.</p><p>Camila compartilha critérios práticos para equilibrar TDD, integração e velocidade de entrega.</p>"
   },
@@ -119,9 +109,7 @@ export const mockEpisodes = [
     plays: "6.5k reproduções",
     audioUrl: "/mock/sample-audio.m4a",
     artworkUrl: "/mock/episode-137.jpg",
-    guestName: "Diego Andrade",
-    guestAvatarUrl: "/mock/guest-diego.jpg",
-    guestRole: "Líder de engenharia",
+    guests: [{ id: 6, name: "Diego Andrade", profilePhotoUrl: "/mock/guest-diego.jpg", jobTitle: "Líder de engenharia" }],
     showNotesHtml:
       "<p>Diego explica como autonomia, influência e leitura de contexto diferenciam senioridade de tempo de carreira.</p><p>A conversa traz exemplos de decisões técnicas, mentoria e comunicação entre times.</p>"
   },
@@ -139,9 +127,7 @@ export const mockEpisodes = [
     plays: "4.9k reproduções",
     audioUrl: "/mock/sample-audio.m4a",
     artworkUrl: "/mock/episode-136.jpg",
-    guestName: "Juliana Prado",
-    guestAvatarUrl: "/mock/guest-juliana.jpg",
-    guestRole: "Líder de produto digital",
+    guests: [{ id: 7, name: "Juliana Prado", profilePhotoUrl: "/mock/guest-juliana.jpg", jobTitle: "Líder de produto digital" }],
     showNotesHtml:
       "<p>Exploramos como engenharia e produto podem construir contexto compartilhado antes de discutir soluções.</p><p>Juliana apresenta rituais leves para alinhar descoberta, entrega e decisões de escopo.</p>"
   }

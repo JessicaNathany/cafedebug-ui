@@ -96,6 +96,8 @@ componentes.
 redirecionam à forma canônica de navegação. Tracking não entra no canonical nem nos links
 gerados. A rota não serializa o rótulo humano de categoria, apenas sua chave estável.
 
+No catálogo da API, as opções vêm de todas as páginas da lista pública sem filtros. A leitura dessas páginas para montar as opções usa cache com revalidação após 60 segundos. A lista de resultados usa a chave exata da categoria e mantém sua leitura sem cache.
+
 ### 2.2 Metadata e dados estruturados
 
 | Superfície | Metadata | JSON-LD | Sitemap |
