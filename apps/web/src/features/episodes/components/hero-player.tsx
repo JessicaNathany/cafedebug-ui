@@ -18,6 +18,9 @@ export function HeroPlayer({ episode: entry }: HeroPlayerProps) {
   const episode = toEpisodeSummary(entry);
   const track = episodeToTrack(episode);
   const isLegacy = "durationMinutes" in entry;
+  const durationLabel = !isLegacy && !track && episode.durationSeconds
+    ? `${Math.ceil(episode.durationSeconds / 60)} min`
+    : null;
   const episodeHref = `/episodes/${episode.slug}`;
   const guestNames = episode.guests.map(({ name }) => name).join(", ");
   const featuredGuest = episode.guests[0];
@@ -62,6 +65,12 @@ export function HeroPlayer({ episode: entry }: HeroPlayerProps) {
           <span className="font-primary font-semibold text-primary">EP {episode.number}</span>
           <span aria-hidden>·</span>
           <span>{episode.dateLabel}</span>
+          {durationLabel ? (
+            <>
+              <span aria-hidden>·</span>
+              <span>{durationLabel}</span>
+            </>
+          ) : null}
         </div>
         <h2 className="text-[21px] font-semibold leading-[1.3] text-foreground">
           {isLegacy ? episode.title : (

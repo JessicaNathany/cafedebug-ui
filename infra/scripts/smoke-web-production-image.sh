@@ -89,6 +89,20 @@ request '/api/health' 'health'
 grep -Fq '"status":"ok"' "$response_body"
 assert_no_store "$response_headers"
 
+request '/' 'homepage'
+homepage="$(<"$response_body")"
+featured_start='<article aria-label="Player do episódio em destaque"'
+if [[ "$homepage" != *"$featured_start"* ]]; then
+  printf 'Homepage did not render the featured episode.\n' >&2
+  exit 1
+fi
+featured="${homepage#*"$featured_start"}"
+featured="${featured%%</article>*}"
+if [[ "$featured" != *'>3 min</span>'* || "$featured" == *'Reproduzir episódio em destaque'* ]]; then
+  printf 'Featured episode with duration only should show 3 min without Play.\n' >&2
+  exit 1
+fi
+
 request '/episodes' 'episode-list'
 grep -Fq "href=\"/episodes/${first_slug}\"" "$response_body"
 grep -Fq '13 episódios para maratonar' "$response_body"
