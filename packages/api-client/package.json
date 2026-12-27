@@ -19,9 +19,9 @@
   "devDependencies": {
     "@cafedebug/eslint-config": "workspace:*",
     "@cafedebug/tsconfig": "workspace:*",
-    "@types/node": "^24.6.0",
-    "eslint": "^9.39.0",
-    "orval": "^8.7.0",
-    "typescript": "^6.0.0"
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "orval": "^8.56.0",
+    "typescript": "^6.0.3"
   }
 }

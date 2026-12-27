@@ -3,6 +3,11 @@ packages:
   - "packages/*"
   - "services/*"
 allowBuilds:
-  '@sentry/cli': true
   esbuild: true
   sharp: true
+minimumReleaseAgeExclude:
+  - "@hookform/resolvers@7.0.34"
+  - "@tanstack/query-core@5.108.11"
+  - "@tanstack/react-query@5.108.11"
+  - "@uiw/codemirror-extensions-basic-setup@4.25.16"
+  - "@uiw/react-codemirror@4.25.16"

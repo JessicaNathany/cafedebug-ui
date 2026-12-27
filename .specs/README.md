@@ -95,6 +95,7 @@ reference.
 | Railway Production Deployment         | `Ready for review` | `.specs/platform/railway-production-deployment/` | Deploys the fixture-backed website and authenticated backoffice as small persistent Railway services alongside the existing API and MySQL; GitHub owner setup and live evidence remain pending. |
 | Next.js 16 Migration                  | `Implemented` | `.specs/platform/nextjs-16-migration/`           | Framework upgrade from Next.js 15 to 16 with middleware-to-proxy migration                                                                 |
 | Node.js & TypeScript Upgrade          | `Implemented` | `.specs/platform/node-ts-upgrade/`               | Node.js 20 to 22, TypeScript 5.9 to 6.0 with tsconfig and CI updates                                                                       |
+| Stable Dependency Upgrades            | `Implemented` | `.specs/platform/stable-dependency-upgrades/`    | Node.js 26 LTS and stable workspace dependencies. See the spec for validation and compatibility details.                                  |
 | GitHub Actions CI Validation Redesign | `Superseded`  | `.specs/platform/ci-validation-redesign/`        | Historical admin-only CI contract, replaced by Railway production validation.                                                              |
 
 ### `web`

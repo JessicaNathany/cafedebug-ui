@@ -1,4 +1,4 @@
-import { register } from "node:module";
-import { pathToFileURL } from "node:url";
+import { registerHooks } from "node:module";
+import { resolve } from "./typescript-extension-loader.mjs";
 
-register("./tests/typescript-extension-loader.mjs", pathToFileURL("./"));
+registerHooks({ resolve });

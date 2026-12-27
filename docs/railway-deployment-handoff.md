@@ -18,10 +18,10 @@ Serão publicados `web` e `admin`, usando domínios temporários do Railway. API
 ## 2. Revisar e aplicar a infraestrutura
 
 - [ ] No GitHub, executar **Actions → Railway IaC Plan → Run workflow → main**. O resultado deve ser aprovado e afetar somente `web` e `admin`.
-- [ ] Em um checkout limpo do mesmo commit de `main`, executar com Node 22 e pnpm 12.15.0:
+- [ ] Em um checkout limpo do mesmo commit de `main`, executar com Node.js 26 LTS e pnpm 12.31.0:
 
 ```bash
-npm install --global @railway/cli@5.71.0
+npm install --global @railway/cli@5.91.2
 pnpm install --frozen-lockfile
 railway login
 railway link --project 8bbaed6f-c14a-400b-b2a6-e4c332c31ed7 --environment production
