@@ -227,8 +227,8 @@ Use esta seção quando quiser executar o app administrativo localmente como con
 
 #### Pré-requisitos
 
-- Node.js `>= 22`
-- pnpm `>= 12`
+- Node.js 26 LTS
+- pnpm 12.31.0
 - uma API backend em execução acessível por `ADMIN_API_BASE_URL` (padrão `http://localhost:8080`)
 
 #### 1. Install dependencies

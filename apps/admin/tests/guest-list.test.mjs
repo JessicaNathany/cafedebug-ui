@@ -3,7 +3,7 @@ import { registerHooks } from "node:module";
 import test from "node:test";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { notifyManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const loader = registerHooks({
   resolve(specifier, context, nextResolve) {
@@ -54,6 +54,9 @@ function mountList(t, fetch, cachedSecondPage) {
   const client = new QueryClient({
     defaultOptions: { queries: { staleTime: 20_000, retry: false } },
   });
+  const notifications = [];
+  // Flush Query observer updates inside React's act rather than racing timers.
+  notifyManager.setScheduler((notify) => notifications.push(notify));
   if (cachedSecondPage)
     client.setQueryData(["guests", "", "all", 2, 6], cachedSecondPage);
   let list;
@@ -61,9 +64,13 @@ function mountList(t, fetch, cachedSecondPage) {
     list = useGuestList();
     return null;
   }
-  t.after(() => {
-    act(() => root.unmount());
-    client.clear();
+  t.after(async () => {
+    await act(async () => {
+      root.unmount();
+      await client.cancelQueries();
+      client.clear();
+    });
+    notifyManager.setScheduler((notify) => setTimeout(notify, 0));
     delete globalThis.window;
     delete globalThis.IS_REACT_ACT_ENVIRONMENT;
   });
@@ -77,11 +84,15 @@ function mountList(t, fetch, cachedSecondPage) {
     get current() {
       return list;
     },
-    async settle() {
-      await act(async () => {
-        await t.waitFor(() => !client.isFetching());
-        // Flush TanStack Query's scheduled observer notifications.
-        await new Promise((resolve) => setTimeout(resolve, 0));
+    async settle(check) {
+      await t.waitFor(async () => {
+        await act(async () => {
+          for (const notify of notifications.splice(0)) notify();
+        });
+        assert.equal(client.isFetching(), 0);
+        assert.equal(notifications.length, 0);
+        assert.equal(list.query.isSuccess, true);
+        check?.(list);
       });
     },
   };
@@ -114,12 +125,12 @@ test("a conflict refreshes the list but only a manual retry sends the new versio
   const toggle = () =>
     act(() => list.current.toggle(list.current.query.data.items[0]));
   await toggle();
-  await list.settle();
+  await list.settle(({ query }) => assert.equal(query.data.items[0]?.version, 2));
   assert.equal(list.current.error.code, "Guest.VersionConflict");
   assert.deepEqual(versions, [1]);
-  assert.equal(list.current.query.data.items[0].version, 2);
   assert.deepEqual(list.client.getQueryData(["guest", guest.id]), guest);
   await toggle();
+  await list.settle(({ query }) => assert.equal(query.data.items[0]?.version, 3));
   assert.deepEqual(versions, [1, 2]);
   assert.equal(list.current.error, null);
 });
@@ -143,9 +154,9 @@ test("refreshing a cached last page that disappeared loads the valid first page"
   );
   await list.settle();
   act(() => list.current.setPage(2));
-  await list.settle();
-  await list.settle();
-  assert.equal(list.current.page, 1);
-  assert.deepEqual(requests, [1, 2, 1]);
+  await list.settle(({ page }) => {
+    assert.equal(page, 1);
+    assert.deepEqual(requests, [1, 2, 1]);
+  });
   assert.deepEqual(list.current.query.data.items, [guest]);
 });

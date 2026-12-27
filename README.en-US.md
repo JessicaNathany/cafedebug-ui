@@ -226,8 +226,8 @@ Use this section when you want to run the admin app locally as a contributor.
 
 #### Prerequisites
 
-- Node.js `>= 22`
-- pnpm `>= 12`
+- Node.js 26 LTS
+- pnpm 12.31.0
 - a running backend API reachable by `ADMIN_API_BASE_URL` (default `http://localhost:8080`)
 
 #### Backend API source (pick one)

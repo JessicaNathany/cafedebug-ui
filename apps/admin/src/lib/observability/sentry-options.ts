@@ -5,6 +5,8 @@ import { sanitizeTelemetryRecord } from "./redaction";
 type SentryRuntime = "client" | "server" | "edge";
 type SentryInitOptions = NonNullable<Parameters<typeof Sentry.init>[0]>;
 
+const identifyingRequestFields = ["forwarded", "-ip", "remote-", "via", "-user"];
+
 const parseBooleanFlag = (
   value: string | undefined,
   fallbackValue: boolean
@@ -58,7 +60,17 @@ export const createSentryInitOptions = (runtime: SentryRuntime): SentryInitOptio
     enabled: Boolean(dsn) && parseBooleanFlag(process.env.SENTRY_ENABLED, true),
     environment: process.env.SENTRY_ENVIRONMENT?.trim() || process.env.NODE_ENV,
     tracesSampleRate: parseSampleRate(process.env.SENTRY_TRACES_SAMPLE_RATE, 0.1),
-    sendDefaultPii: false,
+    traceLifecycle: "static",
+    dataCollection: {
+      userInfo: false,
+      cookies: { deny: identifyingRequestFields },
+      httpHeaders: { deny: identifyingRequestFields },
+      httpBodies: [],
+      urlQueryParams: { deny: identifyingRequestFields },
+      genAI: { inputs: false, outputs: false },
+      databaseQueryData: false,
+      frameContextLines: 7
+    },
     beforeSend: (event) => sanitizeTelemetryRecord(event),
     beforeBreadcrumb: (breadcrumb) => sanitizeTelemetryRecord(breadcrumb)
   };

@@ -3,10 +3,10 @@
   "private": true,
   "version": "0.1.0",
   "description": "Cafe Debug platform monorepo foundation",
-  "packageManager": "pnpm@12.15.0",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
-    "node": ">=22.0.0",
-    "pnpm": ">=12.0.0"
+    "node": ">=26.0.0",
+    "pnpm": ">=12.31.0"
   },
   "scripts": {
     "build": "turbo run build",
@@ -31,7 +31,7 @@
     "ci:iac": "pnpm --filter @cafedebug/admin exec tsc --ignoreConfig --noEmit --module esnext --moduleResolution bundler --target es2022 --skipLibCheck ../../.railway/railway.ts && node --experimental-strip-types infra/scripts/check-railway-config.mjs && node --test infra/scripts/validate-railway-plan.test.mjs"
   },
   "devDependencies": {
-    "railway": "3.16.0",
-    "turbo": "^2.5.8"
+    "railway": "3.26.0",
+    "turbo": "^2.11.17"
   }
 }

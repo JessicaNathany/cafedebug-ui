@@ -4,10 +4,10 @@ This repository owns only `web` and `admin` through the stable named partial `ui
 
 ## Pinned tools and checks
 
-Use Node 22, pnpm 12.15.0, Railway CLI **5.71.0**, and SDK **3.16.0** (installed by the frozen workspace install):
+Use Node.js 26 LTS, pnpm 12.31.0, Railway CLI **5.91.2**, and SDK **3.26.0** (installed by the frozen workspace install):
 
 ```bash
-npm install --global @railway/cli@5.71.0
+npm install --global @railway/cli@5.91.2
 pnpm install --frozen-lockfile
 pnpm ci:iac
 railway login
