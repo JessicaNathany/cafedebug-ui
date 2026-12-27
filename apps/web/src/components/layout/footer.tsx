@@ -87,10 +87,10 @@ export function Footer({ variant = "fixed-dark" }: { variant?: FooterVariant }) 
     <footer
       className={cn(
         variant === "fixed-dark" && "dark",
-        "relative flex w-full flex-col gap-10 border-t border-border bg-card px-4 pb-8 pt-14 text-card-foreground sm:px-6 md:px-10 xl:h-[330px] xl:border-t-0 xl:before:pointer-events-none xl:before:absolute xl:before:inset-x-0 xl:before:top-0 xl:before:h-px xl:before:bg-border"
+        "relative flex w-full flex-col gap-10 border-t border-border bg-card px-4 pb-8 pt-14 text-card-foreground sm:px-6 md:px-10 xl:min-h-[330px] xl:border-t-0 xl:before:pointer-events-none xl:before:absolute xl:before:inset-x-0 xl:before:top-0 xl:before:h-px xl:before:bg-border"
       )}
     >
-      <div className="grid w-full gap-10 md:grid-cols-2 xl:h-36 xl:w-[calc(100vw-5rem)] xl:flex xl:justify-between xl:gap-16">
+      <div className="grid w-full gap-10 md:grid-cols-2 xl:w-[calc(100vw-5rem)] xl:flex xl:justify-between xl:gap-16">
         <section className="flex max-w-80 flex-col gap-4 xl:w-80 xl:max-w-none">
           <div aria-label="Café Debug" className="inline-flex h-24 shrink-0 items-center">
             <Image alt="" aria-hidden className="h-24 w-auto dark:hidden" height={768} src="/Logo-Vert.png" width={768} />

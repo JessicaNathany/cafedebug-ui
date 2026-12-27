@@ -1,10 +1,8 @@
 import { cache } from "react";
-import type { EpisodeDetail } from "../types";
-import { readPublicEpisode } from "./public-episode-api";
 
-export const getEpisode = cache(readPublicEpisode);
+import { createCatalogContext, getPublicEpisode } from "./public-catalog";
 
-export async function getEpisodeDetail(slug: string): Promise<EpisodeDetail | null> {
-  const episode = await getEpisode(slug);
-  return episode ? { episode, content: { chapters: [], comments: [], resources: [] } } : null;
-}
+export const getEpisodeDetail = cache(async (identifier: string) => {
+  const context = createCatalogContext("detail");
+  return { context, result: await getPublicEpisode(identifier, context) };
+});

@@ -14,7 +14,7 @@ type EpisodeChaptersProps = {
 };
 
 export function EpisodeChapters({ chapters, track }: EpisodeChaptersProps) {
-  const { isPlaying, position, track: activeTrack } = usePlayer();
+  const { status, position, track: activeTrack } = usePlayer();
   const isCurrentTrack = isSameTrack(activeTrack, track);
   const activeChapter = chapters.reduce<EpisodeChapter | undefined>((current, chapter) => {
     if (!isCurrentTrack || chapter.startSeconds > position) {
@@ -54,7 +54,7 @@ export function EpisodeChapters({ chapters, track }: EpisodeChaptersProps) {
                 type="button"
               >
                 <span className="grid size-7 shrink-0 place-items-center rounded-pill bg-background text-primary ring-1 ring-inset ring-border" aria-hidden>
-                  {isActive && isPlaying ? <Pause size={14} /> : <Play size={14} />}
+                  {isActive && status === "playing" ? <Pause size={14} /> : <Play size={14} />}
                 </span>
                 <span className="w-12 shrink-0 font-primary text-sm font-semibold text-primary">{chapter.timestamp}</span>
                 <span className="min-w-0 truncate font-secondary text-[15px] font-medium">{chapter.title}</span>

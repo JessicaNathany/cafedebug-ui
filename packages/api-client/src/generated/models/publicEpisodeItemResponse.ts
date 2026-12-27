@@ -23,6 +23,8 @@ export interface PublicEpisodeItemResponse {
   /** @nullable */
   audioUrl?: string | null;
   /** @nullable */
+  url?: string | null;
+  /** @nullable */
   imageUrl?: string | null;
   category?: PublicCategoryResponse;
   /** @nullable */

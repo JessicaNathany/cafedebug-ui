@@ -17,6 +17,10 @@ function withoutGuest(query: EpisodeListResult["activeQuery"]) {
 
 export function EpisodesListPage({ categories, result }: { categories: readonly EpisodeCategory[]; result: EpisodeListResult }) {
   const { activeQuery, items, page, totalItems, totalPages } = result;
+  const filtered = activeQuery.q !== undefined || activeQuery.category !== undefined || activeQuery.guestId !== undefined;
+  const subtitle = filtered
+    ? "Episódios para maratonar, aprender e se inspirar."
+    : `${new Intl.NumberFormat("pt-BR").format(totalItems)} ${totalItems === 1 ? "episódio" : "episódios"} para maratonar, aprender e se inspirar.`;
 
   return (
     <main className="w-full bg-background px-4 pb-20 pt-14 text-foreground sm:px-6 md:px-10 lg:px-16">
@@ -27,7 +31,7 @@ export function EpisodesListPage({ categories, result }: { categories: readonly 
         <header className="grid min-h-40 max-w-3xl gap-3">
           <p className="font-primary text-xs font-semibold tracking-widest text-primary">PODCAST</p>
           <h1 className="font-secondary text-4xl font-bold leading-tight text-foreground sm:text-5xl">Episódios</h1>
-          <p className="font-secondary text-base leading-relaxed text-muted-foreground">Mais de 140 episódios para maratonar, aprender e se inspirar.</p>
+          <p className="font-secondary text-base leading-relaxed text-muted-foreground">{subtitle}</p>
         </header>
         <section aria-label="Busca e filtros" className="grid gap-11">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">

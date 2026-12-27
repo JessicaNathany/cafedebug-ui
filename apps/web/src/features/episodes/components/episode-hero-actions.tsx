@@ -5,18 +5,22 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 
-import type { Episode } from "../types";
+import type { EpisodeSummary } from "../types";
 
-export function EpisodeHeroActions({ episode }: { episode: Episode }) {
+export function EpisodeHeroActions({
+  episode,
+  canonicalUrl
+}: {
+  episode: Pick<EpisodeSummary, "title" | "summary">;
+  canonicalUrl: string;
+}) {
   const [isSaved, setIsSaved] = useState(false);
   const [shareStatus, setShareStatus] = useState("");
 
   const shareEpisode = async () => {
-    const url = new URL(`/episodes/${episode.slug}`, window.location.origin).toString();
-
     if (navigator.share) {
       try {
-        await navigator.share({ text: episode.summary, title: episode.title, url });
+        await navigator.share({ ...(episode.summary ? { text: episode.summary } : {}), title: episode.title, url: canonicalUrl });
         setShareStatus("Compartilhamento aberto");
         return;
       } catch (error) {
@@ -27,7 +31,7 @@ export function EpisodeHeroActions({ episode }: { episode: Episode }) {
     }
 
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(canonicalUrl);
       setShareStatus("Link copiado para a área de transferência");
     } catch {
       setShareStatus("Não foi possível copiar o link deste episódio");

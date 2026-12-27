@@ -27,7 +27,7 @@ test("the root route uses a theme-following beta shell while content routes keep
   const betaLayout = readSource("src/app/(beta)/layout.tsx");
   const contentLayout = readSource("src/app/(content)/layout.tsx");
 
-  assert.match(route, /return <HomepageBeta \/>/);
+  assert.match(route, /<HomepageBeta \/>/);
   assert.match(betaLayout, /<Header initialTheme=\{theme\} variant="beta" \/>/);
   assert.match(betaLayout, /<Footer variant="beta" \/>/);
   assert.match(contentLayout, /<Header \/>/);
@@ -39,15 +39,16 @@ test("beta recent episodes preserve exact desktop geometry and responsive tracks
   const cardSource = readSource("src/features/episodes/components/episode-card.tsx");
 
   assert.match(source, /grid gap-6 md:grid-cols-2 lg:grid-cols-3/);
+  assert.match(cardSource, /h-103/);
   assert.match(source, /<EpisodeCard episode=\{episode\} key=\{episode\.slug\} \/>/);
   assert.match(cardSource, /alt=\{`Capa do episódio \$\{episode\.number\}: \$\{episode\.title\}`\}/);
-  assert.match(cardSource, /EpisodeGuestLinks guests=\{episode\.guests\}/);
+  assert.match(cardSource, /<EpisodeGuestAvatar guest=\{primaryGuest\} size=\{28\} \/>/);
 });
 
 test("homepage episodes source uses backend endpoint without mock fallback", () => {
   const source = readSource("src/features/episodes/server/list-homepage-episodes.ts");
 
-  assert.match(readSource("src/features/episodes/server/public-episode-api.ts"), /\/api\/v1\/public\/episodes/);
-  assert.match(source, /readPublicEpisodes\(\{ page: 1 \}, 7\)/);
+  assert.match(source, /listPublicEpisodes\(/);
+  assert.match(source, /pageSize: 7/);
   assert.doesNotMatch(source, /mockEpisodes|mockEpisodeCatalog/);
 });

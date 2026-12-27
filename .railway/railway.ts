@@ -26,6 +26,7 @@ export default defineRailway(() => {
       dockerfilePath: "infra/docker/web/Dockerfile",
       watchPatterns: [
         "/apps/web/**",
+        "/packages/api-client/**",
         "/packages/web-design-tokens/**",
         "/packages/tsconfig/**",
         "/packages/eslint-config/**",

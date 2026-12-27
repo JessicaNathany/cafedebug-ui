@@ -8,6 +8,6 @@ export const createPublicEpisodesResource = () => ({
   list: (params?: GetApiV1PublicEpisodesParams, options?: RequestInit) =>
     getApiV1PublicEpisodes(params, options),
 
-  get: (id: number, options?: RequestInit) =>
-    getApiV1PublicEpisodesIdentifier(String(id), options)
+  get: (identifier: string | number, options?: RequestInit) =>
+    getApiV1PublicEpisodesIdentifier(String(identifier), options)
 });

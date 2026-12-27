@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { env } from "@/lib/env";
 
-import type { Episode } from "@/features/episodes/types";
+import type { EpisodeSummary } from "@/features/episodes/types";
 
 export const defaultMetadata: Metadata = {
   metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
@@ -19,24 +19,24 @@ export const defaultMetadata: Metadata = {
   }
 };
 
-export function buildEpisodeMetadata(episode: Episode): Metadata {
+export function buildEpisodeMetadata(episode: EpisodeSummary): Metadata {
   const canonicalUrl = `/episodes/${episode.slug}`;
   return {
     title: `EP ${episode.number} · ${episode.title}`,
-    description: episode.summary,
+    ...(episode.summary ? { description: episode.summary } : {}),
     alternates: {
       canonical: canonicalUrl
     },
     openGraph: {
       type: "article",
       title: episode.title,
-      description: episode.summary,
+      ...(episode.summary ? { description: episode.summary } : {}),
       url: canonicalUrl,
-      images: [{ url: episode.artworkUrl, alt: episode.title }]
+      ...(episode.artworkUrl ? { images: [{ url: episode.artworkUrl, alt: episode.title }] } : {})
     },
     twitter: {
       card: "summary_large_image",
-      images: [episode.artworkUrl]
+      ...(episode.artworkUrl ? { images: [episode.artworkUrl] } : {})
     }
   };
 }

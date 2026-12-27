@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { EpisodeNavigationStatus } from "./episode-navigation-status";
+
 import { buildEpisodesUrl } from "../episode-list-query";
 import type { EpisodeCategory, EpisodeListActiveQuery } from "../types";
 
@@ -30,6 +32,7 @@ export function EpisodeCategoryFilters({ activeQuery, categories }: { activeQuer
             href={allHref}
           >
             <span className={activeQuery.category === undefined ? activeFilterLabelClass : inactiveFilterLabelClass}>Todos</span>
+            <EpisodeNavigationStatus />
           </Link>
         </li>
         {categories.map((category) => {
@@ -42,6 +45,7 @@ export function EpisodeCategoryFilters({ activeQuery, categories }: { activeQuer
                 href={buildEpisodesUrl({ ...retainedQuery, category: category.key })}
               >
                 <span className={selected ? activeFilterLabelClass : inactiveFilterLabelClass}>{category.label}</span>
+                <EpisodeNavigationStatus />
               </Link>
             </li>
           );

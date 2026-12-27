@@ -2,9 +2,9 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { EpisodeCard } from "@/features/episodes/components/episode-card";
-import type { Episode } from "@/features/episodes/types";
+import type { EpisodeSummary } from "@/features/episodes/types";
 
-export function RecentEpisodes({ episodes }: { episodes: Episode[] }) {
+export function RecentEpisodes({ episodes }: { episodes: readonly EpisodeSummary[] }) {
   return (
     <section className="box-border w-full bg-background px-4 py-18 text-foreground sm:px-6 md:px-10 lg:px-16" id="episodios">
       <div className="mx-auto grid w-full max-w-[1312px] gap-7 lg:w-[calc(100vw-8rem)]">

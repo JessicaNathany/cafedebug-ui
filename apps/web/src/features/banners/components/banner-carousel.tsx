@@ -7,14 +7,14 @@ import { type KeyboardEvent, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { PlayButton } from "@/features/episodes/components/play-button";
-import type { Episode } from "@/features/episodes/types";
+import type { EpisodeSummary } from "@/features/episodes/types";
 import { cn } from "@/lib/utils";
 
 import type { BannerCta, HomepageBanner } from "../types";
 
 type BannerCarouselProps = {
   banners: readonly HomepageBanner[];
-  featuredEpisode: Episode;
+  featuredEpisode: EpisodeSummary;
 };
 
 const ctaIcons = [Play, ListMusic, Ticket, Users] as const;
@@ -30,7 +30,7 @@ function CarouselCta({
   primary
 }: {
   cta: BannerCta | null | undefined;
-  episode: Episode;
+  episode: EpisodeSummary;
   icon?: (typeof ctaIcons)[number];
   primary: boolean;
 }) {

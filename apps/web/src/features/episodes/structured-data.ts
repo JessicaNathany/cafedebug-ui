@@ -1,24 +1,21 @@
 import type { BreadcrumbList, CollectionPage, PodcastEpisode, WithContext } from "schema-dts";
 
-import type { Episode } from "./types";
+import type { EpisodeSummary } from "./types";
 
 export function podcastEpisodeJsonLd(
-  episode: Episode,
+  episode: EpisodeSummary,
   baseUrl: string
 ): WithContext<PodcastEpisode> {
   return {
     "@context": "https://schema.org",
     "@type": "PodcastEpisode",
     name: episode.title,
-    description: episode.summary,
+    ...(episode.summary ? { description: episode.summary } : {}),
     datePublished: episode.publishedAt,
-    ...(episode.durationMinutes === null ? {} : { duration: `PT${Math.round(episode.durationMinutes * 60)}S` }),
+    ...(episode.durationSeconds ? { duration: `PT${episode.durationSeconds}S` } : {}),
     url: `${baseUrl}/episodes/${episode.slug}`,
     ...(episode.audioUrl ? {
-      associatedMedia: {
-        "@type": "MediaObject" as const,
-        contentUrl: new URL(episode.audioUrl, baseUrl).href
-      }
+      associatedMedia: { "@type": "MediaObject", contentUrl: episode.audioUrl }
     } : {}),
     partOfSeries: {
       "@type": "PodcastSeries",
@@ -28,7 +25,7 @@ export function podcastEpisodeJsonLd(
   };
 }
 
-export function episodeCollectionJsonLd(episodes: Episode[], baseUrl: string): WithContext<CollectionPage> {
+export function episodeCollectionJsonLd(episodes: EpisodeSummary[], baseUrl: string): WithContext<CollectionPage> {
   return {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -45,7 +42,7 @@ export function episodeCollectionJsonLd(episodes: Episode[], baseUrl: string): W
   } as WithContext<CollectionPage>;
 }
 
-export function episodeBreadcrumbJsonLd(episode: Episode, baseUrl: string): WithContext<BreadcrumbList> {
+export function episodeBreadcrumbJsonLd(episode: EpisodeSummary, baseUrl: string): WithContext<BreadcrumbList> {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -55,4 +52,8 @@ export function episodeBreadcrumbJsonLd(episode: Episode, baseUrl: string): With
       { "@type": "ListItem", position: 3, name: `EP ${episode.number}`, item: `${baseUrl}/episodes/${episode.slug}` }
     ]
   } as WithContext<BreadcrumbList>;
+}
+
+export function serializeJsonLd(value: object): string {
+  return JSON.stringify(value).replaceAll("<", "\\u003c").replaceAll(">", "\\u003e").replaceAll("&", "\\u0026");
 }

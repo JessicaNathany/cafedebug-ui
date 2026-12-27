@@ -1,27 +1,33 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const podcastEpisodeJsonLd = (episode, baseUrl) => ({
-  "@context": "https://schema.org",
-  "@type": "PodcastEpisode",
-  name: episode.title,
-  datePublished: episode.publishedAt,
-  url: `${baseUrl}/episodes/${episode.slug}`
+import { podcastEpisodeJsonLd, serializeJsonLd } from "../src/features/episodes/structured-data.ts";
+
+const episode = {
+  slug: "entrevista-tecnica-2026",
+  title: "Como passar numa entrevista técnica em 2026",
+  publishedAt: "2026-06-12"
+};
+const site = "https://cafedebug.com.br";
+
+test("episode JSON-LD keeps canonical identity and omits absent media", () => {
+  const result = podcastEpisodeJsonLd(episode, site);
+  assert.equal(result["@type"], "PodcastEpisode");
+  assert.equal(result.name, episode.title);
+  assert.equal(result.url, `${site}/episodes/${episode.slug}`);
+  assert.equal(result.datePublished, episode.publishedAt);
+  assert.equal("duration" in result, false);
+  assert.equal("associatedMedia" in result, false);
 });
 
-test("podcastEpisodeJsonLd returns required fields", () => {
-  const jsonLd = podcastEpisodeJsonLd(
-    {
-      slug: "entrevista-tecnica-2026",
-      title: "Como passar numa entrevista técnica em 2026",
-      publishedAt: "2026-06-12"
-    },
-    "https://cafedebug.com.br"
-  );
+test("episode JSON-LD uses exact duration and safely serializes HTML-sensitive content", () => {
+  const title = "</script> Café & Debug";
+  const audioUrl = "https://media.example.com/episode.mp3";
+  const data = podcastEpisodeJsonLd({ ...episode, title, audioUrl, durationSeconds: 121 }, site);
+  assert.equal(data.duration, "PT121S");
+  assert.equal(data.associatedMedia.contentUrl, audioUrl);
 
-  assert.equal(jsonLd["@context"], "https://schema.org");
-  assert.equal(jsonLd["@type"], "PodcastEpisode");
-  assert.equal(jsonLd.name, "Como passar numa entrevista técnica em 2026");
-  assert.equal(jsonLd.url, "https://cafedebug.com.br/episodes/entrevista-tecnica-2026");
-  assert.equal(jsonLd.datePublished, "2026-06-12");
+  const serialized = serializeJsonLd(data);
+  assert.doesNotMatch(serialized, /[<>&]/);
+  assert.equal(JSON.parse(serialized).name, title);
 });

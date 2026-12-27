@@ -296,6 +296,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@cafedebug/api-client':
+        specifier: workspace:*
+        version: link:../../packages/api-client
       '@cafedebug/web-design-tokens':
         specifier: workspace:*
         version: link:../../packages/web-design-tokens
