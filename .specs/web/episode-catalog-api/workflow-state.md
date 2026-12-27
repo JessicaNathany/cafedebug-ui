@@ -3,8 +3,8 @@
 | Field | Value |
 | --- | --- |
 | Change class | Non-trivial public web integration with shared API client and visual regression checks |
-| Current phase | T15 disposable cutover and recovery rehearsal passed · 2026-12-26 UTC |
-| Status | UI `d0ea1cc` passed the hosted fork workflow on its second attempt. Local checks with backend `902b5a0` verified the featured guest's job title and company and live Omny playback for Episode 210 on detail and list. The listener previously confirmed homepage playback resumed at `0:13` on UI `b57869d`. Backend `902b5a0` passed hosted CI on the first attempt. The exact pair passed hosted catalog and playback validation and local app acceptance on both migrated and recovered copies. The disposable rehearsal verified the frozen backup and replayed a later edit. Separate approval of the combined backend candidate, production target evidence and workload timings, cutover approval, and production acceptance remain open. Production migration and Railway rollout are on hold. PR #90 remains draft and unmerged. |
+| Current phase | T15 AC-06 re-review and upstream CI · 2026-12-27 UTC |
+| Status | Architect Guardian approved the scoped duration-only correction in UI #34 at `c613c84` after local browser and production-image smoke checks. The upstream result for the current head is on [PR #34 checks](https://github.com/JessicaNathany/cafedebug-ui/pull/34/checks). Backend #91 at `902b5a0` passed technical review and upstream CI. PRs #34, #91 and #90 remain unmerged. Production target backup and recovery evidence, the reviewed guest and media dataset, workload timings, cutover approval and deployed acceptance remain open. Production migration and Railway rollout are on hold. |
 | Owner | Architect Guardian |
 | Selected skills | `spec`, `draft-tech-spec`, Pencil (`pen-dev`), `playwright` for discovery. `web-design-reviewer`, `webapp-testing` and `documentation-writer` for delivery. |
 | Execution plan | [tasks.md](tasks.md) |
@@ -49,13 +49,17 @@
 
 | T15 disposable cutover and recovery rehearsal · 2026-12-26 UTC | Architect Guardian, The Debugger and Documentation Monk | UI `d0ea1cc`, backend `902b5a0` and [backup, recovery, timings and app evidence](validation.md#t15-disposable-cutover-and-recovery-rehearsal) | Approved for the disposable rehearsal only. The frozen backup restored byte-for-byte, guarded migration passed, and all six recovered table dumps matched the protected post-edit snapshot. API and browser checks passed on both schemas. Combined backend approval, target evidence, production cutover and deployed acceptance remain open. |
 
+| T15 upstream CI and PR review · 2026-12-27 UTC | Architect Guardian, The Debugger, Pipeline Sentinel and Documentation Monk | UI #34 `492db62`, backend #91 `902b5a0` and [review evidence](validation.md#t15-upstream-ci-and-pull-request-review) | Both upstream checks passed. Backend #91 passed technical review. UI #34 requires changes under AC-06 for the duration-only featured episode. The production hold remains in effect. |
+| T15 AC-06 featured duration re-review · 2026-12-27 UTC | Architect Guardian, Frontend Blacksmith, The Debugger and Documentation Monk | UI #34 code `c613c84` and [AC-06 validation](validation.md#t15-ac-06-featured-episode-duration) | Approved the scoped correction after browser and local smoke validation. The upstream result for the current head is on [PR #34 checks](https://github.com/JessicaNathany/cafedebug-ui/pull/34/checks). The production hold remains in effect. |
+
 ## Acceptance traceability
 
 | Criteria | Work | Required evidence | Execution |
 | --- | --- | --- | --- |
 | AC-01 | T01–T03, T06–T09 | Generated diff, type checks, backend smoke and admin regression | Passed |
 | AC-02, AC-03 | T04, T06–T08 | T11–T12 query, state and failure checks | Passed |
-| AC-04, AC-05, AC-06 | T03–T05, T07–T09 | T11–T13 navigation, guest, omission and player checks | Passed |
+| AC-04, AC-05 | T03–T05, T07–T09 | T11–T13 navigation, guest and optional field checks | Passed |
+| AC-06 | T07–T09, T12–T13, T15 | Playback and nullable media behavior across home, list and detail | Passed scoped local re-review in UI #34. The featured episode shows known duration without Play when no source is playable. The upstream result for the current head is on [PR #34 checks](https://github.com/JessicaNathany/cafedebug-ui/pull/34/checks). |
 | AC-07 | T05, T10 | T12 HTML, sitemap and structured data checks | Passed |
 | AC-08 | T01, T13 | Paired visual and accessibility evidence | Passed |
 | AC-09 | T06, T14 | Redacted event and metric assertions | Passed |
